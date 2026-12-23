@@ -137,7 +137,7 @@ export default function DailyChallenge({ compact = false }) {
             </div>
 
             <div className="mb-6">
-                <p className="text-lg text-dark-100 leading-relaxed">{challenge.question.prompt}</p>
+                <p className="text-lg text-dark-100 leading-relaxed whitespace-pre-wrap break-words">{challenge.question.prompt}</p>
             </div>
 
             {challenge.question.imageUrl && (
@@ -169,7 +169,7 @@ export default function DailyChallenge({ compact = false }) {
                                         }`}>
                                         {String.fromCharCode(65 + index)}
                                     </span>
-                                    <span>{option}</span>
+                                    <span className="min-w-0 whitespace-pre-wrap break-words">{option}</span>
                                 </span>
                             </button>
                         ))}

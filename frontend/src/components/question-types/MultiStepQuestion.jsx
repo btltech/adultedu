@@ -94,7 +94,7 @@ export default function MultiStepQuestion({ question, onAnswer, showResult, resu
 
             {/* Main Prompt (Scenario) */}
             <div className="progress-panel p-6 border-l-4 border-primary-500">
-                <p className="text-lg text-dark-100 leading-relaxed">{question.prompt}</p>
+                <p className="text-lg text-dark-100 leading-relaxed whitespace-pre-wrap break-words">{question.prompt}</p>
                 {question.imageUrl && (
                     <div className="mt-4 rounded-xl overflow-hidden bg-dark-900/50 border border-dark-700 flex justify-center p-4">
                         <img

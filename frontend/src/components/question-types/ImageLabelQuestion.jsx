@@ -205,7 +205,7 @@ export default function ImageLabelQuestion({ question, onAnswer, showResult, res
                 <span className="badge badge-accent mb-3">
                     Drag & Drop Labeling • Level {question.ukLevel}
                 </span>
-                <p className="text-lg text-dark-100 leading-relaxed mb-4">{question.prompt}</p>
+                <p className="text-lg text-dark-100 leading-relaxed mb-4 whitespace-pre-wrap break-words">{question.prompt}</p>
             </div>
 
             <DndContext

@@ -89,7 +89,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                 <span className="badge badge-neutral mb-3">
                     {question.type.replace('_', ' ').toUpperCase()} • Level {question.ukLevel}
                 </span>
-                <p className="text-xl leading-relaxed text-dark-100">{question.prompt}</p>
+                <p className="text-xl leading-relaxed text-dark-100 whitespace-pre-wrap break-words">{question.prompt}</p>
             </div>
 
             {question.imageUrl && (
@@ -135,7 +135,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                                     <span className={`flex h-8 w-8 items-center justify-center rounded-lg text-sm font-medium ${isSelected || isActualCorrect ? 'bg-current/20' : 'bg-dark-700'}`}>
                                         {String.fromCharCode(65 + index)}
                                     </span>
-                                    <span className="flex-1">{option}</span>
+                                    <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{option}</span>
                                     {!showResult && (
                                         <span className="hidden rounded bg-dark-700 px-2 py-1 text-xs text-dark-500 sm:inline">
                                             {index + 1}

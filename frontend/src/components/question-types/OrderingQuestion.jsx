@@ -110,7 +110,7 @@ export default function OrderingQuestion({ question, onAnswer, showResult, resul
                 <span className="badge badge-info mb-3">
                     Drag to Reorder • Level {question.ukLevel}
                 </span>
-                <p className="text-lg text-dark-100 leading-relaxed">{question.prompt}</p>
+                <p className="text-lg text-dark-100 leading-relaxed whitespace-pre-wrap break-words">{question.prompt}</p>
                 {question.imageUrl && (
                     <div className="mt-4 rounded-2xl overflow-hidden bg-dark-900/50 border border-dark-700 flex justify-center p-4">
                         <img

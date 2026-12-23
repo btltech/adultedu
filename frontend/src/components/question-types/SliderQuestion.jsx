@@ -45,7 +45,7 @@ export default function SliderQuestion({ question, onAnswer, showResult, result 
                 <span className="badge badge-purple mb-3">
                     Estimation • Level {question.ukLevel}
                 </span>
-                <p className="text-lg text-dark-100 leading-relaxed mb-4">{question.prompt}</p>
+                <p className="text-lg text-dark-100 leading-relaxed mb-4 whitespace-pre-wrap break-words">{question.prompt}</p>
                 {question.imageUrl && (
                     <div className="mb-6 rounded-xl overflow-hidden bg-dark-900/50 border border-dark-700 flex justify-center p-4">
                         <img
