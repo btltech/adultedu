@@ -249,7 +249,6 @@ export async function collectQuestionSignals({ config = resolveSignalConfig(), q
     let quarantined = 0
     let quarantineAborted = null
     if (quarantine) {
-        const apply = apply
         if (condemned.length > config.maxQuarantinePerRun) {
             // Far more than expected looks like a threshold bug, not a bad bank.
             quarantineAborted = `${condemned.length} questions met the quarantine bar, above the ${config.maxQuarantinePerRun} cap — refusing to act. Review the findings or raise --max-quarantine deliberately.`
