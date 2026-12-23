@@ -221,7 +221,7 @@ async function main() {
         {
             slug: 'gcse-maths',
             title: 'GCSE Maths Preparation',
-            description: 'Build strong maths foundations with practice questions and timed mock exams. Aligned to GCSE curriculum.',
+            description: 'Build strong maths foundations with short lessons and practice questions. Aligned to GCSE curriculum.',
             category: 'qual_prep',
             isLive: true,
             frameworks: ['GCSE'],
