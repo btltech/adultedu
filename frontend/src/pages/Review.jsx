@@ -265,7 +265,7 @@ export default function Review() {
                                 />
                             </div>
 
-                            <p className="mb-6 text-xl leading-relaxed text-white">
+                            <p className="mb-6 text-xl leading-relaxed text-white whitespace-pre-wrap break-words">
                                 {currentQuestion.prompt}
                             </p>
 
@@ -296,7 +296,7 @@ export default function Review() {
                                             <span className="font-medium text-dark-400">
                                                 {String.fromCharCode(65 + index)}.
                                             </span>
-                                            <span className="flex-1">{option}</span>
+                                            <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{option}</span>
                                             {!showResultStyles && isSelected && (
                                                 <span className="rounded bg-primary-500/20 px-2 py-1 text-xs text-primary-200">
                                                     Selected

@@ -2,6 +2,7 @@ import { Router } from 'express'
 import prisma from '../lib/db.js'
 import { requireAuth } from '../middleware/auth.js'
 import { saveLearnerProfileSnapshot } from '../lib/learnerOnboarding.js'
+import { isCorrectOptionText } from '../lib/scoring.js'
 
 const router = Router()
 
@@ -185,8 +186,7 @@ router.post('/diagnostic/:trackSlug/submit', requireAuth, async (req, res, next)
                 }
             }
 
-            const isCorrect = String(ans.answer).toLowerCase().trim() ===
-                String(correctAnswer).toLowerCase().trim()
+            const isCorrect = isCorrectOptionText({ options, correctAnswer, userAnswer: ans.answer })
 
             if (isCorrect) {
                 levelScores[levelCode]++

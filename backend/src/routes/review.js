@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import prisma from '../lib/db.js'
 import { requireAuth } from '../middleware/auth.js'
+import { isCorrectOptionText } from '../lib/scoring.js'
 
 const router = Router()
 
@@ -235,8 +236,7 @@ router.post('/review/submit', requireAuth, async (req, res, next) => {
             }
         }
 
-        const isCorrect = String(answer).toLowerCase().trim() ===
-            String(correctAnswer).toLowerCase().trim()
+        const isCorrect = isCorrectOptionText({ options, correctAnswer, userAnswer: answer })
 
         // Override quality based on correctness so SM-2 always resets on wrong answers
         // regardless of what the frontend sent. Correct: quality >= 3, Wrong: quality <= 2.

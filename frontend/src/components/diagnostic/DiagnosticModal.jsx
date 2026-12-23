@@ -248,7 +248,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                                 </div>
 
                                 {/* Question */}
-                                <p className="text-lg text-white mb-6 leading-relaxed">
+                                <p className="text-lg text-white mb-6 leading-relaxed whitespace-pre-wrap break-words">
                                     {questions[currentIndex].prompt}
                                 </p>
 
@@ -268,7 +268,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                                             <span className="font-medium mr-3 text-dark-400">
                                                 {String.fromCharCode(65 + index)}.
                                             </span>
-                                            {option}
+                                            <span className="whitespace-pre-wrap break-words">{option}</span>
                                         </button>
                                     ))}
                                 </div>

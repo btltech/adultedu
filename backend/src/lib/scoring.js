@@ -246,6 +246,20 @@ function scoreMultiStep({ options, correctRaw, assetsRaw, userAnswer }) {
     return { ok: true, isCorrect: normalizeText(userAnswer) === normalizeText(correctVal), correctAnswer: correctVal }
 }
 
+/**
+ * Compare a submitted option's text with the correct option's text.
+ * Case is ignored, unless the submitted text is exactly one of the options:
+ * capitalisation questions have options that differ only in their capitals.
+ */
+export function isCorrectOptionText({ options, correctAnswer, userAnswer }) {
+    const submitted = String(userAnswer).trim()
+    const correct = String(correctAnswer).trim()
+    if (Array.isArray(options) && options.some((o) => String(o).trim() === submitted)) {
+        return submitted === correct
+    }
+    return submitted.toLowerCase() === correct.toLowerCase()
+}
+
 export function scoreQuestionAnswer({ question, userAnswer }) {
     const type = String(question?.type || 'mcq')
 

@@ -3,6 +3,7 @@ import prisma from '../lib/db.js'
 import { requireAuth } from '../middleware/auth.js'
 import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { checkAchievements } from './achievements.js'
+import { isCorrectOptionText } from '../lib/scoring.js'
 
 const router = Router()
 
@@ -195,7 +196,7 @@ router.post('/daily/submit', requireAuth, async (req, res, next) => {
             }
         }
 
-        const isCorrect = String(answer).trim().toLowerCase() === String(correctAnswer).trim().toLowerCase()
+        const isCorrect = isCorrectOptionText({ options, correctAnswer, userAnswer: answer })
 
         // Calculate XP
         let xpEarned = 0
