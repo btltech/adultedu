@@ -233,9 +233,25 @@ function applySeoTags(html, pathname, override) {
     return nextHtml
 }
 
+/**
+ * Pages answers a missing file with index.html and a 200. Just after a deploy a
+ * new script can be asked for before it has arrived, and the CDN would then keep
+ * that page as the script for hours. Say it is missing, and let nobody store it.
+ */
+function rejectPageServedAsFile(pathname, response) {
+    const isFile = /\.[a-z0-9]+$/i.test(pathname) && !/\.html?$/i.test(pathname)
+    const isPage = (response.headers.get('content-type') || '').includes('text/html')
+    if (!isFile || !isPage) return response
+
+    return new Response('Not found', {
+        status: 404,
+        headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+    })
+}
+
 export async function onRequest(context) {
     if (!shouldRewriteHtml(context.request)) {
-        return context.next()
+        return rejectPageServedAsFile(new URL(context.request.url).pathname, await context.next())
     }
 
     const url = new URL(context.request.url)
