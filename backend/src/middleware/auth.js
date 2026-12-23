@@ -60,6 +60,19 @@ export async function requireAdmin(req, res, next) {
 }
 
 /**
+ * Teachers who check questions, and admins. Reviewers get no admin access.
+ */
+export function requireReviewer(req, res, next) {
+    if (!['reviewer', 'admin'].includes(req.user?.role)) {
+        return res.status(403).json({
+            error: 'Forbidden',
+            message: 'Reviewer access required'
+        })
+    }
+    next()
+}
+
+/**
  * Optional auth - attaches user if logged in, but doesn't require it
  */
 export async function optionalAuth(req, res, next) {
@@ -84,4 +97,4 @@ export async function optionalAuth(req, res, next) {
     }
 }
 
-export default { requireAuth, requireAdmin, optionalAuth }
+export default { requireAuth, requireAdmin, requireReviewer, optionalAuth }

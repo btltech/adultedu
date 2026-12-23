@@ -77,7 +77,9 @@ export const config = {
         quarantine: parseBooleanEnv(process.env.QUESTION_AUDIT_QUARANTINE, false),
     },
     returnReminders: {
-        enabled: parseBooleanEnv(process.env.RETURN_REMINDER_CRON_ENABLED, process.env.NODE_ENV === 'production'),
+        // Off unless switched on: these are not account emails, and they have
+        // no unsubscribe link yet.
+        enabled: parseBooleanEnv(process.env.RETURN_REMINDER_CRON_ENABLED, false),
         hourUtc: Math.min(Math.max(parseIntegerEnv(process.env.RETURN_REMINDER_CRON_UTC_HOUR, 9), 0), 23),
         minuteUtc: Math.min(Math.max(parseIntegerEnv(process.env.RETURN_REMINDER_CRON_UTC_MINUTE, 0), 0), 59),
     },

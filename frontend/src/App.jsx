@@ -40,6 +40,7 @@ const Review = lazy(() => import('./pages/Review'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Daily = lazy(() => import('./pages/Daily'))
 const StartingPoint = lazy(() => import('./pages/StartingPoint'))
+const TeacherReview = lazy(() => import('./pages/TeacherReview'))
 
 function RouteFallback() {
     return (
@@ -91,6 +92,11 @@ const router = createBrowserRouter(
                     </ProtectedRoute>
                 } />
                 <Route path="/start" element={<StartingPoint />} />
+                <Route path="/teacher-review" element={
+                    <ProtectedRoute roles={['reviewer', 'admin']}>
+                        <TeacherReview />
+                    </ProtectedRoute>
+                } />
                 {/* 404 Not Found */}
                 <Route path="*" element={<NotFound />} />
             </Route>

@@ -8,7 +8,7 @@ import { validate, signupSchema, loginSchema, verifyEmailSchema } from '../middl
 import { authLimiter } from '../middleware/rateLimiter.js'
 import logger from '../lib/logger.js'
 import { buildAuthUser } from '../lib/learnerOnboarding.js'
-import { sendPasswordResetEmail } from '../lib/email.js'
+import { canSendEmail, sendPasswordResetEmail } from '../lib/email.js'
 import { createEmailVerificationFields, sendVerificationEmailForUser, sendWelcomeEmailForUser } from '../lib/accountEmails.js'
 
 const router = Router()
@@ -335,6 +335,15 @@ router.post('/auth/forgot-password', authLimiter, async (req, res, next) => {
             return res.status(400).json({ error: 'Invalid email address' })
         }
 
+        // The same answer for every address, so it says nothing about accounts.
+        if (!canSendEmail()) {
+            logger.error('Password reset requested but email is not set up')
+            return res.status(503).json({
+                error: 'Email unavailable',
+                message: 'We cannot send emails at the moment. Please contact hello@adult-edu.org for help.',
+            })
+        }
+
         const user = await prisma.user.findUnique({ where: { email } })
 
         if (user) {
@@ -350,8 +359,13 @@ router.post('/auth/forgot-password', authLimiter, async (req, res, next) => {
             })
 
             const resetUrl = `${config.frontendUrl}/reset-password?token=${rawToken}`
-            await sendPasswordResetEmail(user.email, resetUrl)
-            logger.info('Password reset requested', { userId: user.id })
+            try {
+                await sendPasswordResetEmail(user.email, resetUrl)
+                logger.info('Password reset requested', { userId: user.id })
+            } catch (error) {
+                // An error reply here would reveal that the account exists.
+                logger.error('Password reset email failed', { userId: user.id, error: error.message })
+            }
         }
 
         // Always respond the same way — do not reveal account existence

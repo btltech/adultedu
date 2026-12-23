@@ -246,6 +246,12 @@ function scoreMultiStep({ options, correctRaw, assetsRaw, userAnswer }) {
     return { ok: true, isCorrect: normalizeText(userAnswer) === normalizeText(correctVal), correctAnswer: correctVal }
 }
 
+/** Position of the correct option, or -1 when the stored answer points nowhere. */
+export function correctOptionIndex({ options, answer }) {
+    const resolved = resolveOptionText({ options: parseJsonLoose(options), storedAnswer: parseJsonLoose(answer) })
+    return resolved.ok ? resolved.index : -1
+}
+
 /**
  * Compare a submitted option's text with the correct option's text.
  * Case is ignored, unless the submitted text is exactly one of the options:

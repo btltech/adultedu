@@ -4,7 +4,18 @@ import logger from './logger.js'
 
 const resend = config.resend.apiKey ? new Resend(config.resend.apiKey) : null
 
+/** False when the live site has no email key, so no message can be sent. */
+export function canSendEmail() {
+    return Boolean(config.resend.apiKey) || !config.isProd
+}
+
 async function deliverEmail({ toEmail, subject, html, fallbackLogLabel, fallbackUrl }) {
+    if (!canSendEmail()) {
+        // Never write the link to live logs: a reset link is as good as a
+        // password. Failing here also stops callers recording it as sent.
+        throw new Error(`Email is not set up (RESEND_API_KEY is missing): ${subject}`)
+    }
+
     if (!resend || config.nodeEnv === 'test') {
         const logParts = [
             `[email] ${fallbackLogLabel || subject}`,

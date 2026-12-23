@@ -3,10 +3,11 @@ import { useAuth } from '../context/AuthContext'
 
 /**
  * A wrapper component that redirects unauthenticated users to the login page.
- * Use this to protect routes that require authentication.
+ * Use this to protect routes that require authentication. Pass `roles` to
+ * limit a page to certain accounts; everyone else goes to the home page.
  */
-export default function ProtectedRoute({ children }) {
-    const { isAuthenticated, loading, authUnavailable, checkAuth } = useAuth()
+export default function ProtectedRoute({ children, roles }) {
+    const { user, isAuthenticated, loading, authUnavailable, checkAuth } = useAuth()
     const location = useLocation()
 
     // Show loading while checking auth status
@@ -39,6 +40,10 @@ export default function ProtectedRoute({ children }) {
     // Redirect to login if not authenticated
     if (!isAuthenticated) {
         return <Navigate to="/login" state={{ from: location }} replace />
+    }
+
+    if (roles && !roles.includes(user?.role)) {
+        return <Navigate to="/" replace />
     }
 
     return children

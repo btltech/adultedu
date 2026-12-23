@@ -59,9 +59,10 @@ export default function Header() {
     ]
 
     const authNavLinks = isAuthenticated ? [
-        ...(user?.needsOnboarding ? [{ to: '/start', label: 'Start Here' }] : []),
+        ...(user?.needsOnboarding && user?.role !== 'reviewer' ? [{ to: '/start', label: 'Start Here' }] : []),
         { to: '/dashboard', label: 'Dashboard' },
         { to: '/review', label: 'Review' },
+        ...(user?.role === 'reviewer' ? [{ to: '/teacher-review', label: 'Check content' }] : []),
     ] : []
 
     const adminLink = isAuthenticated && user?.role === 'admin' ?
