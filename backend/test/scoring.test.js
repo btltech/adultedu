@@ -1,6 +1,27 @@
 import { describe, it } from 'mocha'
 import { expect } from 'chai'
-import { scoreQuestionAnswer } from '../src/lib/scoring.js'
+import { isCorrectOptionText, scoreQuestionAnswer } from '../src/lib/scoring.js'
+
+describe('Option text comparison', () => {
+    const options = ['I went to London Yesterday.', 'I went to London yesterday.', 'i went to london yesterday.']
+    const correctAnswer = options[1]
+
+    it('tells apart options that differ only in capital letters', () => {
+        expect(options.map((userAnswer) => isCorrectOptionText({ options, correctAnswer, userAnswer })))
+            .to.deep.equal([false, true, false])
+    })
+
+    it('ignores case and outer spaces when the text is not one of the options', () => {
+        expect(isCorrectOptionText({ options: ['Paris', 'Rome'], correctAnswer: 'Paris', userAnswer: ' paris ' })).to.equal(true)
+        expect(isCorrectOptionText({ options: [], correctAnswer: 'Paris', userAnswer: 'PARIS' })).to.equal(true)
+        expect(isCorrectOptionText({ options: ['Paris', 'Rome'], correctAnswer: 'Paris', userAnswer: 'rome' })).to.equal(false)
+    })
+
+    it('compares numeric options as text', () => {
+        expect(isCorrectOptionText({ options: ['5', '10'], correctAnswer: '10', userAnswer: '10' })).to.equal(true)
+        expect(isCorrectOptionText({ options: [5, 10], correctAnswer: 10, userAnswer: 5 })).to.equal(false)
+    })
+})
 
 describe('Interactive scoring', () => {
     it('scores ordering questions (index-based correct answer)', () => {
