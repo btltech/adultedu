@@ -5,6 +5,10 @@ import { getPublishedQuestionCountMap } from '../lib/publishedQuestionCounts.js'
 
 const router = Router()
 
+// Built from the ID each time rather than read from the saved downloadUrl, so a
+// certificate can never point at an API address that has since been retired.
+const certificatePath = (id) => `/api/v1/certificates/${id}.pdf`
+
 
 /**
  * GET /api/progress
@@ -192,7 +196,7 @@ router.get('/progress/:slug', requireAuth, async (req, res, next) => {
             })
 
             if (!certificate) {
-                // Create a simple download URL; PDF is generated on demand at /api/certificates/:id.pdf
+                // Create a simple download URL; PDF is generated on demand at /api/v1/certificates/:id.pdf
                 certificate = await prisma.certificate.create({
                     data: {
                         userId: req.user.id,
@@ -207,7 +211,7 @@ router.get('/progress/:slug', requireAuth, async (req, res, next) => {
                 certificate = await prisma.certificate.update({
                     where: { id: certificate.id },
                     data: {
-                        downloadUrl: `/api/certificates/${certificate.id}.pdf`
+                        downloadUrl: certificatePath(certificate.id)
                     }
                 })
             }
@@ -234,7 +238,7 @@ router.get('/progress/:slug', requireAuth, async (req, res, next) => {
                 description: certificate.description,
                 trackSlug: track.slug,
                 id: certificate.id,
-                downloadPath: certificate.downloadUrl || `/api/certificates/${certificate.id}.pdf`
+                downloadPath: certificatePath(certificate.id)
             } : null
         })
 
