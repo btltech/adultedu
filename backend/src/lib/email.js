@@ -146,11 +146,11 @@ export async function sendWelcomeEmail(toEmail, continueUrl) {
         fallbackUrl: continueUrl,
         html: renderShell({
             title: 'Welcome to AdultEdu',
-            intro: 'You can keep going without waiting. Your account is already live.',
+            intro: 'Your email is confirmed and your account is ready.',
             body: 'AdultEdu is designed to make the next step feel clearer, calmer, and easier to return to. Use the link below to pick up where you left off.',
             ctaLabel: 'Continue learning',
             ctaUrl: continueUrl,
-            footer: 'If you have not verified your email yet, that link should already be in your inbox.',
+            footer: 'You can sign in at any time to pick up where you left off.',
         }),
     })
 }

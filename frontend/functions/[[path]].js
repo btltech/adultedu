@@ -56,6 +56,7 @@ const SPA_ROUTES = new Set([
     '/review',
     '/signup',
     '/start',
+    '/teacher-review',
     '/terms',
     '/tracks',
     '/verify-email',
@@ -72,7 +73,7 @@ const SPA_ROUTE_PATTERNS = [
     /^\/admin\/questions\/(?:new|[^/]+)\/?$/,
 ]
 
-function isKnownSpaRoute(pathname) {
+export function isKnownSpaRoute(pathname) {
     const normalized = pathname === '/' ? pathname : pathname.replace(/\/$/, '')
     return SPA_ROUTES.has(normalized) || SPA_ROUTE_PATTERNS.some((pattern) => pattern.test(pathname))
 }

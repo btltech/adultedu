@@ -97,27 +97,20 @@ router.post('/auth/signup', authLimiter, validate(signupSchema), async (req, res
         // Set cookie
         res.cookie('session', token, SESSION_COOKIE_OPTIONS)
 
-        const emailResults = await Promise.allSettled([
-            sendVerificationEmailForUser(prisma, user),
-            sendWelcomeEmailForUser(prisma, user),
-        ])
-
-        emailResults.forEach((result, index) => {
-            if (result.status === 'rejected') {
-                logger.warn('Post-signup email failed', {
-                    userId: user.id,
-                    kind: index === 0 ? 'verification' : 'welcome',
-                    error: result.reason?.message || String(result.reason),
-                })
-            }
-        })
+        // Only this email goes out at sign-up. Sent together, the welcome email
+        // looks the same and learners press its button instead of this one.
+        let verificationEmailSent = false
+        try {
+            verificationEmailSent = (await sendVerificationEmailForUser(prisma, user)).sent
+        } catch (error) {
+            logger.warn('Post-signup email failed', { userId: user.id, kind: 'verification', error: error.message })
+        }
 
         const freshUser = await prisma.user.findUnique({ where: { id: user.id } })
 
         res.status(201).json({
             message: 'Account created successfully',
-            verificationEmailSent: emailResults[0].status === 'fulfilled' && emailResults[0].value.sent,
-            welcomeEmailSent: emailResults[1].status === 'fulfilled' && emailResults[1].value.sent,
+            verificationEmailSent,
             user: await buildAuthUser(prisma, freshUser || user),
         })
     } catch (error) {
@@ -204,6 +197,15 @@ router.post('/auth/verify-email', authLimiter, validate(verifyEmailSchema), asyn
                 emailVerificationExpiry: null,
             },
         })
+
+        if (!updatedUser.welcomeEmailSentAt) {
+            try {
+                await sendWelcomeEmailForUser(prisma, updatedUser)
+            } catch (error) {
+                // The address is confirmed either way.
+                logger.warn('Welcome email failed', { userId: updatedUser.id, error: error.message })
+            }
+        }
 
         const sessionToken = req.cookies?.session
         let authUser = null
