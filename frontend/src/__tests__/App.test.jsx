@@ -10,6 +10,7 @@ vi.mock('../context/AuthContext', () => ({
 
 // Mock API to prevent calls
 vi.mock('../lib/api', () => ({
+    api: vi.fn().mockResolvedValue(null),
     checkHealth: vi.fn().mockResolvedValue({ status: 'ok' }),
     getTracks: vi.fn().mockResolvedValue([]),
 }))

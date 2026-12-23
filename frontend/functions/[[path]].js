@@ -68,7 +68,7 @@ const SPA_ROUTE_PATTERNS = [
     /^\/topic\/[^/]+\/?$/,
     /^\/track\/[^/]+\/?$/,
     /^\/admin\/?$/,
-    /^\/admin\/(?:analytics|content|partners|settings|users)\/?$/,
+    /^\/admin\/(?:analytics|content|partners|settings|site-use|users)\/?$/,
     /^\/admin\/question-reports\/?$/,
     /^\/admin\/questions\/(?:new|[^/]+)\/?$/,
 ]

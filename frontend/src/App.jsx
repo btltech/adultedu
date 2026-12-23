@@ -6,6 +6,7 @@ import MainLayout from './layouts/MainLayout'
 import AdminLayout from './layouts/AdminLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import OfflineIndicator from './components/OfflineIndicator'
+import UsageCounter from './components/UsageCounter'
 import { CardGridSkeleton } from './components/Skeleton'
 
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
@@ -14,6 +15,7 @@ const Users = lazy(() => import('./pages/admin/Users'))
 const Settings = lazy(() => import('./pages/admin/Settings'))
 const QuestionEditor = lazy(() => import('./pages/admin/QuestionEditor'))
 const AnalyticsDashboard = lazy(() => import('./pages/admin/AnalyticsDashboard'))
+const SiteUse = lazy(() => import('./pages/admin/SiteUse'))
 const PartnerDelivery = lazy(() => import('./pages/admin/PartnerDelivery'))
 const QuestionReports = lazy(() => import('./pages/admin/QuestionReports'))
 const Home = lazy(() => import('./pages/Home'))
@@ -106,6 +108,7 @@ const router = createBrowserRouter(
                 <Route index element={<AdminDashboard />} />
                 <Route path="content" element={<ContentManager />} />
                 <Route path="users" element={<Users />} />
+                <Route path="site-use" element={<SiteUse />} />
                 <Route path="analytics" element={<AnalyticsDashboard />} />
                 <Route path="partners" element={<PartnerDelivery />} />
                 <Route path="question-reports" element={<QuestionReports />} />
@@ -154,6 +157,7 @@ function App() {
                 />
             </Suspense>
             <OfflineIndicator />
+            <UsageCounter />
         </AuthProvider>
     )
 }

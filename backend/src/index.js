@@ -26,6 +26,7 @@ import onboardingRoutes from './routes/onboarding.js'
 import partnerReportsRoutes from './routes/partnerReports.js'
 import questionReportsRoutes from './routes/questionReports.js'
 import contentReviewRoutes from './routes/contentReview.js'
+import siteUseRoutes from './routes/siteUse.js'
 import learnerStateRoutes from './routes/learnerState.js'
 
 import logger from './lib/logger.js'
@@ -107,6 +108,7 @@ v1Router.use('/admin', adminRoutes)
 v1Router.use('/admin/partners', partnerReportsRoutes)
 v1Router.use('/', certificatesRoutes)
 v1Router.use('/', eventsRoutes)
+v1Router.use('/', siteUseRoutes)
 v1Router.use('/organizations', organizationsRoutes)
 v1Router.use('/dictionary', dictionaryRoutes)
 v1Router.use('/question-reports', questionReportsRoutes)

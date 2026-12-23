@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, Bookmark, BookOpenCheck, CheckCircle2, Clock3, GraduationCap, ListChecks, NotebookPen, Target } from 'lucide-react'
 import { api, getUserMessage } from '../lib/api'
@@ -6,6 +6,7 @@ import LearningPathPanel from '../components/LearningPathPanel'
 import ListenButton from '../components/ListenButton'
 import NotFound from './NotFound'
 import LessonBlock from '../components/lesson/LessonBlock'
+import { recordUse } from '../lib/usage'
 import { usePageSeo } from '../components/SEO'
 import { lessonSeoTags } from '../lib/seo/meta'
 import { useAuth } from '../context/AuthContext'
@@ -22,6 +23,7 @@ export default function Lesson() {
     const [bookmarked, setBookmarked] = useState(false)
     const [savedLessonCount, setSavedLessonCount] = useState(0)
     const [saveMessage, setSaveMessage] = useState('')
+    const countedLesson = useRef(null)
 
     usePageSeo(lessonSeoTags(lesson))
 
@@ -47,6 +49,12 @@ export default function Lesson() {
         }
         fetchLesson()
     }, [id])
+
+    useEffect(() => {
+        if (!lesson || countedLesson.current === lesson.id) return
+        countedLesson.current = lesson.id
+        recordUse('lesson', lesson.track.slug)
+    }, [lesson])
 
     useEffect(() => {
         if (!lesson) return undefined

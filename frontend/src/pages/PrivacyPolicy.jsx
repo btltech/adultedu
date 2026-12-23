@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-const LAST_UPDATED = '21 August 2026'
+const LAST_UPDATED = '23 December 2026'
 const CONTACT_EMAIL = 'privacy@adult-edu.org'
 
 function Section({ title, children }) {
@@ -100,6 +100,11 @@ export default function PrivacyPolicy() {
                             <span>Improve the platform through aggregate, anonymised usage analysis.</span>
                         </li>
                     </ul>
+                    <p>
+                        We also keep daily totals of visits, lessons opened, and practice started and finished, whether or not
+                        you have an account. These are counts only. They do not record who you are, your IP address, or your
+                        device, and we do not save anything on your device to make them.
+                    </p>
                     <p>
                         We do not sell your personal data. We do not use your data for targeted advertising.
                         We do not send marketing emails.
