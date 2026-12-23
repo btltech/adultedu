@@ -36,6 +36,8 @@ export default function Login() {
             }
             if (result.user?.role === 'admin' && !hasReturnLocation) {
                 navigate('/admin', { replace: true })
+            } else if (result.user?.role === 'reviewer' && !hasReturnLocation) {
+                navigate('/teacher-review', { replace: true })
             } else if (result.user?.needsOnboarding && from === '/') {
                 navigate('/start', { replace: true })
             } else {

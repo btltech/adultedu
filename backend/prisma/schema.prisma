@@ -19,7 +19,7 @@ model User {
   email        String   @unique
   displayName  String?  @map("display_name")
   passwordHash String   @map("password_hash")
-  role         String   @default("user") // user, admin, org_admin
+  role         String   @default("user") // user, reviewer, admin, org_admin
   organizationId String? @map("organization_id")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
@@ -53,6 +53,8 @@ model User {
   dailyChallengeAttempts  DailyChallengeAttempt[]
   analyticsEvents         AnalyticsEvent[]
   questionReports         QuestionReport[]
+  questionReviews         QuestionReview[]
+  lessonReviews           LessonReview[]
   learnerState            LearnerState?
 
   @@map("users")
@@ -232,9 +234,12 @@ model Lesson {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
   version       Int      @default(1)
+  reviewedBy    String?   @map("reviewed_by") // the teacher who approved it
+  reviewedAt    DateTime? @map("reviewed_at")
 
   topic     Topic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
   questions Question[]
+  reviews   LessonReview[]
 
   @@map("lessons")
 }
@@ -280,6 +285,7 @@ model Question {
   reviewItems         ReviewItem[]
   dailyChallenges     DailyChallenge[]
   reports             QuestionReport[]
+  reviews             QuestionReview[]
 
   @@index([topicId, isPublished, createdAt])
   @@index([reviewStatus, reviewDueAt])
@@ -355,6 +361,50 @@ model Attempt {
 }
 
 // Learner-reported content issues. Reports never affect scoring or publication.
+// One row per decision a teacher makes on a live question. `before` keeps the
+// wording that was replaced, so any correction can be traced and put back.
+model QuestionReview {
+  id              String   @id @default(uuid())
+  questionId      String   @map("question_id")
+  reviewerId      String?  @map("reviewer_id")
+  reviewerName    String   @map("reviewer_name")
+  action          String // approved, corrected, flagged
+  note            String?  @db.Text
+  before          String?  @db.Text // JSON: the fields that were changed
+  questionVersion Int      @map("question_version")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  reviewer User?    @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([questionId, createdAt])
+  @@index([reviewerId, createdAt])
+  @@map("question_reviews")
+}
+
+// The same record for lessons. A flagged row stays open for the admin until
+// `resolvedAt` is set.
+model LessonReview {
+  id            String    @id @default(uuid())
+  lessonId      String    @map("lesson_id")
+  reviewerId    String?   @map("reviewer_id")
+  reviewerName  String    @map("reviewer_name")
+  action        String // approved, corrected, saved, flagged
+  note          String?   @db.Text
+  before        String?   @db.Text // JSON: the fields that were changed
+  lessonVersion Int       @map("lesson_version")
+  resolvedAt    DateTime? @map("resolved_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  reviewer User?  @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([lessonId, createdAt])
+  @@index([reviewerId, createdAt])
+  @@index([action, resolvedAt])
+  @@map("lesson_reviews")
+}
+
 model QuestionReport {
   id          String   @id @default(uuid())
   questionId  String   @map("question_id")

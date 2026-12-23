@@ -1,7 +1,7 @@
 import { Outlet, Link, ScrollRestoration, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useEffect, useRef } from 'react'
-import { BarChart3, BookOpenCheck, Building2, Flag, Home, LayoutDashboard, LogOut, Settings, Users } from 'lucide-react'
+import { BarChart3, BookOpenCheck, Building2, ClipboardCheck, Flag, Home, LayoutDashboard, LogOut, Settings, Users } from 'lucide-react'
 import toast from 'react-hot-toast'
 
 export default function AdminLayout() {
@@ -39,6 +39,7 @@ export default function AdminLayout() {
     const navItems = [
         { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
         { label: 'Content', path: '/admin/content', icon: BookOpenCheck },
+        { label: 'Check content', path: '/teacher-review', icon: ClipboardCheck },
         { label: 'Question reports', path: '/admin/question-reports', icon: Flag },
         { label: 'Analytics', path: '/admin/analytics', icon: BarChart3 },
         { label: 'Partners', path: '/admin/partners', icon: Building2 },

@@ -85,7 +85,9 @@ router.get('/users', async (req, res, next) => {
                 select: {
                     id: true,
                     email: true,
+                    displayName: true,
                     role: true,
+                    emailVerifiedAt: true,
                     createdAt: true,
                     _count: {
                         select: { enrollments: true }
@@ -103,6 +105,29 @@ router.get('/users', async (req, res, next) => {
                 pages: Math.ceil(total / limit)
             }
         })
+    } catch (error) {
+        next(error)
+    }
+})
+
+// Give or remove access to the question checking page. Only learner and
+// reviewer accounts can be switched here, so this can never create an admin
+// or lock one out.
+router.put('/users/:id/role', async (req, res, next) => {
+    try {
+        const { role } = req.body || {}
+        if (!['user', 'reviewer'].includes(role)) {
+            return res.status(400).json({ error: 'Invalid role', message: 'Choose learner or reviewer.' })
+        }
+        const { count } = await prisma.user.updateMany({
+            where: { id: req.params.id, role: { in: ['user', 'reviewer'] } },
+            data: { role },
+        })
+        if (count === 0) {
+            return res.status(409).json({ error: 'Role not changed', message: 'This account cannot be changed here.' })
+        }
+        logger.info('User role changed', { userId: req.params.id, role, changedBy: req.user.id })
+        res.json({ id: req.params.id, role })
     } catch (error) {
         next(error)
     }
@@ -630,6 +655,42 @@ router.put('/question-reports/:id', async (req, res, next) => {
         res.json(report)
     } catch (error) {
         if (error?.code === 'P2025') return res.status(404).json({ error: 'Report not found' })
+        next(error)
+    }
+})
+
+// ==========================================
+// Lessons passed on by teachers
+// ==========================================
+router.get('/lesson-flags', async (req, res, next) => {
+    try {
+        const flags = await prisma.lessonReview.findMany({
+            where: { action: 'flagged', resolvedAt: null },
+            orderBy: { createdAt: 'desc' },
+            take: 100,
+            select: {
+                id: true,
+                note: true,
+                reviewerName: true,
+                createdAt: true,
+                lesson: { select: { id: true, title: true, topic: { select: { title: true, track: { select: { title: true } } } } } },
+            },
+        })
+        res.json({ flags })
+    } catch (error) {
+        next(error)
+    }
+})
+
+router.put('/lesson-flags/:id', async (req, res, next) => {
+    try {
+        const { count } = await prisma.lessonReview.updateMany({
+            where: { id: req.params.id, action: 'flagged', resolvedAt: null },
+            data: { resolvedAt: new Date() },
+        })
+        if (count === 0) return res.status(404).json({ error: 'Note not found' })
+        res.json({ ok: true })
+    } catch (error) {
         next(error)
     }
 })

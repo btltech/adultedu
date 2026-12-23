@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from 'react'
-import api from '../../lib/api'
-import { Search, MoreVertical, Mail, Calendar, User as UserIcon } from 'lucide-react'
+import api, { getUserMessage } from '../../lib/api'
+import toast from 'react-hot-toast'
+import { Search, Calendar, User as UserIcon } from 'lucide-react'
 
 export default function Users() {
     const [users, setUsers] = useState([])
@@ -9,6 +10,7 @@ export default function Users() {
     const [search, setSearch] = useState('')
     const [page, setPage] = useState(1)
     const [totalPages, setTotalPages] = useState(1)
+    const [confirmingId, setConfirmingId] = useState(null)
 
     const fetchUsers = async () => {
         setLoading(true)
@@ -28,6 +30,18 @@ export default function Users() {
         }
     }
 
+    const changeRole = async (user) => {
+        const role = user.role === 'reviewer' ? 'user' : 'reviewer'
+        setConfirmingId(null)
+        try {
+            await api.put(`/admin/users/${user.id}/role`, { role })
+            setUsers((current) => current.map((item) => (item.id === user.id ? { ...item, role } : item)))
+            toast.success(role === 'reviewer' ? 'They can now check questions and lessons' : 'They can no longer check questions and lessons')
+        } catch (err) {
+            toast.error(getUserMessage(err))
+        }
+    }
+
     useEffect(() => {
         const timeout = setTimeout(fetchUsers, 300)
         return () => clearTimeout(timeout)
@@ -40,7 +54,7 @@ export default function Users() {
                     <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-dark-400">
                         User Management
                     </h1>
-                    <p className="text-dark-400 mt-1">View and manage registered learners</p>
+                    <p className="text-dark-400 mt-1">View registered accounts, and choose which teachers can check questions and lessons. A teacher needs to sign up first.</p>
                 </div>
             </div>
 
@@ -60,7 +74,7 @@ export default function Users() {
             </div>
 
             {/* Users Table */}
-            <div className="solid-card overflow-hidden">
+            <div className="solid-card overflow-x-auto">
                 <table className="w-full text-left">
                     <thead className="bg-dark-900/50 text-dark-400 text-xs uppercase font-medium border-b border-dark-700">
                         <tr>
@@ -87,7 +101,7 @@ export default function Users() {
                                     <td className="p-4">
                                         <div className="flex flex-col">
                                             <span className="text-dark-100 font-medium">{user.email}</span>
-                                            <span className="text-xs text-dark-500">{user.id}</span>
+                                            <span className="text-xs text-dark-500">{user.displayName || 'No name given'}{!user.emailVerifiedAt && ' · Email not confirmed'}</span>
                                         </div>
                                     </td>
                                     <td className="p-4">
@@ -105,9 +119,18 @@ export default function Users() {
                                         </div>
                                     </td>
                                     <td className="p-4 text-right">
-                                        <button type="button" aria-label={`More actions for ${user.email || 'user'}`} className="p-1.5 text-dark-400 hover:text-white hover:bg-dark-600 rounded">
-                                            <MoreVertical size={16} />
-                                        </button>
+                                        {['user', 'reviewer'].includes(user.role) && (confirmingId === user.id ? (
+                                            <div className="flex items-center justify-end gap-2">
+                                                <button type="button" onClick={() => changeRole(user)} className="btn-primary whitespace-nowrap px-3 py-2 text-sm">
+                                                    {user.role === 'reviewer' ? 'Yes, remove' : 'Yes, allow'}
+                                                </button>
+                                                <button type="button" onClick={() => setConfirmingId(null)} className="btn-secondary px-3 py-2 text-sm">Cancel</button>
+                                            </div>
+                                        ) : (
+                                            <button type="button" aria-label={`${user.role === 'reviewer' ? 'Remove reviewer' : 'Make reviewer'}: ${user.email}`} onClick={() => setConfirmingId(user.id)} className="btn-secondary whitespace-nowrap px-3 py-2 text-sm">
+                                                {user.role === 'reviewer' ? 'Remove reviewer' : 'Make reviewer'}
+                                            </button>
+                                        ))}
                                     </td>
                                 </tr>
                             ))
