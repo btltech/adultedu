@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, CircleX, ClipboardCheck, Lightbulb, PlayCircle, Target } from 'lucide-react'
 import { api } from '../lib/api'
+import { createPracticeCounter } from '../lib/usage'
 import OrderingQuestion from '../components/question-types/OrderingQuestion'
 import SliderQuestion from '../components/question-types/SliderQuestion'
 import MultiStepQuestion from '../components/question-types/MultiStepQuestion'
@@ -290,6 +291,7 @@ export default function Practice() {
     const [error, setError] = useState(null)
     const [showXPAnimation, setShowXPAnimation] = useState(false)
     const [lastXPResult, setLastXPResult] = useState(null)
+    const practiceCounter = useRef(null)
 
     useEffect(() => {
         async function fetchPractice() {
@@ -300,6 +302,7 @@ export default function Practice() {
                 setError(null)
                 const response = await api(`/practice/${topicId}?limit=10`)
                 setData(response)
+                practiceCounter.current = createPracticeCounter(response.track.slug)
                 const storedAttempts = await localLearnerProgressStore.getQuizAttempts(topicId)
                 const visibleQuestionIds = new Set(response.questions.map((question) => question.id))
                 const restoredResults = {}
@@ -366,6 +369,7 @@ export default function Practice() {
                 ...previous,
                 [question.id]: result,
             }))
+            practiceCounter.current?.(data.questions.every(({ id }) => id === question.id || results[id]))
             setSubmittedAnswers((previous) => ({
                 ...previous,
                 [question.id]: answer,

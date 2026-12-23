@@ -18,6 +18,7 @@ import {
     Trophy,
 } from 'lucide-react'
 import { api, getUserMessage } from '../lib/api'
+import { createPracticeCounter } from '../lib/usage'
 import QuestionReportButton from '../components/QuestionReportButton'
 
 const TRACK_SLUG = 'life-in-the-uk-test'
@@ -216,6 +217,7 @@ export default function LifeInUkTest() {
     const [remainingSeconds, setRemainingSeconds] = useState(EXAM_DURATION_SECONDS)
     const [timeExpired, setTimeExpired] = useState(false)
     const resultSummaryRef = useRef(null)
+    const practiceCounter = useRef(null)
 
     const fetchMockTest = async () => {
         setLoading(true)
@@ -224,6 +226,7 @@ export default function LifeInUkTest() {
         try {
             const response = await api(`/public/practice/tracks/${TRACK_SLUG}?limit=${DEFAULT_LIMIT}`)
             setData(response)
+            practiceCounter.current = createPracticeCounter(TRACK_SLUG)
             setCurrentIndex(0)
             setResults({})
             setSelectedAnswers({})
@@ -326,6 +329,7 @@ export default function LifeInUkTest() {
                 ...previous,
                 [currentQuestion.id]: result,
             }))
+            practiceCounter.current?.(data.questions.every(({ id }) => id === currentQuestion.id || results[id]))
         } catch {
             toast.error('Failed to submit answer. Please try again.')
         }

@@ -530,6 +530,17 @@ model AnalyticsEvent {
   @@map("analytics_events")
 }
 
+/// Daily totals only. Nothing here says who was counted.
+model DailyUsage {
+  day     DateTime @db.Date
+  event   String // visit, lesson, practice_start, practice_finish
+  trackId String   @default("") @map("track_id") // empty for visits
+  count   Int      @default(0)
+
+  @@id([day, event, trackId])
+  @@map("daily_usage")
+}
+
 // ============================================
 // Dictionary (Kaikki Wiktionary Import)
 // ============================================

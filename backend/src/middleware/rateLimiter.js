@@ -20,6 +20,8 @@ export const apiLimiter = rateLimit({
     standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
     legacyHeaders: false, // Disable the `X-RateLimit-*` headers
     keyGenerator: apiRateLimitKey,
+    // Usage counts have their own limit, so they never use up a learner's.
+    skip: (req) => req.path === '/usage',
     message: { error: 'Too Many Requests', message: 'Too many requests, please try again later.' }
 })
 
@@ -29,6 +31,16 @@ export const authLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too Many Requests', message: 'Too many auth attempts, please try again later.' }
+})
+
+// High enough for a college sharing one connection.
+export const usageLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 600,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: apiRateLimitKey,
+    message: { error: 'Too Many Requests', message: 'Too many requests, please try again later.' }
 })
 
 // Reporting a question is an unauthenticated write, and the per-user duplicate
