@@ -77,6 +77,35 @@ describe('Email delivery', () => {
         }
     })
 
+    it('sends only the verify email at sign-up, and one welcome email after it is confirmed', async () => {
+        const email = `welcome.${Date.now()}@example.com`
+        const agent = request.agent(app)
+        const health = await agent.get(`${API}/health`)
+        const csrf = health.headers['set-cookie'].find((cookie) => cookie.startsWith('XSRF-TOKEN=')).split(';')[0].split('=')[1]
+        const post = (path, body) => agent.post(`${API}/auth/${path}`).set('X-CSRF-Token', csrf).send(body)
+        const stored = () => prisma.user.findUnique({ where: { email } })
+        try {
+            const signup = await post('signup', { email, password: 'Local-Only-Test-1' })
+            expect(signup.status).to.equal(201)
+            expect(signup.body.verificationEmailSent).to.equal(true)
+            const created = await stored()
+            expect(created.verificationEmailSentAt).to.be.a('date')
+            expect(created.welcomeEmailSentAt).to.equal(null)
+
+            const token = created.emailVerificationToken
+            const verified = await post('verify-email', { token })
+            expect(verified.status).to.equal(200)
+            expect(verified.body.user.emailVerified).to.equal(true)
+            const confirmed = await stored()
+            expect(confirmed.welcomeEmailSentAt).to.be.a('date')
+
+            expect((await post('verify-email', { token })).status).to.equal(400)
+            expect((await stored()).welcomeEmailSentAt).to.deep.equal(confirmed.welcomeEmailSentAt)
+        } finally {
+            await prisma.user.deleteMany({ where: { email } })
+        }
+    })
+
     it('leaves reminder emails off unless they are switched on', () => {
         expect(config.returnReminders.enabled).to.equal(false)
     })
