@@ -150,6 +150,41 @@ describe('local-first learner progress', () => {
         expect(status.lastSuccessfulSyncAt).toMatch(/^\d{4}-\d{2}-\d{2}T/)
     })
 
+    it('never hands one person’s record to the next person to sign in on the device', async () => {
+        const store = new LocalLearnerProgressStore()
+        const lesson = (lessonId) => ({ lessonId, topicId: 'topic-1', trackId: 'track-1', trackSlug: 'maths' })
+        await store.completeLesson(lesson('first-person'))
+        await store.saveQuizAttempt({ id: 'first-person', questionId: 'q1', topicId: 'topic-1', trackId: 'track-1' })
+        await store.addBookmark({ itemId: 'first-person', route: '/lesson/a' })
+        await store.savePreferences({ textScale: 'large' })
+        await store.markSynced('user-1')
+
+        await store.claimFor('user-1')
+        expect((await store.exportData()).data.lessonProgress).toHaveLength(1)
+
+        // The first person's sign-in runs out, and someone else carries on as a guest.
+        await new Promise((resolve) => setTimeout(resolve, 5))
+        await store.completeLesson(lesson('second-person'))
+        await store.saveQuizAttempt({ id: 'second-person', questionId: 'q1', topicId: 'topic-1', trackId: 'track-1' })
+        await store.claimFor('user-2')
+
+        const { data } = await store.exportData()
+        expect(JSON.stringify(data)).not.toContain('first-person')
+        expect(JSON.stringify(data)).not.toContain('user-1')
+        expect(data.lessonProgress.map(({ lessonId }) => lessonId)).toEqual(['second-person'])
+        expect(data.quizAttempts.map(({ id }) => id)).toEqual(['second-person'])
+        expect(data.preferences).toHaveLength(1)
+    })
+
+    it('keeps everything a guest did when they sign in for the first time', async () => {
+        const store = new LocalLearnerProgressStore()
+        await store.completeLesson({ lessonId: 'guest', topicId: 'topic-1', trackId: 'track-1', trackSlug: 'maths' })
+        await store.claimFor('user-1')
+        const { data } = await store.exportData()
+        expect(data.lessonProgress).toHaveLength(1)
+        expect(data.pathwayProgress).toHaveLength(1)
+    })
+
     it('clears account-bound learning after safe logout but retains device preferences', async () => {
         const store = new LocalLearnerProgressStore()
         const originalLearner = await store.getLearner()

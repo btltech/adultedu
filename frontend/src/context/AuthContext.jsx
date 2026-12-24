@@ -29,6 +29,7 @@ export function AuthProvider({ children }) {
     const checkAuth = useCallback(async () => {
         try {
             const data = await api('/auth/me')
+            await localLearnerProgressStore.claimFor(data.user.id)
             setUser(data.user)
             setAuthUnavailable(false)
             await syncProgress()
@@ -59,6 +60,7 @@ export function AuthProvider({ children }) {
                 method: 'POST',
                 body: { email, password, displayName },
             })
+            await localLearnerProgressStore.claimFor(data.user.id)
             setUser(data.user)
             setAuthUnavailable(false)
             const migration = await syncProgress()
@@ -76,6 +78,7 @@ export function AuthProvider({ children }) {
                 method: 'POST',
                 body: { email, password },
             })
+            await localLearnerProgressStore.claimFor(data.user.id)
             setUser(data.user)
             setAuthUnavailable(false)
             const migration = await syncProgress()

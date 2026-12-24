@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
     api: vi.fn(),
     sync: vi.fn(),
     clearAccountBoundLearningData: vi.fn(),
+    claimFor: vi.fn(),
 }))
 
 vi.mock('../lib/api', () => ({ api: mocks.api }))
@@ -13,6 +14,7 @@ vi.mock('../lib/learnerProgress', () => ({
     syncLocalProgressToCloud: mocks.sync,
     localLearnerProgressStore: {
         clearAccountBoundLearningData: mocks.clearAccountBoundLearningData,
+        claimFor: mocks.claimFor,
     },
 }))
 
@@ -42,6 +44,9 @@ describe('safe logout', () => {
         render(<AuthProvider><AuthProbe onChange={captureAuth} /></AuthProvider>)
         expect(await screen.findByText('learner@example.com')).toBeInTheDocument()
         await waitFor(() => expect(mocks.sync).toHaveBeenCalledTimes(1))
+
+        expect(mocks.claimFor).toHaveBeenCalledWith('user-1')
+        expect(mocks.claimFor.mock.invocationCallOrder[0]).toBeLessThan(mocks.sync.mock.invocationCallOrder[0])
 
         let result
         await act(async () => { result = await currentAuth.logout() })
