@@ -483,6 +483,29 @@ export class LocalLearnerProgressStore {
         notifyStorageChange()
     }
 
+    /**
+     * Makes this device's record belong to the person who has just signed in.
+     *
+     * Someone whose sign-in ran out leaves their record behind. It is already in
+     * their own account, so only what was done here since then can belong to the
+     * next person. Without this, their progress is added to that person's account.
+     */
+    async claimFor(userId) {
+        const synced = (await getAll('syncMetadata')).filter((entry) => entry.userId && entry.syncedAt)
+        const last = synced.sort((left, right) => String(right.syncedAt).localeCompare(String(left.syncedAt)))[0]
+        if (!last || last.userId === userId) return
+
+        const isNew = (entry) => String(entry.startedAt || entry.createdAt || '') > last.syncedAt
+        const kept = {}
+        for (const storeName of ['lessonProgress', 'quizAttempts', 'bookmarks', 'activity']) {
+            kept[storeName] = (await getAll(storeName)).filter(isNew)
+        }
+        await this.clearAccountBoundLearningData()
+        for (const [storeName, entries] of Object.entries(kept)) {
+            for (const entry of entries) await put(storeName, entry)
+        }
+    }
+
     async markBackupSucceeded() {
         const timestamp = nowIso()
         const learner = await this.getLearner()
