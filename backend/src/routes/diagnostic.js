@@ -3,6 +3,7 @@ import prisma from '../lib/db.js'
 import { requireAuth } from '../middleware/auth.js'
 import { saveLearnerProfileSnapshot } from '../lib/learnerOnboarding.js'
 import { isCorrectOptionText } from '../lib/scoring.js'
+import { questionPicture } from '../lib/questionPicture.js'
 
 const router = Router()
 
@@ -50,6 +51,8 @@ router.get('/diagnostic/:trackSlug/start', requireAuth, async (req, res, next) =
                             select: {
                                 id: true,
                                 prompt: true,
+                                imageUrl: true,
+                                assets: true,
                                 options: true,
                                 type: true,
                                 difficulty: true,
@@ -100,6 +103,7 @@ router.get('/diagnostic/:trackSlug/start', requireAuth, async (req, res, next) =
                 diagnosticQuestions.push({
                     id: q.id,
                     prompt: q.prompt,
+                    ...questionPicture(q),
                     options,
                     type: q.type,
                     level,

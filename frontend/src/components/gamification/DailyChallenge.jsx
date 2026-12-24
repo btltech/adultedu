@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Award, CalendarClock, CheckCircle2, Flame, Lightbulb, Target, XCircle } from 'lucide-react'
 import { api } from '../../lib/api'
 import QuestionReportButton from '../QuestionReportButton'
+import QuestionPicture from '../QuestionPicture'
 
 function formatTimeRemaining(ms) {
     const hours = Math.floor(ms / (1000 * 60 * 60))
@@ -140,15 +141,7 @@ export default function DailyChallenge({ compact = false }) {
                 <p className="text-lg text-dark-100 leading-relaxed whitespace-pre-wrap break-words">{challenge.question.prompt}</p>
             </div>
 
-            {challenge.question.imageUrl && (
-                <div className="mb-6 rounded-xl overflow-hidden bg-dark-900/50 border border-dark-700 flex justify-center p-4">
-                    <img
-                        src={challenge.question.imageUrl}
-                        alt={`Illustration for: ${challenge.question.prompt}`}
-                        className="max-h-48 object-contain rounded-lg"
-                    />
-                </div>
-            )}
+            <QuestionPicture question={challenge.question} />
 
             {!isCompleted ? (
                 <>

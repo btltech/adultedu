@@ -1,3 +1,4 @@
+import ZoomPicture from '../ZoomPicture'
 import { useEffect, useRef, useState } from 'react'
 import { BookOpenCheck, CheckCircle2, Lightbulb, Mic, NotebookPen, Play, Square, Trash2, TriangleAlert } from 'lucide-react'
 import { getLessonWidget } from './widgets'
@@ -224,6 +225,16 @@ function SpeakingActivity({ block, activityId }) {
     )
 }
 
+// Diagrams are drawn in dark ink on white, so they keep their white background on the dark page.
+function Figure({ block }) {
+    return (
+        <figure className="mb-6 rounded-[1.5rem] border border-dark-800/80 bg-white p-3 sm:p-4">
+            <ZoomPicture src={block.src} alt={block.alt || ''} width={block.width} height={block.height} lazy maxHeight="sm:max-h-[30rem]" />
+            {block.caption && <figcaption className="mt-2 text-center text-sm leading-6 text-slate-700">{block.caption}</figcaption>}
+        </figure>
+    )
+}
+
 export default function LessonBlock({ block, index }) {
     switch (block.type) {
         case 'heading':
@@ -280,6 +291,8 @@ export default function LessonBlock({ block, index }) {
                     </div>
                 )
             }
+        case 'figure':
+            return <Figure block={block} />
         case 'interactive': {
             const Widget = getLessonWidget(block.widget)
             // An unrecognised widget name should cost the learner nothing.

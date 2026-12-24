@@ -337,6 +337,13 @@ describe('Teacher question checking', () => {
             expect(planLessonCorrection(lesson, { title: 'T', blocks: keep }).data).to.deep.equal({})
         })
 
+        it('lets a teacher correct a diagram’s description but not swap the picture', () => {
+            const figure = { type: 'figure', src: '/figures/a.svg', alt: 'Old', caption: 'Line' }
+            const edit = (fields) => planLessonCorrection({ title: 'T', summary: null, contentBlocks: JSON.stringify([figure]) }, { blocks: [{ from: 0, fields }] })
+            expect(JSON.parse(edit({ alt: 'New' }).data.contentBlocks)).to.deep.equal([{ ...figure, alt: 'New' }])
+            expect(edit({ src: '/x.svg' }).error).to.be.a('string')
+        })
+
         it('protects the answers of a picture activity', () => {
             const activity = { type: 'image_inference_activity', imageSrc: '/a.svg', prompt: 'Which?', options: ['A one', 'B two'], correctIndex: 0 }
             const lesson = { title: 'T', contentBlocks: JSON.stringify([activity]) }

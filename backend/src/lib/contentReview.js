@@ -58,6 +58,7 @@ export function toReviewQuestion(question) {
         prompt: question.prompt,
         explanation: question.explanation,
         imageUrl: question.imageUrl || (typeof assets?.imageUrl === 'string' ? assets.imageUrl : null),
+        imageAlt: typeof assets?.imageAlt === 'string' ? assets.imageAlt : null,
         answerMode: mode,
         options: mode === 'options' ? parseJson(question.options).map(String) : null,
         correctIndex: mode === 'options' ? correctOptionIndex(question) : null,

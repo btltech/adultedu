@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpenCheck, Brain, CalendarClock, CheckCircle2, Clock3, Layers3, RotateCcw, Sparkles, XCircle } from 'lucide-react'
 import { api } from '../lib/api'
 import QuestionReportButton from '../components/QuestionReportButton'
+import QuestionPicture from '../components/QuestionPicture'
 
 function getReviewQuestionStatus(question, sessionResults) {
     const result = sessionResults[question.reviewItemId]
@@ -268,6 +269,8 @@ export default function Review() {
                             <p className="mb-6 text-xl leading-relaxed text-white whitespace-pre-wrap break-words">
                                 {currentQuestion.prompt}
                             </p>
+
+                            <QuestionPicture question={currentQuestion} />
 
                             <div className="mb-6 space-y-3" role="group" aria-label="Answer options">
                                 {currentQuestion.options.map((option, index) => {

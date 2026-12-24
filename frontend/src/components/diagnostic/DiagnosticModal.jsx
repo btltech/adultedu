@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { api } from '../../lib/api'
+import QuestionPicture from '../QuestionPicture'
 
 const CloseIcon = () => (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -193,7 +194,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                         <p className="text-dark-300 mb-6 max-w-md mx-auto">
                             Take a quick assessment to find your starting level for
                             <span className="text-primary-400 font-medium"> {trackTitle}</span>.
-                            This helps us personalize your learning path.
+                            This helps us personalise your learning path.
                         </p>
 
                         <div className="bg-dark-800 rounded-xl p-4 mb-6 text-left">
@@ -201,7 +202,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                             <ul className="text-sm text-dark-400 space-y-1">
                                 <li>• 10-15 questions across different levels</li>
                                 <li>• Takes about 5-10 minutes</li>
-                                <li>• You'll get a personalized starting point</li>
+                                <li>• You'll get a personalised starting point</li>
                             </ul>
                         </div>
 
@@ -251,6 +252,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                                 <p className="text-lg text-white mb-6 leading-relaxed whitespace-pre-wrap break-words">
                                     {questions[currentIndex].prompt}
                                 </p>
+                                <QuestionPicture question={questions[currentIndex]} />
 
                                 {/* Options */}
                                 <div className="space-y-3 mb-8">

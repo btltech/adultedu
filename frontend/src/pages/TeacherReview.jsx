@@ -321,7 +321,7 @@ export default function TeacherReview() {
                                         This question has been reported: {question.reportReasons.map((reason) => REPORT_REASONS[reason] || REPORT_REASONS.other).join('; ')}.
                                     </p>
                                 )}
-                                {question.imageUrl && <img src={question.imageUrl} alt="Picture used in this question" className="mb-5 max-h-96 max-w-full rounded-xl bg-white" />}
+                                {question.imageUrl && <img src={question.imageUrl} alt={question.imageAlt || 'Picture used in this question'} className="mb-5 max-h-96 max-w-full rounded-xl bg-white" />}
 
                                 {draft ? <QuestionEdit question={question} draft={draft} setDraft={setDraft} /> : <QuestionView question={question} />}
 
