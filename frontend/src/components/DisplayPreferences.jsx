@@ -94,7 +94,7 @@ export default function DisplayPreferences({ isOpen, onClose }) {
     return (
         <div
             id="display-preferences-panel"
-            className="absolute right-0 top-full mt-2 z-50 editorial-panel w-72 p-5 shadow-2xl"
+            className="absolute right-0 top-full mt-2 z-50 editorial-panel !bg-dark-950 !bg-none w-72 max-w-[calc(100vw-5rem)] p-5 shadow-2xl"
             role="region"
             aria-labelledby="display-preferences-title"
         >

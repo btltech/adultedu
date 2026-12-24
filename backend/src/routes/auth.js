@@ -5,7 +5,7 @@ import crypto from 'crypto'
 import config from '../config/env.js'
 import { requireAuth } from '../middleware/auth.js'
 import { validate, signupSchema, loginSchema, verifyEmailSchema } from '../middleware/validate.js'
-import { authLimiter } from '../middleware/rateLimiter.js'
+import { authLimiter, loginAccountLimiter, resetEmailLimiter } from '../middleware/rateLimiter.js'
 import logger from '../lib/logger.js'
 import { buildAuthUser } from '../lib/learnerOnboarding.js'
 import { canSendEmail, sendPasswordResetEmail } from '../lib/email.js'
@@ -122,7 +122,7 @@ router.post('/auth/signup', authLimiter, validate(signupSchema), async (req, res
  * POST /api/auth/login
  * Log in with email and password
  */
-router.post('/auth/login', authLimiter, validate(loginSchema), async (req, res, next) => {
+router.post('/auth/login', authLimiter, validate(loginSchema), loginAccountLimiter, async (req, res, next) => {
     try {
         const email = req.body.email.toLowerCase().trim()
         const { password } = req.body
@@ -329,7 +329,7 @@ router.get('/auth/me', async (req, res, next) => {
 // POST /auth/forgot-password
 // Generates a reset token and emails the user. Always returns 200 to avoid
 // leaking whether an account exists for a given email address.
-router.post('/auth/forgot-password', authLimiter, async (req, res, next) => {
+router.post('/auth/forgot-password', authLimiter, resetEmailLimiter, async (req, res, next) => {
     try {
         const email = (req.body?.email || '').toLowerCase().trim()
 

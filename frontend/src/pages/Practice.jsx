@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react'
+import { useCallback, useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, CircleX, ClipboardCheck, Lightbulb, PlayCircle, Target } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, CircleX, ClipboardCheck, Lightbulb, PlayCircle, RotateCcw, Target } from 'lucide-react'
 import { api } from '../lib/api'
+import { enterShouldSubmit } from '../lib/keyboard'
 import { createPracticeCounter } from '../lib/usage'
 import OrderingQuestion from '../components/question-types/OrderingQuestion'
 import SliderQuestion from '../components/question-types/SliderQuestion'
@@ -70,7 +71,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                 }
             }
 
-            if (event.key === 'Enter') {
+            if (event.key === 'Enter' && enterShouldSubmit(event)) {
                 event.preventDefault()
                 if (isMultiChoice && selected !== null) {
                     onAnswer(String(selected))
@@ -121,6 +122,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                                 onClick={() => !showResult && setSelected(index)}
                                 disabled={showResult}
                                 aria-pressed={isSelected}
+                                data-answer-option=""
                                 className={`w-full rounded-2xl border p-4 text-left transition-all ${isCorrect
                                     ? 'border-accent-500 bg-accent-500/20 text-accent-300'
                                     : isWrong
@@ -273,6 +275,32 @@ function QuestionRenderer({ question, onAnswer, showResult, result, submittedAns
     </>
 }
 
+const SET_SIZE = 10
+
+/** Guests work through a topic in fixed sets, so a refresh brings back the same one. */
+async function loadGuestSet(topicId) {
+    const latest = new Map()
+    const attempts = await localLearnerProgressStore.getQuizAttempts(topicId)
+    attempts.forEach((attempt) => {
+        const earlier = latest.get(attempt.questionId)
+        if (!earlier || String(attempt.completedAt || attempt.updatedAt || '') >= String(earlier.completedAt || earlier.updatedAt || '')) {
+            latest.set(attempt.questionId, attempt)
+        }
+    })
+
+    const fetchSet = (set) => api(`/practice/${topicId}?limit=${SET_SIZE}&set=${set}`)
+    let set = Math.floor(latest.size / SET_SIZE)
+    let response = await fetchSet(set)
+    const isDone = () => response.questions.length > 0 && response.questions.every(({ id }) => latest.has(id))
+    if (isDone() && set + 1 < response.setCount) response = await fetchSet(++set)
+
+    // Everything has been answered once, so start again with a clean first set.
+    if (set >= (response.setCount || 1) || isDone()) {
+        return { response: set === 0 ? response : await fetchSet(0), set: 0, restored: new Map() }
+    }
+    return { response, set, restored: latest }
+}
+
 function getPracticeQuestionStatus(questionId, results) {
     const result = results[questionId]
     if (!result) return 'pending'
@@ -281,7 +309,7 @@ function getPracticeQuestionStatus(questionId, results) {
 
 export default function Practice() {
     const { topicId } = useParams()
-    const { isAuthenticated } = useAuth()
+    const { isAuthenticated, loading: authLoading } = useAuth()
 
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -291,45 +319,92 @@ export default function Practice() {
     const [error, setError] = useState(null)
     const [showXPAnimation, setShowXPAnimation] = useState(false)
     const [lastXPResult, setLastXPResult] = useState(null)
+    const [setNumber, setSetNumber] = useState(0)
+    const [loadingNext, setLoadingNext] = useState(false)
+    // A new round gives each question a clean card, so an old choice never lingers.
+    const [attemptRound, setAttemptRound] = useState(0)
     const practiceCounter = useRef(null)
+    const questionRef = useRef(null)
+
+    const showSet = useCallback((response, set, restored = new Map()) => {
+        const restoredResults = {}
+        const restoredAnswers = {}
+        response.questions.forEach(({ id }) => {
+            const attempt = restored.get(id)
+            if (!attempt) return
+            restoredResults[id] = {
+                attemptId: attempt.id,
+                isCorrect: attempt.isCorrect,
+                correctAnswer: attempt.correctAnswer,
+                explanation: attempt.explanation,
+            }
+            restoredAnswers[id] = attempt.answer
+        })
+        setData(response)
+        setSetNumber(set)
+        setAttemptRound((round) => round + 1)
+        setResults(restoredResults)
+        setSubmittedAnswers(restoredAnswers)
+        setCurrentIndex(Math.max(0, response.questions.findIndex(({ id }) => !restoredResults[id])))
+        practiceCounter.current = createPracticeCounter(response.track.slug)
+    }, [])
 
     useEffect(() => {
+        // Guests and members get different sets, so wait to know which this is.
+        if (authLoading) return undefined
+        let cancelled = false
         async function fetchPractice() {
+            setLoading(true)
+            setError(null)
             try {
-                setCurrentIndex(0)
-                setResults({})
-                setSubmittedAnswers({})
-                setError(null)
-                const response = await api(`/practice/${topicId}?limit=10`)
-                setData(response)
-                practiceCounter.current = createPracticeCounter(response.track.slug)
-                const storedAttempts = await localLearnerProgressStore.getQuizAttempts(topicId)
-                const visibleQuestionIds = new Set(response.questions.map((question) => question.id))
-                const restoredResults = {}
-                const restoredAnswers = {}
-                storedAttempts.forEach((attempt) => {
-                    if (!visibleQuestionIds.has(attempt.questionId)) return
-                    restoredResults[attempt.questionId] = {
-                        attemptId: attempt.id,
-                        isCorrect: attempt.isCorrect,
-                        correctAnswer: attempt.correctAnswer,
-                        explanation: attempt.explanation,
-                    }
-                    restoredAnswers[attempt.questionId] = attempt.answer
-                })
-                setResults(restoredResults)
-                setSubmittedAnswers(restoredAnswers)
-                const firstUnanswered = response.questions.findIndex((question) => !restoredResults[question.id])
-                setCurrentIndex(firstUnanswered >= 0 ? firstUnanswered : Math.max(0, response.questions.length - 1))
+                // The server chooses for members, and brings back what they got
+                // wrong. Those must open unanswered, or nobody could try again.
+                const next = isAuthenticated
+                    ? { response: await api(`/practice/${topicId}?limit=${SET_SIZE}`), set: 0 }
+                    : await loadGuestSet(topicId)
+                if (!cancelled) showSet(next.response, next.set, next.restored)
             } catch (err) {
+                if (cancelled) return
                 toast.error(err.message || 'Failed to load questions')
                 setError(err.message || 'Failed to load questions')
             } finally {
-                setLoading(false)
+                if (!cancelled) setLoading(false)
             }
         }
         fetchPractice()
-    }, [topicId])
+        return () => { cancelled = true }
+    }, [topicId, authLoading, isAuthenticated, showSet])
+
+    const goToQuestions = () => {
+        window.requestAnimationFrame(() => {
+            questionRef.current?.focus({ preventScroll: true })
+            questionRef.current?.scrollIntoView?.({ block: 'start' })
+        })
+    }
+
+    const handleNextSet = async () => {
+        if (loadingNext) return
+        setLoadingNext(true)
+        try {
+            const set = isAuthenticated ? 0 : (setNumber + 1) % (data.setCount || 1)
+            showSet(await api(`/practice/${topicId}?limit=${SET_SIZE}${isAuthenticated ? '' : `&set=${set}`}`), set)
+            goToQuestions()
+        } catch (err) {
+            toast.error(err.message || 'Failed to load questions')
+        } finally {
+            setLoadingNext(false)
+        }
+    }
+
+    const handleRetryMissed = () => {
+        const missed = data.questions.filter(({ id }) => results[id] && !results[id].isCorrect).map(({ id }) => id)
+        const withoutMissed = (entries) => Object.fromEntries(Object.entries(entries).filter(([id]) => !missed.includes(id)))
+        setAttemptRound((round) => round + 1)
+        setResults(withoutMissed)
+        setSubmittedAnswers(withoutMissed)
+        setCurrentIndex(data.questions.findIndex(({ id }) => id === missed[0]))
+        goToQuestions()
+    }
 
     const handleAnswer = async (answer) => {
         if (!data?.questions[currentIndex]) return
@@ -604,15 +679,38 @@ export default function Practice() {
                 )}
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
-                    <div>
+                    <div ref={questionRef} tabIndex={-1} aria-label={`Question ${currentIndex + 1} of ${data.questions.length}`} role="group" className="scroll-mt-4 focus:outline-none">
                         <QuestionRenderer
-                            key={currentQuestion.id}
+                            key={`${currentQuestion.id}-${attemptRound}`}
                             question={currentQuestion}
                             onAnswer={handleAnswer}
                             showResult={!!currentResult}
                             result={currentResult}
                             submittedAnswer={submittedAnswers[currentQuestion.id]}
                         />
+
+                        {remainingCount === 0 && (
+                            <section className="progress-panel mt-6" aria-label="Set finished">
+                                <h2 className="text-lg font-semibold text-dark-50">You got {correctCount} of {data.questions.length} right.</h2>
+                                <p className="mt-1 text-sm text-dark-300">
+                                    {incorrectCount > 0 ? 'Try the ones you missed again, or carry on with more questions.' : 'Carry on with more questions when you are ready.'}
+                                </p>
+                                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                                    {incorrectCount > 0 && (
+                                        <button type="button" onClick={handleRetryMissed} className="btn-secondary justify-center">
+                                            <RotateCcw className="h-4 w-4" />
+                                            {`Retry ${incorrectCount} missed`}
+                                        </button>
+                                    )}
+                                    {(data.available || 0) > data.questions.length && (
+                                        <button type="button" onClick={handleNextSet} disabled={loadingNext} className="btn-primary justify-center disabled:opacity-50">
+                                            {loadingNext ? 'Loading…' : 'More questions'}
+                                            <ArrowRight className="h-4 w-4" />
+                                        </button>
+                                    )}
+                                </div>
+                            </section>
+                        )}
 
                         <div className="mt-6 flex items-center justify-between gap-3">
                             <button type="button" onClick={handlePrev} disabled={currentIndex === 0} className="btn-secondary disabled:opacity-50">

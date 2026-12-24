@@ -230,6 +230,7 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
         const { topicId } = req.params
         const limit = clampInt(req.query.limit ?? 10, 1, 50, 10)
         const strategy = String(req.query.strategy || 'adaptive') // adaptive | latest
+        const set = clampInt(req.query.set ?? 0, 0, 1000, 0)
 
         const topic = await prisma.topic.findUnique({
             where: { id: topicId },
@@ -241,14 +242,17 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
         }
 
         // Guests receive a deterministic published batch so a refresh can
-        // restore their local answers. Signed-in learners retain the existing
-        // adaptive selection based on their account history.
+        // restore their local answers, and `set` moves them on to the next batch.
+        // Signed-in learners retain the adaptive selection from their history.
+        const available = await prisma.question.count({ where: { topicId, isPublished: true } })
+        const setCount = Math.max(1, Math.ceil(available / limit))
         const selection = strategy === 'latest' || !req.user
             ? {
                 questions: await prisma.question.findMany({
                     where: { topicId, isPublished: true },
+                    skip: (set % setCount) * limit,
                     take: limit,
-                    orderBy: { createdAt: 'desc' },
+                    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
                     select: {
                         id: true,
                         type: true,
@@ -305,6 +309,8 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
             },
             questions: formattedQuestions,
             total: formattedQuestions.length,
+            available,
+            setCount,
             ...(selection.adaptive
                 ? {
                     adaptive: {
@@ -701,6 +707,42 @@ router.post('/public/practice/tracks/:trackSlug/submit', async (req, res, next) 
             explanation: question.explanation,
             solutionSteps: meta.solutionSteps || [],
         })
+    } catch (error) {
+        next(error)
+    }
+})
+
+// POST a whole public mock test, so nothing is revealed until it is finished
+router.post('/public/practice/tracks/:trackSlug/mark', async (req, res, next) => {
+    try {
+        const { answers } = req.body
+        if (!Array.isArray(answers) || answers.length === 0 || answers.length > 100
+            || answers.some((entry) => typeof entry?.questionId !== 'string')) {
+            return res.status(400).json({ error: 'answers must list 1 to 100 questions' })
+        }
+
+        const answerById = new Map(answers.map((entry) => [entry.questionId, entry.answer ?? null]))
+        const questions = await prisma.question.findMany({
+            where: {
+                id: { in: [...answerById.keys()] },
+                isPublished: true,
+                topic: { track: { slug: req.params.trackSlug, isLive: true } },
+            },
+        })
+
+        const results = {}
+        for (const question of questions) {
+            const answer = answerById.get(question.id)
+            const scored = scoreQuestionAnswer({ question, userAnswer: answer ?? '' })
+            if (!scored.ok) continue
+            results[question.id] = {
+                isCorrect: answer !== null && !!scored.isCorrect,
+                correctAnswer: scored.correctAnswer,
+                explanation: question.explanation,
+            }
+        }
+
+        res.json({ results })
     } catch (error) {
         next(error)
     }

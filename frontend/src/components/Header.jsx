@@ -158,14 +158,14 @@ export default function Header() {
                         )}
 
                         {/* Accessibility / Display settings */}
-                        <div className="relative hidden md:block">
+                        <div className="relative">
                             <button
                                 type="button"
                                 onClick={() => setDisplayOpen(prev => !prev)}
                                 aria-expanded={displayOpen}
                                 aria-controls="display-preferences-panel"
                                 aria-label="Display settings"
-                                className="p-2 text-dark-500 hover:text-dark-200 transition-colors rounded-lg hover:bg-dark-800/50"
+                                className="p-3 md:p-2 text-dark-500 hover:text-dark-200 transition-colors rounded-lg hover:bg-dark-800/50"
                             >
                                 <SlidersHorizontal className="h-4 w-4" />
                             </button>
