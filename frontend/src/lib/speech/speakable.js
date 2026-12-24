@@ -17,8 +17,40 @@ function expandAcronyms(text) {
     })
 }
 
-function expandSymbols(text) {
+const UNITS = { mm: 'millimetres', cm: 'centimetres', m: 'metres', km: 'kilometres' }
+const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+const FRACTIONS = { '½': 'a half', '¼': 'a quarter', '¾': 'three quarters', '⅓': 'a third', '⅔': 'two thirds' }
+
+function expandMaths(text) {
     return text
+        .replace(/\b(mm|cm|km|m)([²³])/g, (_, unit, power) => `${power === '²' ? 'square' : 'cubic'} ${UNITS[unit]}`)
+        .replace(/([\w)])(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (match, base, minus, digits) => {
+            if (!minus && (digits === '²' || digits === '³')) return match
+            const power = [...digits].map((digit) => SUPERSCRIPTS.indexOf(digit)).join('')
+            return `${base} to the power of ${minus ? 'minus ' : ''}${power}`
+        })
+        .replace(/\)²/g, '), squared')
+        .replace(/\)³/g, '), cubed')
+        .replace(/(\d+)\s?([½¼¾⅓⅔])/g, (_, whole, part) => `${whole} and ${FRACTIONS[part]}`)
+        .replace(/[½¼¾⅓⅔]/g, (part) => FRACTIONS[part])
+        .replace(/°C\b/g, ' degrees Celsius')
+        .replace(/°/g, ' degrees')
+        .replace(/√/g, ' the square root of ')
+        .replace(/π/g, ' pi ')
+        .replace(/θ/g, ' theta ')
+        .replace(/≠/g, ' is not equal to ')
+        .replace(/≈/g, ' is about ')
+        .replace(/±/g, ' plus or minus ')
+        .replace(/∪/g, ' union ')
+        .replace(/∩/g, ' intersection ')
+        .replace(/(\d)–(\d)/g, '$1 to $2')
+        .replace(/([\w)²³]) − (?=[\w(])/g, '$1 minus ')
+        .replace(/−(?=[\da-z(])/g, ' minus ')
+        .replace(/([\w)²³]) \+ (?=[\w(])/g, '$1 plus ')
+}
+
+function expandSymbols(text) {
+    return expandMaths(text)
         .replace(/£\s?(\d[\d,]*(?:\.\d+)?)/g, (_, amount) => `${amount.replace(/,/g, '')} pounds`)
         .replace(/(\d+(?:\.\d+)?)\s?%/g, '$1 percent')
         .replace(/(\d)\s?[x×]\s?(\d)/g, '$1 times $2')
@@ -39,6 +71,8 @@ function expandSymbols(text) {
 
 function stripFormatting(text) {
     return text
+        .replace(/ > /g, ' is greater than ')
+        .replace(/ < /g, ' is less than ')
         .replace(/```[\s\S]*?```/g, ' ')
         .replace(/`([^`]*)`/g, '$1')
         .replace(/\$([^$]+)\$/g, '$1')
@@ -91,6 +125,9 @@ export function lessonToSentences(lesson) {
                 break
             case 'callout':
                 add(`${CALLOUT_LABELS[block.variant] || 'Key idea'}: ${block.content ?? ''}`)
+                break
+            case 'figure':
+                add(`Picture: ${block.alt ?? ''}`)
                 break
             default:
                 break

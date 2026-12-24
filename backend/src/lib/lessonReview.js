@@ -31,6 +31,10 @@ const FIELDS = {
         ['correctIndex', 'choice', 'Correct answer'],
         ['explanation', 'text', 'Explanation'],
     ],
+    figure: [
+        ['alt', 'text', 'Picture description, read out by screen readers'],
+        ['caption', 'text', 'Line under the picture'],
+    ],
     interactive: [['title', 'text', 'Activity title'], ['prompt', 'text', 'Instructions']],
 }
 

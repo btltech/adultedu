@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js'
 import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { checkAchievements } from './achievements.js'
 import { isCorrectOptionText } from '../lib/scoring.js'
+import { questionPicture } from '../lib/questionPicture.js'
 
 const router = Router()
 
@@ -113,7 +114,7 @@ router.get('/daily/challenge', requireAuth, async (req, res, next) => {
                 prompt: challenge.question.prompt,
                 options,
                 difficulty: challenge.question.difficulty,
-                imageUrl: challenge.question.imageUrl,
+                ...questionPicture(challenge.question),
                 topic: challenge.question.topic.title,
                 track: challenge.question.topic.track.title
             },

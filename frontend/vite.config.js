@@ -35,7 +35,7 @@ export default defineConfig({
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // The natural-voice and Python workers are loaded on demand, only when a learner asks.
-        globIgnores: ['**/kokoro.worker-*.js', '**/python.worker-*.js'],
+        globIgnores: ['**/kokoro.worker-*.js', '**/python.worker-*.js', 'figures/**'],
         skipWaiting: true,
         runtimeCaching: [
           {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
+import QuestionPicture from '../QuestionPicture'
 
 export default function MultiStepQuestion({ question, onAnswer, showResult, result }) {
     // Parse steps from assets
@@ -95,15 +96,7 @@ export default function MultiStepQuestion({ question, onAnswer, showResult, resu
             {/* Main Prompt (Scenario) */}
             <div className="progress-panel p-6 border-l-4 border-primary-500">
                 <p className="text-lg text-dark-100 leading-relaxed whitespace-pre-wrap break-words">{question.prompt}</p>
-                {question.imageUrl && (
-                    <div className="mt-4 rounded-xl overflow-hidden bg-dark-900/50 border border-dark-700 flex justify-center p-4">
-                        <img
-                            src={question.imageUrl}
-                            alt={`Illustration for: ${question.prompt}`}
-                            className="max-h-64 object-contain rounded-lg shadow-lg"
-                        />
-                    </div>
-                )}
+                <QuestionPicture question={question} className="mt-4" />
             </div>
 
             {/* Steps History (Completed Steps) */}

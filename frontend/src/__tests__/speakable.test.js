@@ -14,6 +14,19 @@ describe('toSpeakable', () => {
         expect(toSpeakable('x² and y³')).toBe('x squared and y cubed')
     })
 
+    it('reads maths symbols in words', () => {
+        const spoken = {
+            'An angle of 50° at −4°C': 'An angle of 50 degrees at minus 4 degrees Celsius',
+            'x² − 5x + 6 = 0': 'x squared minus 5x plus 6 equals 0',
+            '√49 = 7 and π ≈ 3.14': 'the square root of 49 equals 7 and pi is about 3.14',
+            '12 cm² or 8 m³': '12 square centimetres or 8 cubic metres',
+            '10⁻³ and x⁴': '10 to the power of minus 3 and x to the power of 4',
+            '2½ hours, 2–4 hours': '2 and a half hours, 2 to 4 hours',
+            '5 > x and x < 7': '5 is greater than x and x is less than 7',
+        }
+        for (const [text, words] of Object.entries(spoken)) expect(toSpeakable(text)).toBe(words)
+    })
+
     it('spells out acronyms but keeps words and special pronunciations', () => {
         expect(toSpeakable('GCSE and HMRC')).toBe('G C S E and H M R C')
         expect(toSpeakable('Apply through UCAS')).toBe('Apply through You-cass')

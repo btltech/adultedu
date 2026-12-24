@@ -83,6 +83,19 @@ describe('Learner faults found in the December audit', () => {
         expect((await post(`/diagnostic/${slug}/submit`, { answers })).status).to.equal(400)
     })
 
+    it('sends a question’s picture and its description everywhere the question is asked', async () => {
+        const picture = { imageUrl: '/figures/bars.svg', imageAlt: 'Bars: Mon 4, Tue 7.' }
+        const target = other.topics[0].questions[0]
+        await prisma.question.update({ where: { id: target.id }, data: { imageUrl: picture.imageUrl, assets: JSON.stringify({ imageAlt: picture.imageAlt }) } })
+        await prisma.reviewItem.create({ data: { userId: user.id, questionId: target.id, dueDate: new Date(0) } })
+        const [practice, check, due] = await Promise.all([
+            get(`/practice/${other.topics[0].id}`), get(`/diagnostic/${slug}-other/start`, true), get('/review/due', true),
+        ])
+        for (const { body } of [practice, check, due]) {
+            expect(body.questions.find(({ id }) => id === target.id)).to.include(picture)
+        }
+    })
+
     it('gives guests every question in a topic, one set at a time', async () => {
         const sets = await Promise.all([0, 1, 2].map((set) => get(`/practice/${topics[0].id}?limit=10&set=${set}`)))
         expect(sets.map(({ body }) => body.questions.length)).to.deep.equal([10, 10, 5])

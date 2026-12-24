@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Gauge, XCircle } from 'lucide-react';
+import QuestionPicture from '../QuestionPicture'
 
 export default function SliderQuestion({ question, onAnswer, showResult, result }) {
     // Parse config from question.options or generic defaults
@@ -46,15 +47,7 @@ export default function SliderQuestion({ question, onAnswer, showResult, result 
                     Estimation • Level {question.ukLevel}
                 </span>
                 <p className="text-lg text-dark-100 leading-relaxed mb-4 whitespace-pre-wrap break-words">{question.prompt}</p>
-                {question.imageUrl && (
-                    <div className="mb-6 rounded-xl overflow-hidden bg-dark-900/50 border border-dark-700 flex justify-center p-4">
-                        <img
-                            src={question.imageUrl}
-                            alt={`Illustration for: ${question.prompt}`}
-                            className="max-h-64 object-contain rounded-lg shadow-lg"
-                        />
-                    </div>
-                )}
+                <QuestionPicture question={question} className="mt-4" />
             </div>
 
             <div className="mb-8 rounded-2xl border border-dark-800 bg-dark-900/60 p-5">

@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { CheckCircle2, GripVertical, XCircle } from 'lucide-react';
+import QuestionPicture from '../QuestionPicture'
 
 // Individual Sortable Item Component
 function SortableItem({ id, content, disabled }) {
@@ -111,15 +112,7 @@ export default function OrderingQuestion({ question, onAnswer, showResult, resul
                     Drag to Reorder • Level {question.ukLevel}
                 </span>
                 <p className="text-lg text-dark-100 leading-relaxed whitespace-pre-wrap break-words">{question.prompt}</p>
-                {question.imageUrl && (
-                    <div className="mt-4 rounded-2xl overflow-hidden bg-dark-900/50 border border-dark-700 flex justify-center p-4">
-                        <img
-                            src={question.imageUrl}
-                            alt={`Illustration for: ${question.prompt}`}
-                            className="max-h-64 object-contain rounded-lg shadow-lg"
-                        />
-                    </div>
-                )}
+                <QuestionPicture question={question} className="mt-4" />
             </div>
 
             <DndContext

@@ -3,6 +3,7 @@ import prisma from '../lib/db.js'
 import { optionalAuth } from '../middleware/auth.js'
 import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { parseSourceMeta, scoreQuestionAnswer } from '../lib/scoring.js'
+import { questionPicture } from '../lib/questionPicture.js'
 import {
     attachPublishedQuestionCounts,
     getPublishedQuestionCountMap,
@@ -49,7 +50,7 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
         prompt: question.prompt,
         difficulty: question.difficulty,
         tags: question.tags,
-        imageUrl: question.imageUrl,
+        ...questionPicture(question),
         assets: question.assets,
         options,
         ukLevel: levelCode,

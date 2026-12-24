@@ -14,6 +14,7 @@ import HintButton from '../components/hints/HintButton'
 import QuestionReportButton from '../components/QuestionReportButton'
 import { useAuth } from '../context/AuthContext'
 import { localLearnerProgressStore, syncLocalProgressToCloud } from '../lib/learnerProgress'
+import QuestionPicture from '../components/QuestionPicture'
 
 function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer }) {
     const [selected, setSelected] = useState(null)
@@ -94,15 +95,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                 <p className="text-xl leading-relaxed text-dark-100 whitespace-pre-wrap break-words">{question.prompt}</p>
             </div>
 
-            {question.imageUrl && (
-                <div className="mb-6 flex justify-center overflow-hidden rounded-xl border border-dark-700 bg-dark-900/50 p-4">
-                    <img
-                        src={question.imageUrl}
-                        alt={`Illustration for: ${question.prompt}`}
-                        className="max-h-64 rounded-lg object-contain shadow-lg"
-                    />
-                </div>
-            )}
+            <QuestionPicture question={question} />
 
             {isMultiChoice ? (
                 <div className="mb-6 space-y-3" role="group" aria-label="Answer options">

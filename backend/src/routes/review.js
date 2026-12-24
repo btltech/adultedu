@@ -2,6 +2,7 @@ import { Router } from 'express'
 import prisma from '../lib/db.js'
 import { requireAuth } from '../middleware/auth.js'
 import { isCorrectOptionText } from '../lib/scoring.js'
+import { questionPicture } from '../lib/questionPicture.js'
 
 const router = Router()
 
@@ -99,6 +100,7 @@ router.get('/review/due', requireAuth, async (req, res, next) => {
                 reviewItemId: item.id,
                 id: item.question.id,
                 prompt: item.question.prompt,
+                ...questionPicture(item.question),
                 options,
                 type: item.question.type,
                 ukLevel: item.question.ukLevel?.code || 'L1',
