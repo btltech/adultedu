@@ -1,12 +1,20 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const mocks = vi.hoisted(() => ({ api: vi.fn(), attempts: [], auth: { isAuthenticated: false, loading: false } }))
+const mocks = vi.hoisted(() => ({ api: vi.fn(), attempts: [], auth: { isAuthenticated: false, loading: false }, slow: false }))
 vi.mock('../lib/api', () => ({ api: mocks.api }))
 vi.mock('../lib/usage', () => ({ createPracticeCounter: () => vi.fn() }))
 vi.mock('../context/AuthContext', () => ({ useAuth: () => mocks.auth }))
-vi.mock('../components/QuestionReportButton', () => ({ default: () => null }))
+vi.mock('../components/QuestionReportButton', () => ({
+    default: () => {
+        // Stands in for a busy computer, where React pauses between drawing the
+        // question and running its effects.
+        const end = performance.now() + (mocks.slow ? 25 : 0)
+        while (performance.now() < end);
+        return null
+    },
+}))
 vi.mock('../components/gamification/XPAnimation', () => ({ default: () => null }))
 vi.mock('../lib/learnerProgress', () => ({
     localLearnerProgressStore: { getQuizAttempts: async () => mocks.attempts, saveQuizAttempt: vi.fn() },
@@ -28,11 +36,14 @@ describe('Practice page', () => {
     beforeEach(() => {
         vi.clearAllMocks()
         mocks.attempts = []
+        mocks.slow = false
         mocks.auth = { isAuthenticated: false, loading: false }
         mocks.api.mockImplementation(async (path) => (path === '/practice/submit'
             ? { isCorrect: true, correctAnswer: 0, explanation: 'New result' }
             : setOf(Number(new URLSearchParams(path.split('?')[1]).get('set') || 0))))
     })
+
+    afterEach(() => { vi.restoreAllMocks() })
 
     it('moves a guest on to questions they have not seen', async () => {
         mocks.attempts = setOf(0).questions.map(({ id }) => attempt(id))
@@ -61,6 +72,49 @@ describe('Practice page', () => {
         fireEvent.click(screen.getByRole('button', { name: /Red/ }))
         fireEvent.click(screen.getByRole('button', { name: /Check Answer/ }))
         expect(await screen.findByText('New result')).toBeInTheDocument()
+    })
+
+    it('keeps an answer chosen the moment the question appears', async () => {
+        mocks.slow = true
+        // The test browser remembers the last click from earlier tests, and
+        // React then runs effects at once, which would hide the fault.
+        vi.spyOn(window, 'event', 'get').mockReturnValue(undefined)
+        const chosen = new Promise((resolve) => {
+            const observer = new MutationObserver(() => {
+                const red = screen.queryByRole('button', { name: /Red/ })
+                if (!red) return
+                observer.disconnect()
+                red.click()
+                resolve()
+            })
+            observer.observe(document.body, { childList: true, subtree: true })
+        })
+        open()
+        await chosen
+        // Let everything that follows the first drawing finish.
+        await act(() => new Promise((resolve) => { setTimeout(resolve, 50) }))
+        expect(screen.getByRole('button', { name: /Red/ })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('keeps a typed answer when the question has no options', async () => {
+        const set = setOf(0)
+        const questions = set.questions.map((question) => ({ ...question, type: 'short_answer', options: null }))
+        mocks.api.mockResolvedValue({ ...set, questions })
+        open()
+        await screen.findByText('Set 0 question 0')
+        fireEvent.change(screen.getByRole('textbox'), { target: { value: '42' } })
+        expect(screen.getByRole('textbox')).toHaveValue('42')
+    })
+
+    it('shows the earlier answer to a question that is already done', async () => {
+        mocks.attempts = [attempt('s0q0')]
+        open()
+        await screen.findByText('Set 0 question 1')
+        fireEvent.click(screen.getByRole('button', { name: /Previous/ }))
+        expect(await screen.findByText('Old result')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: /Red/ })).toHaveAttribute('aria-pressed', 'true')
+        fireEvent.click(screen.getByRole('button', { name: /Next/ }))
+        expect(screen.getByRole('button', { name: /Red/ })).toHaveAttribute('aria-pressed', 'false')
     })
 
     it('waits for the sign-in check before choosing questions', async () => {
