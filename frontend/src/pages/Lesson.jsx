@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Bookmark, BookOpenCheck, CheckCircle2, Clock3, GraduationCap, ListChecks, NotebookPen, Target } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Bookmark, BookOpenCheck, CheckCircle2, Clock3, GraduationCap, ListChecks, NotebookPen, Play, Target } from 'lucide-react'
 import { api, getUserMessage } from '../lib/api'
 import LearningPathPanel from '../components/LearningPathPanel'
 import ListenButton from '../components/ListenButton'
 import NotFound from './NotFound'
 import LessonBlock from '../components/lesson/LessonBlock'
+import { canRunPython } from '../lib/python/pythonClient'
 import { recordUse } from '../lib/usage'
 import { usePageSeo } from '../components/SEO'
 import { lessonSeoTags } from '../lib/seo/meta'
@@ -299,6 +300,14 @@ export default function Lesson() {
                         layout's overflow-x-hidden. The xl track uses minmax(0,…) for
                         the same reason. */}
                     <section className="lesson-content-shell min-w-0">
+                        {contentBlocks.some((block) => block.type === 'code' && block.run) && canRunPython() && (
+                            <div className="lesson-callout border-accent-500/30 bg-accent-500/10">
+                                <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-dark-100">
+                                    <Play className="h-4 w-4 text-accent-300" aria-hidden="true" /> You can run the programs in this lesson
+                                </div>
+                                <p className="leading-7 text-dark-200">Press Run under a program to see what it prints, or change it first and try your own ideas. The first run downloads about 6 MB. Nothing you type here is saved or sent anywhere.</p>
+                            </div>
+                        )}
                         {contentBlocks.length > 0 ? (
                             contentBlocks.map((block, index) => <LessonBlock key={index} block={block} index={index} />)
                         ) : (

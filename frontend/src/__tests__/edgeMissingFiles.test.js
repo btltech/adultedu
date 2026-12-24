@@ -18,4 +18,11 @@ describe('missing files at the edge', () => {
         const html = page()
         expect(await ask('/check.html', html)).toBe(html)
     })
+
+    it('lets browsers keep Python for good, but never a missing part of it', async () => {
+        const file = () => new Response('wasm', { headers: { 'content-type': 'application/wasm', 'cache-control': 'public, max-age=0' } })
+        expect((await ask('/python/1.2.3/pyodide.asm.wasm', file())).headers.get('cache-control')).toBe('public, max-age=31536000, immutable')
+        const missing = await ask('/python/1.2.3/pyodide.asm.wasm', page())
+        expect([missing.status, missing.headers.get('cache-control')]).toEqual([404, 'no-store'])
+    })
 })

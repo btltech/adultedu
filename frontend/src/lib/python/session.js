@@ -1,0 +1,157 @@
+// Runs one learner program inside a loaded Pyodide. Used by the worker, and by the
+// tests, which load the same Pyodide in Node.
+
+const HARNESS = `
+import builtins, io, linecache, os, random, shutil, sys, traceback, types
+
+FILE = "program.py"
+HOME = "/home/learner"
+MAX_OUTPUT = 20000
+
+
+class NeedsAnswer(BaseException):
+    pass
+
+
+class TooMuchOutput(BaseException):
+    pass
+
+
+class Screen(io.TextIOBase):
+    encoding = "utf-8"
+
+    def __init__(self, show):
+        self.show, self.size, self.full = show, 0, False
+
+    def writable(self):
+        return True
+
+    def write(self, text):
+        if not isinstance(text, str):
+            raise TypeError(f"write() argument must be str, not {type(text).__name__}")
+        room = MAX_OUTPUT - self.size
+        if text and room > 0:
+            self.show(text[:room])
+        self.size += len(text)
+        if self.size > MAX_OUTPUT:
+            self.full = True
+            raise TooMuchOutput
+        return len(text)
+
+
+first_modules, first_environ = set(sys.modules), dict(os.environ)
+real = {name: getattr(sys, name) for name in ("stdin", "stdout", "stderr", "argv", "path")}
+real_builtins = dict(vars(builtins))
+
+
+def tidy():
+    for name in set(sys.modules) - first_modules:
+        if (getattr(sys.modules[name], "__file__", None) or "").startswith(HOME):
+            del sys.modules[name]
+    os.environ.clear()
+    os.environ.update(first_environ)
+    vars(builtins).update(real_builtins)
+    os.chdir("/")
+    shutil.rmtree(HOME, ignore_errors=True)
+    os.makedirs(HOME)
+    os.chdir(HOME)
+
+
+def show_error(error, screen):
+    vars(builtins).update(real_builtins)
+    # Leave out this file's own steps, so the message matches the one on a computer.
+    steps = error.__traceback__
+    while steps and steps.tb_frame.f_code.co_filename != FILE:
+        steps = steps.tb_next
+    screen.size, screen.full = 0, False
+    traceback.print_exception(type(error), error.with_traceback(steps), steps, file=screen)
+
+
+def run(code, answers, seed, show):
+    answers, asked, screen = list(answers), [], Screen(show)
+
+    def ask(prompt=""):
+        screen.write(str(prompt))
+        if len(asked) == len(answers):
+            raise NeedsAnswer
+        asked.append(answers[len(asked)])
+        screen.write(asked[-1] + "\\n")
+        return asked[-1]
+
+    tidy()
+    random.seed(seed)
+    main = types.ModuleType("__main__")
+    main.__file__ = FILE
+    earlier_main = sys.modules.get("__main__")
+    sys.modules["__main__"] = main
+    sys.argv, sys.path = [FILE], [HOME, *real["path"]]
+    sys.stdin, sys.stdout, sys.stderr = io.StringIO(), screen, screen
+    builtins.input = ask
+    linecache.cache[FILE] = (len(code), None, code.splitlines(True), FILE)
+    try:
+        exec(compile(code, FILE, "exec", dont_inherit=True), main.__dict__)
+        result = "done"
+    except NeedsAnswer:
+        result = "asking"
+    except TooMuchOutput:
+        result = "too-much"
+    except SystemExit as stop:
+        if isinstance(stop.code, str):
+            screen.write(stop.code + "\\n")
+        result = "done"
+    except BaseException as error:
+        show_error(error, screen)
+        missing = isinstance(error, ModuleNotFoundError)
+        offline = isinstance(error, (OSError, RuntimeError)) and any(
+            step.filename.endswith(("/urllib/request.py", "/http/client.py", "/socket.py", "/ssl.py"))
+            for step in traceback.extract_tb(error.__traceback__)
+        )
+        result = "no-module" if missing else "offline" if offline else "error"
+    finally:
+        for name, value in real.items():
+            setattr(sys, name, value)
+        sys.modules["__main__"] = earlier_main
+        tidy()
+    # A program with a bare "except:" can swallow the stop signals.
+    return "too-much" if screen.full else result
+
+
+run
+`
+
+// Output reaches the page line by line at first, then in larger pieces.
+const EARLY_LINES = 200
+const FLUSH_MS = 60
+
+/**
+ * @returns {(code: string, answers: string[], seed: number, onOutput: (text: string) => void) => string}
+ * 'done', 'error', 'asking' (input() wants another answer), 'too-much' (output was cut),
+ * 'no-module' (an import is not part of Python) or 'offline' (it tried to reach the internet).
+ */
+export function createSession(pyodide) {
+    const scope = pyodide.globals.get('dict')()
+    const runProgram = pyodide.runPython(HARNESS, { globals: scope })
+
+    return (code, answers, seed, onOutput) => {
+        let waiting = ''
+        let lines = 0
+        let last = 0
+        const flush = () => {
+            if (waiting) onOutput(waiting)
+            waiting = ''
+            last = Date.now()
+        }
+        const show = (text) => {
+            waiting += text
+            if (text.includes('\n')) lines += 1
+            if ((text.includes('\n') && lines < EARLY_LINES) || Date.now() - last > FLUSH_MS) flush()
+        }
+        const given = pyodide.toPy(answers)
+        try {
+            return runProgram(code, given, seed, show)
+        } finally {
+            given.destroy()
+            flush()
+        }
+    }
+}

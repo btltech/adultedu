@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { BookOpenCheck, CheckCircle2, Lightbulb, Mic, NotebookPen, Play, Square, Trash2, TriangleAlert } from 'lucide-react'
 import { getLessonWidget } from './widgets'
+import PythonProgram from './PythonProgram'
+import { canRunPython } from '../../lib/python/pythonClient'
 
 function WritingActivity({ block, activityId }) {
     const [response, setResponse] = useState('')
@@ -242,6 +244,7 @@ export default function LessonBlock({ block, index }) {
                 </ul>
             )
         case 'code':
+            if (block.run && canRunPython()) return <PythonProgram key={block.content} code={block.content} />
             return (
                 <pre className="mb-6 overflow-x-auto rounded-[1.5rem] border border-dark-800/80 bg-dark-950/95 p-5 text-sm shadow-lg">
                     <code className="text-sm text-dark-200">{block.content}</code>
