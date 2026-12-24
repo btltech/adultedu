@@ -6,6 +6,25 @@ import { isCorrectOptionText } from '../lib/scoring.js'
 
 const router = Router()
 
+const LEVELS = ['E1', 'E2', 'E3', 'L1', 'L2', 'L3']
+const LEVEL_PASS_PERCENT = 70
+const MIN_QUESTIONS = 10
+const MAX_QUESTIONS = 15
+
+/**
+ * The highest level passed without failing one below it. Levels the course does
+ * not test are skipped. A learner who passes none starts at its lowest level.
+ */
+export function recommendLevel(scores, counts) {
+    const tested = LEVELS.filter((level) => counts[level] > 0)
+    let recommended = tested[0]
+    for (const level of tested) {
+        if (((scores[level] || 0) / counts[level]) * 100 < LEVEL_PASS_PERCENT) break
+        recommended = level
+    }
+    return recommended
+}
+
 /**
  * GET /api/diagnostic/:trackSlug/start
  * Start a diagnostic assessment for a track
@@ -13,11 +32,10 @@ const router = Router()
 router.get('/diagnostic/:trackSlug/start', requireAuth, async (req, res, next) => {
     try {
         const { trackSlug } = req.params
-        const questionsPerLevel = 3 // Questions to ask per UK level
 
         // Find the track
         const track = await prisma.track.findUnique({
-            where: { slug: trackSlug },
+            where: { slug: trackSlug, isLive: true },
             include: {
                 topics: {
                     include: {
@@ -28,7 +46,7 @@ router.get('/diagnostic/:trackSlug/start', requireAuth, async (req, res, next) =
                                 type: { in: ['mcq', 'true_false', 'scenario'] },
                                 options: { not: null },
                             },
-                            take: questionsPerLevel * 2, // Get extra to randomize
+                            take: MIN_QUESTIONS, // Get extra to randomize
                             select: {
                                 id: true,
                                 prompt: true,
@@ -60,10 +78,11 @@ router.get('/diagnostic/:trackSlug/start', requireAuth, async (req, res, next) =
         // Select questions for diagnostic (adaptive selection)
         // Start with Entry Level, then progress based on correct answers
         const diagnosticQuestions = []
-        const levels = ['E1', 'E2', 'E3', 'L1', 'L2', 'L3']
+        const levels = LEVELS.filter((level) => questionsByLevel[level]?.length > 0)
+        const questionsPerLevel = Math.max(2, Math.min(MIN_QUESTIONS, Math.ceil(MIN_QUESTIONS / Math.max(1, levels.length))))
 
         for (const level of levels) {
-            const levelQuestions = questionsByLevel[level] || []
+            const levelQuestions = questionsByLevel[level]
             // Shuffle and take questionsPerLevel
             const shuffled = [...levelQuestions]
             for (let i = shuffled.length - 1; i > 0; i--) {
@@ -88,8 +107,7 @@ router.get('/diagnostic/:trackSlug/start', requireAuth, async (req, res, next) =
             }
         }
 
-        // Limit to max 15 questions
-        const finalQuestions = diagnosticQuestions.slice(0, 15)
+        const finalQuestions = diagnosticQuestions.slice(0, MAX_QUESTIONS)
 
         res.json({
             track: {
@@ -119,7 +137,7 @@ router.post('/diagnostic/:trackSlug/submit', requireAuth, async (req, res, next)
         }
 
         const track = await prisma.track.findUnique({
-            where: { slug: trackSlug }
+            where: { slug: trackSlug, isLive: true }
         })
 
         if (!track) {
@@ -127,26 +145,21 @@ router.post('/diagnostic/:trackSlug/submit', requireAuth, async (req, res, next)
         }
 
         // Fetch questions and check answers
-        const questionIds = answers.map(a => a.questionId)
+        const answerByQuestionId = new Map(answers.slice(0, MAX_QUESTIONS).map((entry) => [entry?.questionId, entry?.answer]))
+        const questionIds = [...answerByQuestionId.keys()].filter((id) => typeof id === 'string')
         const questions = await prisma.question.findMany({
-            where: { id: { in: questionIds } },
-            include: { ukLevel: true }
+            where: { id: { in: questionIds }, isPublished: true, topic: { trackId: track.id } },
+            include: { topic: { select: { ukLevel: { select: { code: true } } } } }
         })
-
-        const questionsMap = {}
-        for (const q of questions) {
-            questionsMap[q.id] = q
-        }
 
         // Calculate score per level
         const levelScores = {}
         const levelCounts = {}
 
-        for (const ans of answers) {
-            const question = questionsMap[ans.questionId]
-            if (!question) continue
-
-            const levelCode = question.ukLevel?.code || 'L1'
+        for (const question of questions) {
+            const userAnswer = answerByQuestionId.get(question.id)
+            // The same level that was used to choose the question.
+            const levelCode = question.topic.ukLevel?.code || 'L1'
 
             if (!levelScores[levelCode]) {
                 levelScores[levelCode] = 0
@@ -186,7 +199,7 @@ router.post('/diagnostic/:trackSlug/submit', requireAuth, async (req, res, next)
                 }
             }
 
-            const isCorrect = isCorrectOptionText({ options, correctAnswer, userAnswer: ans.answer })
+            const isCorrect = isCorrectOptionText({ options, correctAnswer, userAnswer })
 
             if (isCorrect) {
                 levelScores[levelCode]++
@@ -198,26 +211,18 @@ router.post('/diagnostic/:trackSlug/submit', requireAuth, async (req, res, next)
                     userId: req.user.id,
                     questionId: question.id,
                     isCorrect,
-                    userAnswer: JSON.stringify(ans.answer),
+                    userAnswer: JSON.stringify(userAnswer ?? null),
                 }
             })
         }
 
-        // Determine highest level with >= 70% score
-        const levels = ['E1', 'E2', 'E3', 'L1', 'L2', 'L3']
-        let recommendedLevel = 'E1'
-
-        for (const level of levels) {
-            const score = levelScores[level] || 0
-            const count = levelCounts[level] || 0
-            const percentage = count > 0 ? (score / count) * 100 : 0
-
-            if (percentage >= 70) {
-                recommendedLevel = level
-            } else {
-                break // Stop at first level below threshold
-            }
+        const totalCorrect = Object.values(levelScores).reduce((a, b) => a + b, 0)
+        const totalQuestions = Object.values(levelCounts).reduce((a, b) => a + b, 0)
+        if (totalQuestions === 0) {
+            return res.status(400).json({ error: 'No answers to mark', message: 'Please start the level check again.' })
         }
+        const overallPercentage = Math.round((totalCorrect / totalQuestions) * 100)
+        const recommendedLevel = recommendLevel(levelScores, levelCounts)
 
         // Get the ukLevel record
         const ukLevel = await prisma.ukLevel.findUnique({
@@ -271,13 +276,6 @@ router.post('/diagnostic/:trackSlug/submit', requireAuth, async (req, res, next)
             nextStepChoice: 'diagnostic-complete',
         }, 'diagnostic')
 
-        // Calculate overall stats
-        const totalCorrect = Object.values(levelScores).reduce((a, b) => a + b, 0)
-        const totalQuestions = Object.values(levelCounts).reduce((a, b) => a + b, 0)
-        const overallPercentage = totalQuestions > 0
-            ? Math.round((totalCorrect / totalQuestions) * 100)
-            : 0
-
         res.json({
             recommendedLevel,
             levelTitle: ukLevel?.title || recommendedLevel,
@@ -286,7 +284,7 @@ router.post('/diagnostic/:trackSlug/submit', requireAuth, async (req, res, next)
                 total: totalQuestions,
                 percentage: overallPercentage,
             },
-            levelBreakdown: levels.map(level => ({
+            levelBreakdown: LEVELS.map(level => ({
                 level,
                 correct: levelScores[level] || 0,
                 total: levelCounts[level] || 0,

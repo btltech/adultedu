@@ -55,10 +55,10 @@ function escapeCsvCell(value) {
     return stringValue
 }
 
+// This file is given to partners, and the privacy policy calls it anonymous, so
+// it never holds a name, an email address or an account id.
 function toCsv(rows) {
     const headers = [
-        'email',
-        'displayName',
         'organizationTag',
         'cohortTag',
         'referralSource',
@@ -122,7 +122,7 @@ export async function buildPartnerOverview(prisma, filters = {}) {
                 referralSources: [],
             },
             learners: [],
-            csv: 'email,displayName,organizationTag,cohortTag,referralSource,goalLabel,selectedTrackTitle,recommendedLevel,baselineConfidence,confidenceAfter,confidenceChange,pathwayProgressPercent,pathwayCompleted,nextStepChoice,createdAt,updatedAt,outcomeRecordedAt',
+            csv: 'organizationTag,cohortTag,referralSource,goalLabel,selectedTrackTitle,recommendedLevel,baselineConfidence,confidenceAfter,confidenceChange,pathwayProgressPercent,pathwayCompleted,nextStepChoice,createdAt,updatedAt,outcomeRecordedAt',
         }
     }
 
@@ -257,6 +257,7 @@ export async function buildPartnerOverview(prisma, filters = {}) {
 
     const learners = allRows.filter((row) => matchesFilters(row, filters))
     const confidenceChanges = learners
+        .filter((row) => row.confidenceChange !== '')
         .map((row) => Number(row.confidenceChange))
         .filter((value) => Number.isFinite(value))
 

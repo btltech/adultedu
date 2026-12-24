@@ -15,8 +15,9 @@ export default function MainLayout() {
     const mainRef = useRef(null)
 
     useEffect(() => {
-        mainRef.current?.focus()
-        const frame = window.requestAnimationFrame(() => mainRef.current?.focus())
+        // Focusing without this scrolls the header and menu out of view.
+        mainRef.current?.focus({ preventScroll: true })
+        const frame = window.requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }))
         return () => window.cancelAnimationFrame(frame)
     }, [location.pathname])
 
