@@ -441,6 +441,18 @@ p {
     @apply p-5 sm:p-6;
   }
 
+  .lesson-callout {
+    @apply mb-6 rounded-2xl border p-4 sm:p-5;
+  }
+
+  .lesson-block-heading {
+    @apply mb-4 mt-10 text-2xl font-semibold text-dark-50 first:mt-0;
+  }
+
+  .lesson-block-subheading {
+    @apply mb-3 mt-8 text-xl font-semibold text-dark-100 first:mt-0;
+  }
+
   .editorial-subpanel {
     @apply rounded-2xl border border-dark-800/80 bg-dark-950/35;
   }

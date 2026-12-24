@@ -59,3 +59,5 @@ frontend/.wrangler/
 
 # Copied from node_modules at build time by scripts/copy-onnx-runtime.mjs
 frontend/public/onnxruntime/
+# Copied from node_modules at build time by scripts/copy-python-runtime.mjs
+frontend/public/python/
