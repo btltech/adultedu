@@ -16,16 +16,32 @@ import { useAuth } from '../context/AuthContext'
 import { localLearnerProgressStore, syncLocalProgressToCloud } from '../lib/learnerProgress'
 import QuestionPicture from '../components/QuestionPicture'
 
-function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer }) {
-    const [selected, setSelected] = useState(null)
-    const [textAnswer, setTextAnswer] = useState('')
+/** What the card shows first: nothing, or the answer already given. */
+function startingAnswer(submittedAnswer, isMultiChoice, options) {
+    if (submittedAnswer === undefined || submittedAnswer === null) return { selected: null, text: '' }
+    if (!isMultiChoice) return { selected: null, text: String(submittedAnswer) }
 
+    const index = Number(submittedAnswer)
+    if (Number.isInteger(index) && index >= 0 && index < options.length) return { selected: index, text: '' }
+
+    const wanted = String(submittedAnswer).trim().toLowerCase()
+    const match = options.findIndex((option) => String(option).trim().toLowerCase() === wanted)
+    return { selected: match >= 0 ? match : null, text: '' }
+}
+
+function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer }) {
     const options = question.options || []
     const isMultiChoice =
         question.type === 'mcq' ||
         question.type === 'true_false' ||
         (question.type === 'scenario' && options.length > 0) ||
         (question.type === 'multi_step' && options.length > 0)
+
+    // The page makes a new card for each question and each retry, so this is
+    // only needed once. Setting it later could wipe an answer just given.
+    const [starting] = useState(() => startingAnswer(submittedAnswer, isMultiChoice, options))
+    const [selected, setSelected] = useState(starting.selected)
+    const [textAnswer, setTextAnswer] = useState(starting.text)
 
     const handleSubmit = () => {
         if (isMultiChoice && selected !== null) {
@@ -34,30 +50,6 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
             onAnswer(textAnswer.trim())
         }
     }
-
-    useEffect(() => {
-        if (submittedAnswer === undefined || submittedAnswer === null) {
-            setSelected(null)
-            setTextAnswer('')
-            return
-        }
-
-        if (isMultiChoice) {
-            const parsedIndex = Number(submittedAnswer)
-            if (Number.isInteger(parsedIndex) && parsedIndex >= 0 && parsedIndex < options.length) {
-                setSelected(parsedIndex)
-                return
-            }
-
-            const matchedIndex = options.findIndex(
-                (option) => String(option).trim().toLowerCase() === String(submittedAnswer).trim().toLowerCase()
-            )
-            setSelected(matchedIndex >= 0 ? matchedIndex : null)
-            return
-        }
-
-        setTextAnswer(String(submittedAnswer))
-    }, [submittedAnswer, isMultiChoice, options, question.id])
 
     useEffect(() => {
         if (showResult) return
