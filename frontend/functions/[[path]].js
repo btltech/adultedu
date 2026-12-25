@@ -50,6 +50,7 @@ const SPA_ROUTES = new Set([
     '/forgot-password',
     '/life-in-the-uk-test',
     '/login',
+    '/mock-exams',
     '/privacy-policy',
     '/progress',
     '/reset-password',
@@ -64,6 +65,7 @@ const SPA_ROUTES = new Set([
 
 const SPA_ROUTE_PATTERNS = [
     /^\/lesson\/[^/]+\/?$/,
+    /^\/mock-exams\/[^/]+\/?$/,
     /^\/practice\/[^/]+\/?$/,
     /^\/topic\/[^/]+\/?$/,
     /^\/track\/[^/]+\/?$/,

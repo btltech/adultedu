@@ -1,4 +1,5 @@
 import prisma from './db.js'
+import { IN_PRACTICE } from './practiceQuestions.js'
 
 export async function getPublishedQuestionCountMap(topicIds) {
     const uniqueTopicIds = [...new Set((topicIds || []).filter(Boolean))]
@@ -11,7 +12,7 @@ export async function getPublishedQuestionCountMap(topicIds) {
         by: ['topicId'],
         where: {
             topicId: { in: uniqueTopicIds },
-            isPublished: true,
+            ...IN_PRACTICE,
         },
         _count: {
             _all: true,

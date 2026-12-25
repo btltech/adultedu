@@ -2,6 +2,7 @@ import { Router } from 'express'
 import prisma from '../lib/db.js'
 import { hasPublishedTopicContent } from '../lib/curriculumVisibility.js'
 import { optionalAuth } from '../middleware/auth.js'
+import { IN_PRACTICE } from '../lib/practiceQuestions.js'
 
 const router = Router()
 
@@ -30,7 +31,7 @@ router.get('/topics/:id', optionalAuth, async (req, res, next) => {
                     },
                 },
                 _count: {
-                    select: { questions: { where: { isPublished: true } } },
+                    select: { questions: { where: IN_PRACTICE } },
                 },
             },
         })

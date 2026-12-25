@@ -38,6 +38,7 @@ export default function BottomNav() {
             || location.pathname.startsWith('/lesson/')
             || location.pathname.startsWith('/practice/')
             || location.pathname === '/life-in-the-uk-test'
+            || location.pathname.startsWith('/mock-exams')
         return location.pathname.startsWith(path)
     }
 

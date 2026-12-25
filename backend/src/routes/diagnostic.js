@@ -4,6 +4,7 @@ import { requireAuth } from '../middleware/auth.js'
 import { saveLearnerProfileSnapshot } from '../lib/learnerOnboarding.js'
 import { isCorrectOptionText } from '../lib/scoring.js'
 import { questionPicture } from '../lib/questionPicture.js'
+import { IN_PRACTICE } from '../lib/practiceQuestions.js'
 
 const router = Router()
 
@@ -43,7 +44,7 @@ router.get('/diagnostic/:trackSlug/start', requireAuth, async (req, res, next) =
                         ukLevel: true,
                         questions: {
                             where: {
-                                isPublished: true,
+                                ...IN_PRACTICE,
                                 type: { in: ['mcq', 'true_false', 'scenario'] },
                                 options: { not: null },
                             },

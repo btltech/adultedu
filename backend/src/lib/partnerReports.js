@@ -1,4 +1,5 @@
 import { normalizeLearnerProfile } from './learnerOnboarding.js'
+import { IN_PRACTICE } from './practiceQuestions.js'
 
 const PROFILE_SNAPSHOT_EVENT = 'learner_profile_snapshot'
 
@@ -158,7 +159,7 @@ export async function buildPartnerOverview(prisma, filters = {}) {
                 topics: {
                     select: {
                         _count: {
-                            select: { questions: { where: { isPublished: true } } },
+                            select: { questions: { where: IN_PRACTICE } },
                         },
                     },
                 },

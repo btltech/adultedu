@@ -21,6 +21,17 @@ export const ROUTE_META = [
         description: 'Take a free Life in the UK mock test with exam-style questions, explanations, and revision links across values, history, society, geography, and government.',
     },
     {
+        pattern: /^\/mock-exams\/?$/,
+        title: 'Free Timed GCSE and Functional Skills Mock Exams - AdultEdu',
+        description: 'Take free timed mock exams for GCSE and Functional Skills, with every answer explained and the topics to revise first. No account needed.',
+    },
+    {
+        pattern: /^\/mock-exams\/[^/]+\/?$/,
+        title: 'Timed Mock Exam - AdultEdu',
+        description: 'Take a free timed mock exam, with every answer explained and the topics to revise first. No account needed.',
+        generic: true,
+    },
+    {
         pattern: /^\/track\/life-in-the-uk-test\/?$/,
         title: 'Life in the UK Test Preparation Pathway - AdultEdu',
         description: 'Prepare for the Life in the UK test with structured revision topics, practice questions, explanations, and a free public mock test.',

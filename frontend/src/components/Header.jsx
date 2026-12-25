@@ -47,6 +47,7 @@ export default function Header() {
             || location.pathname.startsWith('/lesson/')
             || location.pathname.startsWith('/practice/')
             || location.pathname === '/life-in-the-uk-test'
+            || location.pathname.startsWith('/mock-exams')
         if (path === '/progress') return location.pathname === '/progress'
         if (path === '/start') return location.pathname === '/start'
         if (path === '/admin') return location.pathname.startsWith('/admin')
