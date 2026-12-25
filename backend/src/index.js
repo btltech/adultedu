@@ -11,6 +11,7 @@ import ukLevelsRoutes from './routes/ukLevels.js'
 import topicsRoutes from './routes/topics.js'
 import progressRoutes from './routes/progress.js'
 import lessonsRoutes from './routes/lessons.js'
+import mocksRoutes from './routes/mocks.js'
 import adminRoutes from './routes/admin.js'
 import certificatesRoutes from './routes/certificates.js'
 import eventsRoutes from './routes/events.js'
@@ -97,6 +98,7 @@ v1Router.use('/', ukLevelsRoutes)
 v1Router.use('/', topicsRoutes)
 v1Router.use('/', progressRoutes)
 v1Router.use('/', lessonsRoutes)
+v1Router.use('/', mocksRoutes)
 v1Router.use('/', reviewRoutes)
 v1Router.use('/', analyticsRoutes)
 v1Router.use('/', diagnosticRoutes)

@@ -1,4 +1,5 @@
 import { normalizeFrameworks, normalizeTrackCategory } from './curriculumTaxonomy.js'
+import { IN_PRACTICE } from './practiceQuestions.js'
 
 const PROFILE_SNAPSHOT_EVENT = 'learner_profile_snapshot'
 const ONBOARDING_COMPLETED_EVENT = 'onboarding_completed'
@@ -411,7 +412,7 @@ export async function fetchLiveTracksForOnboarding(prisma) {
                         select: { estMinutes: true },
                     },
                     _count: {
-                        select: { questions: { where: { isPublished: true } } },
+                        select: { questions: { where: IN_PRACTICE } },
                     },
                 },
             },

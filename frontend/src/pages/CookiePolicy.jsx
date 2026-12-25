@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-const LAST_UPDATED = '21 August 2026'
+const LAST_UPDATED = '25 December 2026'
 const CONTACT_EMAIL = 'hello@adult-edu.org'
 
 function Section({ title, children }) {
@@ -88,6 +88,9 @@ export default function CookiePolicy() {
                 <Section title="Local learning storage">
                     <p>
                         Guest lesson progress, practice attempts, bookmarks and recent position are stored in IndexedDB on your device. IndexedDB is not a cookie and is not used for advertising or cross-site tracking. Its random local learner ID does not contain your name, email address, IP address or fingerprint data.
+                    </p>
+                    <p>
+                        While you take a timed mock exam, its questions and your answers are kept in your browser&rsquo;s local storage, so you can carry on if the page closes. They are removed when the mock is marked. Your answers are sent to us only to be marked, and we do not keep them.
                     </p>
                     <p>
                         You can export a backup from My Progress. Clearing AdultEdu site data in your browser removes local guest progress unless you have synced it to an account or exported a backup first.

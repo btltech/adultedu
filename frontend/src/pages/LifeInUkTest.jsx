@@ -6,8 +6,6 @@ import {
     ArrowLeft,
     ArrowRight,
     BookOpenCheck,
-    CheckCircle2,
-    CircleX,
     ClipboardCheck,
     RotateCcw,
     Timer,
@@ -15,8 +13,10 @@ import {
 } from 'lucide-react'
 import { api, getUserMessage } from '../lib/api'
 import { enterShouldSubmit } from '../lib/keyboard'
+import { formatRemainingTime } from '../lib/mockExams'
 import { createPracticeCounter } from '../lib/usage'
-import QuestionReportButton from '../components/QuestionReportButton'
+import MockQuestion from '../components/mock/MockQuestion'
+import QuestionIndexPanel from '../components/mock/QuestionIndexPanel'
 
 const TRACK_SLUG = 'life-in-the-uk-test'
 const DEFAULT_LIMIT = 24
@@ -28,166 +28,6 @@ const MODES = [
     { key: 'exam', title: 'Exam', text: '45 minutes. Answers are shown at the end.', icon: Timer },
     { key: 'practice', title: 'Practice', text: 'No time limit. See the answer after each question.', icon: BookOpenCheck },
 ]
-
-function formatRemainingTime(totalSeconds) {
-    const minutes = Math.floor(totalSeconds / 60)
-    const seconds = totalSeconds % 60
-    return `${minutes}:${String(seconds).padStart(2, '0')}`
-}
-
-function MockTestQuestion({
-    question,
-    selectedIndex,
-    onSelect,
-    showResult,
-    result,
-    locked,
-}) {
-    return (
-        <div className="progress-panel">
-            <div className="mb-6">
-                <div className="mb-3 flex flex-wrap gap-2">
-                    <span className="badge badge-neutral">{question.topic?.title || 'Mixed topic'}</span>
-                </div>
-                <p className="text-xl leading-relaxed text-dark-100">{question.prompt}</p>
-            </div>
-
-            <div className="space-y-3">
-                {(question.options || []).map((option, index) => {
-                    const isSelected = selectedIndex === index
-                    const isCorrectSelection = showResult && result?.isCorrect && isSelected
-                    const isWrongSelection = showResult && !result?.isCorrect && isSelected
-                    const isActualCorrect = showResult && result?.correctAnswer === option
-
-                    return (
-                        <button
-                            key={index}
-                            type="button"
-                            onClick={() => !showResult && !locked && onSelect(index)}
-                            disabled={showResult || locked}
-                            aria-pressed={isSelected}
-                            data-answer-option=""
-                            className={`w-full rounded-2xl border p-4 text-left transition-all ${isCorrectSelection
-                                ? 'border-accent-500 bg-accent-500/20 text-accent-200'
-                                : isWrongSelection
-                                    ? 'border-amber-500 bg-amber-500/20 text-amber-100'
-                                    : isActualCorrect
-                                        ? 'border-accent-500 bg-accent-500/20 text-accent-200'
-                                        : isSelected
-                                            ? 'border-primary-500 bg-primary-500/20 text-primary-200'
-                                            : 'border-dark-600 bg-dark-800 text-dark-200 hover:border-dark-500'
-                                } ${locked && !showResult ? 'cursor-not-allowed opacity-60' : ''}`}
-                        >
-                            <span className="flex items-start gap-3">
-                                <span className={`mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-sm font-medium ${isSelected || isActualCorrect ? 'bg-current/20' : 'bg-dark-700'}`}>
-                                    {String.fromCharCode(65 + index)}
-                                </span>
-                                <span className="flex-1 leading-7">{option}</span>
-                                <span className="flex flex-wrap items-center justify-end gap-2">
-                                    {!showResult && isSelected && <span className="badge badge-primary">Selected</span>}
-                                    {showResult && isWrongSelection && <span className="badge badge-warning">Your answer</span>}
-                                    {showResult && isActualCorrect && <span className="badge badge-success">Correct answer</span>}
-                                    {isCorrectSelection && <CheckCircle2 className="h-5 w-5 flex-shrink-0" />}
-                                    {isWrongSelection && <CircleX className="h-5 w-5 flex-shrink-0" />}
-                                </span>
-                            </span>
-                        </button>
-                    )
-                })}
-            </div>
-
-            {showResult && (
-                <div
-                    role="status"
-                    aria-live="polite"
-                    className={`mt-6 rounded-2xl p-4 ${result?.isCorrect
-                        ? 'border border-accent-500/30 bg-accent-500/10'
-                        : 'border border-amber-500/30 bg-amber-500/10'
-                        }`}
-                >
-                    <div className="mb-2 flex items-center gap-2">
-                        {result?.isCorrect ? (
-                            <>
-                                <CheckCircle2 className="h-5 w-5 text-accent-400" />
-                                <span className="font-medium text-accent-300">Correct</span>
-                            </>
-                        ) : (
-                            <>
-                                <CircleX className="h-5 w-5 text-amber-300" />
-                                <span className="font-medium text-amber-200">{selectedIndex === null ? 'Not answered' : 'Incorrect'}</span>
-                            </>
-                        )}
-                    </div>
-                    <p className="text-sm leading-7 text-dark-300">{result?.explanation}</p>
-
-                    {question.topic?.id && (
-                        <Link to={`/topic/${question.topic.id}`} target="_blank" rel="noopener" className="btn-secondary mt-4 px-4 py-2 text-sm">
-                            Review this topic (new tab)
-                        </Link>
-                    )}
-                </div>
-            )}
-
-            <QuestionReportButton
-                question={question}
-                context={{ surface: 'life-in-uk-mock-test', trackSlug: TRACK_SLUG, topicId: question.topic?.id, selectedAnswerIndex: selectedIndex, answered: showResult }}
-            />
-        </div>
-    )
-}
-
-function QuestionIndexPanel({ questions, currentIndex, results, selectedAnswers, onJump }) {
-    return (
-        <div className="progress-panel">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">All questions</p>
-            <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-4">
-                {questions.map((question, index) => {
-                    const result = results[question.id]
-                    const isCurrent = index === currentIndex
-                    const hasSelection = selectedAnswers[question.id] !== undefined
-                    const statusLabel = result
-                        ? result.isCorrect ? 'answered correctly' : 'answered incorrectly'
-                        : hasSelection
-                            ? 'answer chosen'
-                            : 'not answered'
-
-                    return (
-                        <button
-                            key={question.id}
-                            type="button"
-                            onClick={() => onJump(index)}
-                            aria-current={isCurrent ? 'step' : undefined}
-                            aria-label={`Jump to question ${index + 1}, ${statusLabel}`}
-                            className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition-all ${isCurrent
-                                ? 'border-primary-500 bg-primary-500/20 text-primary-200'
-                                : result?.isCorrect
-                                    ? 'border-accent-500/40 bg-accent-500/10 text-accent-200'
-                                    : result
-                                        ? 'border-amber-500/40 bg-amber-500/10 text-amber-100'
-                                        : hasSelection
-                                            ? 'border-dark-500 bg-dark-800 text-dark-100'
-                                            : 'border-dark-800/80 bg-dark-900/60 text-dark-300 hover:border-dark-600'
-                                }`}
-                        >
-                            <span className="flex items-center justify-center gap-1">
-                                <span>{index + 1}</span>
-                                {result?.isCorrect && <CheckCircle2 className="h-3.5 w-3.5" />}
-                                {result && !result.isCorrect && <CircleX className="h-3.5 w-3.5" />}
-                            </span>
-                        </button>
-                    )
-                })}
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2 text-xs text-dark-400">
-                <span className="badge badge-primary">Current</span>
-                <span className="badge badge-success">Correct</span>
-                <span className="badge badge-warning">Incorrect</span>
-                <span className="badge badge-neutral">Selected</span>
-            </div>
-        </div>
-    )
-}
 
 function StartScreen({ onStart, starting, error }) {
     const [mode, setMode] = useState('exam')
@@ -508,7 +348,7 @@ export default function LifeInUkTest() {
 
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
                     <div ref={questionRef} tabIndex={-1} role="group" aria-label={`Question ${currentIndex + 1} of ${questions.length}`} className="scroll-mt-4 focus:outline-none">
-                        <MockTestQuestion
+                        <MockQuestion
                             key={currentQuestion.id}
                             question={currentQuestion}
                             selectedIndex={currentSelection}
@@ -516,6 +356,7 @@ export default function LifeInUkTest() {
                             showResult={!!currentResult}
                             result={currentResult}
                             locked={locked}
+                            reportContext={{ surface: 'life-in-uk-mock-test', trackSlug: TRACK_SLUG }}
                         />
                         <p className="mt-4 hidden text-sm text-dark-400 md:block">Keyboard: 1 to 4 chooses an answer, Enter continues, and the arrow keys change question.</p>
                     </div>

@@ -10,6 +10,7 @@ import { getPathwayGuidance } from '../lib/pathwayGuidance'
 import { usePageSeo } from '../components/SEO'
 import { trackSeoTags } from '../lib/seo/meta'
 import { localLearnerProgressStore } from '../lib/learnerProgress'
+import { MOCK_COURSES } from '../lib/mockExams'
 
 function getNextStepValue(nextStep) {
     if (nextStep.slug) return nextStep.slug
@@ -449,6 +450,17 @@ export default function TrackDetail() {
                                     <Link to="/life-in-the-uk-test" className="btn-primary mt-4 w-full justify-center">
                                         Take free practice test
                                         <PlayCircle className="h-4 w-4" />
+                                    </Link>
+                                </div>
+                            )}
+
+                            {MOCK_COURSES.has(slug) && (
+                                <div className="mt-6 rounded-2xl border border-accent-500/25 bg-accent-500/10 p-4 text-sm text-dark-200">
+                                    <p className="font-semibold text-accent-300">Timed mock exams</p>
+                                    <p className="mt-2 leading-7 text-dark-300">Practise against the clock when you have covered the topics. Every answer is explained at the end.</p>
+                                    <Link to={`/mock-exams?course=${slug}`} className="btn-secondary mt-4 w-full justify-center">
+                                        See the mock exams
+                                        <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 </div>
                             )}

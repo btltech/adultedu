@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import prisma from '../lib/db.js'
+import { IN_PRACTICE } from '../lib/practiceQuestions.js'
 import { optionalAuth } from '../middleware/auth.js'
 import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { parseSourceMeta, scoreQuestionAnswer } from '../lib/scoring.js'
@@ -126,7 +127,7 @@ async function getAdaptivePracticeBatch({ userId, topicId, limit }) {
     const questions = await prisma.question.findMany({
         where: {
             topicId,
-            isPublished: true,
+            ...IN_PRACTICE,
         },
         select: {
             id: true,
@@ -245,12 +246,12 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
         // Guests receive a deterministic published batch so a refresh can
         // restore their local answers, and `set` moves them on to the next batch.
         // Signed-in learners retain the adaptive selection from their history.
-        const available = await prisma.question.count({ where: { topicId, isPublished: true } })
+        const available = await prisma.question.count({ where: { topicId, ...IN_PRACTICE } })
         const setCount = Math.max(1, Math.ceil(available / limit))
         const selection = strategy === 'latest' || !req.user
             ? {
                 questions: await prisma.question.findMany({
-                    where: { topicId, isPublished: true },
+                    where: { topicId, ...IN_PRACTICE },
                     skip: (set % setCount) * limit,
                     take: limit,
                     orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
@@ -381,7 +382,7 @@ router.get('/public/practice/tracks/:trackSlug', async (req, res, next) => {
         const publishedQuestions = await prisma.question.findMany({
             where: {
                 topicId: { in: orderedTopicIds },
-                isPublished: true,
+                ...IN_PRACTICE,
             },
             select: {
                 id: true,

@@ -403,8 +403,8 @@ function ProofSection() {
                                     Take the free mock test
                                     <ArrowRight className="h-4 w-4" />
                                 </Link>
-                                <Link to="/track/life-in-the-uk-test" className="btn-secondary">
-                                    View the full pathway
+                                <Link to="/mock-exams" className="btn-secondary">
+                                    GCSE and Functional Skills mocks
                                 </Link>
                             </div>
                         </div>

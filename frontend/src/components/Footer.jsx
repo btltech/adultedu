@@ -25,6 +25,7 @@ export default function Footer() {
                         <h4 className="font-semibold text-dark-200 text-sm mb-4">Learn</h4>
                         <ul className="space-y-2.5">
                             <li><Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">All Pathways</Link></li>
+                            <li><Link to="/mock-exams" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Timed Mock Exams</Link></li>
                             <li><Link to="/life-in-the-uk-test" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Free Life in the UK Test</Link></li>
                             <li><Link to="/track/essential-digital-skills" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Digital Skills</Link></li>
                             <li><Link to="/track/gcse-maths" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">GCSE Maths</Link></li>

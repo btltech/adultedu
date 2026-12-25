@@ -2,6 +2,7 @@ const STATIC_PUBLIC_PATHS = [
     '/',
     '/tracks',
     '/life-in-the-uk-test',
+    '/mock-exams',
     '/about',
     '/contact',
     '/accessibility',
