@@ -7,24 +7,11 @@ const curriculumCacheVersion = process.env.VITE_CURRICULUM_CACHE_VERSION
   || 'schema-v1'
 
 // https://vitejs.dev/config/
-// transformers.js bundles its own copy of the ONNX WebAssembly runtime (~21MB), but the
-// natural-voice worker loads it from /onnxruntime instead (see copy-onnx-runtime.mjs),
-// so don't ship the unused duplicate.
-const dropBundledOnnxWasm = () => ({
-  name: 'drop-bundled-onnx-wasm',
-  generateBundle(_options, bundle) {
-    for (const name of Object.keys(bundle)) {
-      if (/(^|\/)ort-wasm[^/]*\.wasm$/.test(name)) delete bundle[name]
-    }
-  },
-})
-
 export default defineConfig({
-  // The natural-voice worker is an ES module with dynamic imports.
+  // The Python worker is an ES module with dynamic imports.
   worker: { format: 'es' },
   plugins: [
     react(),
-    dropBundledOnnxWasm(),
     VitePWA({
       injectRegister: null,
       registerType: 'autoUpdate',
@@ -34,8 +21,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // The natural-voice and Python workers are loaded on demand, only when a learner asks.
-        globIgnores: ['**/kokoro.worker-*.js', '**/python.worker-*.js', 'figures/**'],
+        // The Python worker is loaded on demand, only when a learner asks.
+        globIgnores: ['**/python.worker-*.js', 'figures/**'],
         // A practice file is a download, so never answer it with the home page.
         navigateFallbackDenylist: [/^\/practice-files\//],
         skipWaiting: true,
@@ -89,7 +76,9 @@ export default defineConfig({
       '/api': {
         target: process.env.DEV_API_PROXY || 'http://localhost:3001',
         changeOrigin: true,
-      }
+      },
+      // Lesson recordings: the live ones, unless DEV_AUDIO_PROXY says otherwise.
+      '/audio': { target: process.env.DEV_AUDIO_PROXY || 'https://adult-edu.org', changeOrigin: true },
     }
   },
   build: {

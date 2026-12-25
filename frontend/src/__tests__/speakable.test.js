@@ -3,7 +3,7 @@ import { lessonToSentences, splitSentences, toSpeakable } from '../lib/speech/sp
 
 describe('toSpeakable', () => {
     it('reads money, percentages and fractions in words', () => {
-        expect(toSpeakable('It costs £1,250.50 with 20% off.')).toBe('It costs 1250.50 pounds with 20 percent off.')
+        expect(toSpeakable('It costs £1,250.50 with 20% off.')).toBe('It costs 1,250 pounds and 50 pence with 20 percent off.')
         expect(toSpeakable('Half is 1/2 of the total')).toBe('Half is 1 over 2 of the total')
     })
 
@@ -33,9 +33,32 @@ describe('toSpeakable', () => {
         expect(toSpeakable('Life in the UK')).toBe('Life in the U K')
     })
 
+    it('says other lesson text the way a person would', () => {
+        const spoken = {
+            'Henry VIII, James I and World War II': 'Henry the eighth, James the first and World War two',
+            'copper(II) sulfate': 'copper two sulfate',
+            'C₂H₄ + H₂ → C₂H₆': 'C 2 H 4 plus H 2 makes C 2 H 6',
+            'Mg²⁺ + 2e⁻ → Mg': 'M G two plus plus 2 electrons makes M G',
+            'Type =SUM(D2:D4)': 'Type equals sum(D2 to D4)',
+            'Do NOT reply': 'Do not reply',
+            'Ring 0808 2000 247': 'Ring 0 8 0 8, 2 0 0 0, 2 4 7',
+            'Email report@phishing.gov.uk': 'Email report at phishing dot gov dot U K',
+            '£1.45, £0.99 and £3m': '1 pound and 45 pence, 99 pence and 3 million pounds',
+            '£360 - £40 = £320': '360 pounds minus 40 pounds equals 320 pounds',
+            'at 08:52, 10:05 and 18:00': "at 8 52, 10 oh 5 and 18 hundred hours",
+            'in the ratio 12:18': 'in the ratio 12 to 18',
+            '1.5 m/s and 1 kg': '1.5 metres per second and 1 kilogram',
+            'a 25 kg bag': 'a 25 kilogram bag',
+            'x ≤ 3, a >= b': 'x is less than or equal to 3, a is greater than or equal to b',
+            'A PDF and two MPs': "a P D F and two M P's",
+            'Add -ing to walk': 'Add ing to walk',
+        }
+        for (const [text, words] of Object.entries(spoken)) expect(toSpeakable(text)).toBe(words)
+    })
+
     it('removes markdown, links, emoji and inline code markers', () => {
         expect(toSpeakable('**Bold** and `code` and [a link](https://example.com) 🎉')).toBe('Bold and code and a link')
-        expect(toSpeakable('See https://example.com/page now')).toBe('See link now')
+        expect(toSpeakable('See https://example.com/page now')).toBe('See example dot com now')
     })
 
     it('returns an empty string for non-text input', () => {
@@ -49,6 +72,7 @@ describe('splitSentences', () => {
         expect(splitSentences('One. Two! Three?')).toEqual(['One.', 'Two!', 'Three?'])
         expect(splitSentences('No stop')).toEqual(['No stop'])
         expect(splitSentences('')).toEqual([])
+        expect(splitSentences('1. Open it. 2. Close it.')).toEqual(['1. Open it.', '2. Close it.'])
     })
 })
 
