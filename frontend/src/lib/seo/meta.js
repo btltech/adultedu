@@ -23,8 +23,8 @@ export const ROUTE_META = [
     },
     {
         pattern: /^\/mock-exams\/?$/,
-        title: 'Free Timed GCSE and Functional Skills Mock Exams - AdultEdu',
-        description: 'Take free timed mock exams for GCSE and Functional Skills, with every answer explained and the topics to revise first. No account needed.',
+        title: 'Free Timed Mock Exams: GCSE, A-Level Maths and AWS - AdultEdu',
+        description: 'Take free timed mock exams for GCSE, Functional Skills, A-Level Maths and AWS Cloud Practitioner, with every answer explained and the topics to revise first. No account needed.',
     },
     {
         pattern: /^\/mock-exams\/[^/]+\/?$/,

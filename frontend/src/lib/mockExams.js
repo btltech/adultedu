@@ -1,6 +1,6 @@
 // Courses with timed mock exams, for the link on the course page.
 export const MOCK_COURSES = new Set([
-    'functional-skills-english', 'functional-skills-maths', 'gcse-biology', 'gcse-chemistry', 'gcse-computer-science', 'gcse-english-language',
+    'a-level-maths', 'aws-cloud-practitioner', 'functional-skills-english', 'functional-skills-maths', 'gcse-biology', 'gcse-chemistry', 'gcse-computer-science', 'gcse-english-language',
     'gcse-english-literature', 'gcse-geography', 'gcse-history', 'gcse-maths', 'gcse-physics',
 ])
 

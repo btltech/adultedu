@@ -1,6 +1,6 @@
 // The timed mock exams. Lengths, timings and topic shares follow the exam boards'
 // published papers. Boards publish topic shares for maths only, so every other
-// split here is an even one of our own.
+// GCSE split here is an even one of our own.
 //
 // `kind`: 'exam' is laid out like the real paper. 'knowledge' is for subjects
 // where the real paper is nearly all long written answers.
@@ -204,4 +204,58 @@ const literature = [{
     haveReady: 'Nothing. In the real exam you cannot take in your own copy of the texts.',
 }]
 
-export const MOCK_EXAMS = [...functionalMaths, ...functionalReading, ...maths, ...gcseReading, ...literature, ...science, ...COMPUTING, ...geography, ...history]
+// AWS publishes a share for each of its four domains, but not for the tasks inside
+// them, so each domain's share is split evenly between its own tasks (`area`).
+const AWS_DOMAINS = [
+    [24, ['1.1', '1.2', '1.3', '1.4']],
+    [30, ['2.1', '2.2', '2.3', '2.4']],
+    [34, ['3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '3.7', '3.8']],
+    [12, ['4.1', '4.2', '4.3']],
+]
+const aws = [{
+    id: 'aws-cloud-practitioner',
+    track: 'aws-cloud-practitioner',
+    subject: 'AWS Cloud Practitioner',
+    title: 'Full practice exam (CLF-C02)',
+    kind: 'exam',
+    halfLength: true,
+    sections: [{ minutes: 90, questions: 65, mix: AWS_DOMAINS.flatMap(([share, tasks]) => tasks.map((area) => ({ area, share: share / tasks.length }))) }],
+    realPaper: 'The real exam also has 65 questions in 90 minutes, and the four parts of the exam have the same shares here. In the real exam 15 of the questions do not count, but you are not told which.',
+    notTested: 'Some real questions ask you to choose two or more answers from a longer list. Every question here has one right answer.',
+    passNote: 'AWS gives a scaled score from 100 to 1,000, and you need 700 to pass. That is not the same as 70% of the questions, so treat your result here as a guide only.',
+    haveReady: 'Nothing. You cannot use notes or websites in the real exam.',
+}]
+
+// The boards do not publish shares for the parts of A-Level Maths, so these are our
+// own. Area codes: P1 algebra and proof, P2 coordinate geometry, P3 sequences, P4
+// trigonometry, P5 logs, P6 differentiation, P7 integration, P8 numerical methods,
+// P9 vectors, S statistics, M mechanics.
+const A_LEVEL_PURE = [['P1', 15], ['P2', 11], ['P3', 12], ['P4', 14], ['P5', 11], ['P6', 14], ['P7', 12], ['P8', 6], ['P9', 5]]
+const A_LEVEL_NOT_TESTED = 'Real questions ask you to show your working, and many of the marks are for the method. Here you only choose the final answer, so practise writing out full solutions too.'
+const aLevelMaths = [
+    {
+        id: 'a-level-maths-pure',
+        title: 'Pure Mathematics',
+        mix: A_LEVEL_PURE.map(([area, share]) => ({ area, share })),
+        realPaper: 'AQA, Edexcel and OCR A all have three papers of 2 hours, with 100 marks each. Pure maths makes up about two thirds of the A-Level.',
+        notTested: A_LEVEL_NOT_TESTED,
+    },
+    {
+        id: 'a-level-maths-applied',
+        title: 'Statistics and Mechanics',
+        mix: [{ area: 'S', share: 50 }, { area: 'M', share: 50 }],
+        realPaper: 'Edexcel has one 2 hour paper for statistics and mechanics. AQA and OCR A split them between two papers and mix them with pure maths.',
+        notTested: `${A_LEVEL_NOT_TESTED} There are no questions on your exam board's large data set.`,
+    },
+].map(({ mix, ...mock }) => ({
+    ...mock,
+    track: 'a-level-maths',
+    subject: 'A-Level Maths',
+    kind: 'exam',
+    halfLength: true,
+    sections: [{ minutes: 120, questions: 40, calculator: true, mix }],
+    passNote: 'We do not turn this into a grade. Grade boundaries change every year, and real papers also give marks for your working.',
+    haveReady: 'A scientific calculator that can work out binomial and Normal probabilities, a pen and paper.',
+}))
+
+export const MOCK_EXAMS = [...functionalMaths, ...functionalReading, ...maths, ...gcseReading, ...literature, ...science, ...COMPUTING, ...geography, ...history, ...aLevelMaths, ...aws]
