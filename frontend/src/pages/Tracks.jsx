@@ -169,13 +169,23 @@ export default function Tracks() {
         || studyTimeFilter !== 'all'
         || searchTerm.trim().length > 0
 
-    const updateFilter = (key, value, setter) => {
+    // Choosing a filter is asking to see courses, so bring them into view.
+    // Without this a phone shows only the filters, with every result below.
+    const revealResults = () => {
+        window.requestAnimationFrame(() => {
+            document.getElementById('pathway-results')?.scrollIntoView?.({ block: 'start' })
+        })
+    }
+
+    const updateFilter = (key, value, setter, { reveal = true } = {}) => {
         setter(value)
         const next = new URLSearchParams(searchParams)
         next.delete('search')
         if (!value || value === 'all') next.delete(key)
         else next.set(key, value)
-        setSearchParams(next, { replace: true })
+        // Without preventScrollReset the router jumps back to the top of the page.
+        setSearchParams(next, { replace: true, preventScrollReset: true })
+        if (reveal) revealResults()
     }
 
     const clearFilters = () => {
@@ -184,15 +194,15 @@ export default function Tracks() {
         setGoalFilter('all')
         setStudyTimeFilter('all')
         setSearchTerm('')
-        setSearchParams({}, { replace: true })
+        setSearchParams({}, { replace: true, preventScrollReset: true })
     }
 
     return (
-        <div className="section-padding animate-fade-slide-up">
+        <div className="py-6 sm:py-16 animate-fade-slide-up">
             <div className="container-app">
-                <header className="mb-6 sm:mb-8">
+                <header className="mb-4 sm:mb-8">
                     <h1 className="text-3xl font-bold text-dark-50 sm:text-5xl">Choose a course</h1>
-                    <p className="mt-3 max-w-2xl text-lg leading-8 text-dark-300">
+                    <p className="mt-2 max-w-2xl text-dark-300 sm:mt-3 sm:text-lg sm:leading-8">
                         Every course is free, with no account needed. Not sure where to begin? <Link to="/start" className="text-primary-300 underline underline-offset-4">Answer a few questions</Link> and we will suggest one.
                     </p>
                 </header>
@@ -200,16 +210,16 @@ export default function Tracks() {
                 {/* Filters over a catalogue we failed to load would just report
                     "0 pathways shown" next to the error panel. */}
                 {!failed && (
-                <section id="pathway-finder" className="editorial-panel mb-8 scroll-mt-24 p-5 sm:p-6">
-                    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_repeat(3,minmax(160px,0.55fr))] lg:items-end">
+                <section id="pathway-finder" className="editorial-panel mb-4 scroll-mt-4 p-4 sm:mb-6 sm:p-6">
+                    <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_repeat(3,minmax(160px,0.55fr))] lg:items-end">
                         <label className="block">
-                            <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Search</span>
+                            <span className="sr-only">Search</span>
                             <span className="relative block">
                                 <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-dark-500" />
                                 <input
                                     type="search"
                                     value={searchTerm}
-                                    onChange={(event) => updateFilter('q', event.target.value, setSearchTerm)}
+                                    onChange={(event) => updateFilter('q', event.target.value, setSearchTerm, { reveal: false })}
                                     placeholder="Search for a subject or topic"
                                     aria-label="Search courses"
                                     className="w-full rounded-2xl border border-dark-700 bg-dark-900/80 py-3 pl-11 pr-4 text-sm text-dark-100 outline-none transition-all placeholder:text-dark-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
@@ -227,35 +237,37 @@ export default function Tracks() {
                         </div>
                     </div>
 
-                    <div className="mt-5">
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Category</p>
-                        <div className="flex flex-wrap gap-2">
+                </section>
+                )}
+
+                <div id="pathway-results" className="scroll-mt-4">
+                {!failed && (
+                    <div className="mb-5">
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Category">
                             {categories.map((category) => (
                                 <button
                                     key={category.key}
                                     type="button"
+                                    aria-pressed={categoryFilter === category.key}
                                     onClick={() => updateFilter('category', category.key, setCategoryFilter)}
-                                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${categoryFilter === category.key
+                                    className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium transition-colors ${categoryFilter === category.key
                                         ? 'bg-primary-600 text-white shadow-lg shadow-primary-500/20'
-                                        : 'border border-dark-700 bg-dark-900/70 text-dark-300 hover:border-dark-500 hover:text-dark-100'
+                                        : 'border border-dark-700 bg-dark-900/70 text-dark-200 hover:border-dark-500 hover:text-dark-100'
                                         }`}
                                 >
                                     {category.label}
                                 </button>
                             ))}
                         </div>
+
+                        {hasActiveFilters && !loading && (
+                            <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-dark-300">
+                                <span role="status">{filteredTracks.length} course{filteredTracks.length === 1 ? '' : 's'} found</span>
+                                <button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-1 font-medium text-primary-300 hover:text-primary-200">Clear filters<X className="h-4 w-4" aria-hidden="true" /></button>
+                            </p>
+                        )}
                     </div>
-
-                    {hasActiveFilters && (
-                        <p className="mt-4 flex flex-wrap items-center gap-3 text-sm text-dark-300">
-                            <span role="status">{filteredTracks.length} course{filteredTracks.length === 1 ? '' : 's'} found</span>
-                            <button type="button" onClick={clearFilters} className="inline-flex min-h-11 items-center gap-1 font-medium text-primary-300 hover:text-primary-200">Clear filters<X className="h-4 w-4" aria-hidden="true" /></button>
-                        </p>
-                    )}
-                </section>
                 )}
-
-                <div id="pathway-results" className="scroll-mt-24">
                 {loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         {[1, 2, 3, 4, 5, 6].map(i => (

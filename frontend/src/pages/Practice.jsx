@@ -1,7 +1,7 @@
 import { useCallback, useState, useEffect, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, CircleX, ClipboardCheck, Lightbulb, PlayCircle, RotateCcw, Target } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, CircleX, ClipboardCheck, PlayCircle, RotateCcw } from 'lucide-react'
 import { api } from '../lib/api'
 import { enterShouldSubmit } from '../lib/keyboard'
 import { createPracticeCounter } from '../lib/usage'
@@ -456,12 +456,14 @@ export default function Practice() {
     const handleNext = () => {
         if (currentIndex < data.questions.length - 1) {
             setCurrentIndex((previous) => previous + 1)
+            goToQuestions()
         }
     }
 
     const handlePrev = () => {
         if (currentIndex > 0) {
             setCurrentIndex((previous) => previous - 1)
+            goToQuestions()
         }
     }
 
@@ -545,16 +547,8 @@ export default function Practice() {
     const currentResult = results[currentQuestion.id]
     const answeredCount = Object.keys(results).length
     const correctCount = Object.values(results).filter((entry) => entry.isCorrect).length
-    const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0
     const incorrectCount = answeredCount - correctCount
     const remainingCount = data.questions.length - answeredCount
-    const sessionGuidance = answeredCount === 0
-        ? 'Start with the current question and use the explanation as your main revision tool.'
-        : accuracy < 60
-            ? 'Slow down on missed questions and reopen the topic notes if the explanation still feels unclear.'
-            : accuracy < 85
-                ? 'Good progress. Finish the set, then revisit the questions marked for another look.'
-                : 'Strong session so far. Finish the set and move on only after reading the feedback.'
     const questionStatuses = data.questions.map((question, index) => ({
         id: question.id,
         number: index + 1,
@@ -563,107 +557,120 @@ export default function Practice() {
     }))
 
     return (
-        <div className="py-12">
+        <div className="py-6 sm:py-10">
             <XPAnimation
                 xpData={lastXPResult}
                 show={showXPAnimation}
                 onComplete={() => setShowXPAnimation(false)}
             />
 
-            <div className="container-app max-w-6xl">
-                <nav className="mb-4 text-sm">
-                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Courses</Link>
-                    <span className="mx-2 text-dark-600">/</span>
+            <div className="container-app max-w-3xl">
+                <nav className="mb-4 text-sm" aria-label="Breadcrumb">
                     <Link to={`/track/${data.track.slug}#topic-outline`} className="text-dark-400 hover:text-dark-200">{data.track.title}</Link>
                     <span className="mx-2 text-dark-600">/</span>
                     <Link to={`/topic/${topicId}`} className="text-dark-400 hover:text-dark-200">{data.topic.title}</Link>
-                    <span className="mx-2 text-dark-600">/</span>
-                    <span className="text-dark-200">Practice</span>
                 </nav>
 
-                <section className="marketing-shell mb-8 px-6 py-8 sm:px-8 sm:py-10 lg:px-10">
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)] lg:items-start">
-                        <div>
-                            <span className="section-eyebrow">
-                                <Target className="h-3.5 w-3.5" />
-                                Practice session
-                            </span>
-                            <h1 className="mt-4 text-3xl font-bold text-dark-50 sm:text-4xl lg:text-5xl">Use practice to see what needs another look.</h1>
-                            <p className="mt-4 max-w-3xl text-lg leading-8 text-dark-300">
-                                This session covers {data.topic.title} in {data.track.title}. Take it one question at a time. The goal is not speed. The goal is to spot what to revisit before you move on.
-                            </p>
-
-                            <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Answered</p>
-                                    <p className="learning-stat-value">{answeredCount}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Out of {data.questions.length} questions</p>
-                                </div>
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Correct</p>
-                                    <p className="learning-stat-value">{correctCount}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Questions you have secured</p>
-                                </div>
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">To revisit</p>
-                                    <p className="learning-stat-value">{incorrectCount}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Questions that need another look</p>
-                                </div>
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Remaining</p>
-                                    <p className="learning-stat-value">{remainingCount}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Still to complete in this set</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Current question</p>
-                            <h2 className="mt-3 text-2xl font-semibold text-dark-50">Question {currentIndex + 1} of {data.questions.length}</h2>
-                            <div className="mt-4 h-2 overflow-hidden rounded-full bg-dark-800">
-                                <div
-                                    className="h-full rounded-full bg-gradient-to-r from-primary-500 to-accent-500 transition-all"
-                                    style={{ width: `${((currentIndex + 1) / data.questions.length) * 100}%` }}
-                                />
-                            </div>
-
-                            <div className="mt-5 space-y-3 text-sm text-dark-300">
-                                <div className="editorial-subpanel p-4">
-                                    <div className="flex items-start gap-3">
-                                        <BookOpenCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-300" />
-                                        <div>
-                                            <p className="font-semibold text-dark-100">Read the explanation every time</p>
-                                            <p className="mt-1 text-dark-400">That is where this stops being a quiz and becomes useful revision.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="editorial-subpanel p-4">
-                                    <div className="flex items-start gap-3">
-                                        <Lightbulb className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-300" />
-                                        <div>
-                                            <p className="font-semibold text-dark-100">Use hints before guessing</p>
-                                            <p className="mt-1 text-dark-400">That keeps the session honest and helps you learn the gap instead of hiding it.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="mt-6 flex flex-col gap-3">
-                                <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Session guide</p>
-                                    <p className="mt-3 text-sm leading-7 text-dark-300">{sessionGuidance}</p>
-                                </div>
-                                <Link to={`/topic/${topicId}`} className="btn-ghost w-full justify-center">
-                                    Review topic notes
-                                    <BookOpenCheck className="h-4 w-4" />
-                                </Link>
-                            </div>
-                        </div>
+                <header className="mb-4">
+                    <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{data.topic.title} practice</h1>
+                    <p className="mt-1 text-sm text-dark-300">Question {currentIndex + 1} of {data.questions.length} · {correctCount} correct so far</p>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-dark-800" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={data.questions.length} aria-valuenow={answeredCount}>
+                        <div className="h-full rounded-full bg-gradient-to-r from-primary-500 to-accent-500 transition-all" style={{ width: `${(answeredCount / data.questions.length) * 100}%` }} />
                     </div>
-                </section>
+                </header>
+
+                <div ref={questionRef} tabIndex={-1} aria-label={`Question ${currentIndex + 1} of ${data.questions.length}`} role="group" className="scroll-mt-28 focus:outline-none">
+                    <QuestionRenderer
+                        key={`${currentQuestion.id}-${attemptRound}`}
+                        question={currentQuestion}
+                        onAnswer={handleAnswer}
+                        showResult={!!currentResult}
+                        result={currentResult}
+                        submittedAnswer={submittedAnswers[currentQuestion.id]}
+                    />
+
+                    {remainingCount === 0 && (
+                        <section className="progress-panel mt-6" aria-label="Set finished">
+                            <h2 className="text-lg font-semibold text-dark-50">You got {correctCount} of {data.questions.length} right.</h2>
+                            <p className="mt-1 text-sm text-dark-300">
+                                {incorrectCount > 0 ? 'Try the ones you missed again, or carry on with more questions.' : 'Carry on with more questions when you are ready.'}
+                            </p>
+                            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                                {incorrectCount > 0 && (
+                                    <button type="button" onClick={handleRetryMissed} className="btn-secondary justify-center">
+                                        <RotateCcw className="h-4 w-4" />
+                                        {`Retry ${incorrectCount} missed`}
+                                    </button>
+                                )}
+                                {(data.available || 0) > data.questions.length && (
+                                    <button type="button" onClick={handleNextSet} disabled={loadingNext} className="btn-primary justify-center disabled:opacity-50">
+                                        {loadingNext ? 'Loading…' : 'More questions'}
+                                        <ArrowRight className="h-4 w-4" />
+                                    </button>
+                                )}
+                            </div>
+                        </section>
+                    )}
+
+                    <div className="mt-6 flex items-center justify-between gap-3">
+                        <button type="button" onClick={handlePrev} disabled={currentIndex === 0} className="btn-secondary disabled:opacity-50">
+                            <ArrowLeft className="h-4 w-4" />
+                            Previous
+                        </button>
+
+                        {currentIndex < data.questions.length - 1 ? (
+                            <button type="button" onClick={handleNext} className="btn-primary">
+                                Next
+                                <ArrowRight className="h-4 w-4" />
+                            </button>
+                        ) : (
+                            <Link to={`/track/${data.track.slug}#topic-outline`} className="btn-primary">
+                                Finish
+                                <PlayCircle className="h-4 w-4" />
+                            </Link>
+                        )}
+                    </div>
+                </div>
+
+                <div className="progress-panel mt-8">
+                    <h2 className="text-base font-semibold text-dark-50">Jump to a question</h2>
+                    <div className="mt-4 grid grid-cols-5 gap-2">
+                        {questionStatuses.map((question) => {
+                            const tone = question.status === 'correct'
+                                ? 'border-accent-500/40 bg-accent-500/15 text-accent-100'
+                                : question.status === 'incorrect'
+                                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-100'
+                                    : 'border-dark-700 bg-dark-900/60 text-dark-300 hover:border-dark-500'
+
+                            return (
+                                <button
+                                    key={question.id}
+                                    type="button"
+                                    onClick={() => {
+                                        setCurrentIndex(question.number - 1)
+                                        goToQuestions()
+                                    }}
+                                    aria-current={question.isCurrent ? 'step' : undefined}
+                                    className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition-all ${tone} ${question.isCurrent ? 'ring-2 ring-primary-400/40' : ''}`}
+                                    aria-label={`Open question ${question.number}`}
+                                >
+                                    {question.number}
+                                </button>
+                            )
+                        })}
+                    </div>
+                    <p className="mt-3 text-sm text-dark-400">Green is correct, amber is one to revisit.</p>
+                </div>
+
+                <p className="mt-4 hidden text-sm text-dark-400 md:block">Keyboard: 1 to 4 picks an answer, Enter submits, arrow keys move between questions.</p>
+
+                <Link to={`/topic/${topicId}`} className="btn-ghost mt-4 text-sm">
+                    <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+                    Review topic notes
+                </Link>
 
                 {!isAuthenticated && answeredCount >= 3 && (
-                    <section className="progress-panel mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Protect your progress">
+                    <section className="progress-panel mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" aria-label="Protect your progress">
                         <div>
                             <p className="font-semibold text-dark-50">You have answered {answeredCount} questions.</p>
                             <p className="mt-1 text-sm text-dark-300">Your progress is saved on this device. Create a free account only if you want to protect it and continue on other devices.</p>
@@ -671,149 +678,6 @@ export default function Practice() {
                         <Link to="/signup" state={{ from: { pathname: `/practice/${topicId}` } }} className="btn-secondary shrink-0">Save across devices</Link>
                     </section>
                 )}
-
-                <div className="grid gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
-                    <div ref={questionRef} tabIndex={-1} aria-label={`Question ${currentIndex + 1} of ${data.questions.length}`} role="group" className="scroll-mt-4 focus:outline-none">
-                        <QuestionRenderer
-                            key={`${currentQuestion.id}-${attemptRound}`}
-                            question={currentQuestion}
-                            onAnswer={handleAnswer}
-                            showResult={!!currentResult}
-                            result={currentResult}
-                            submittedAnswer={submittedAnswers[currentQuestion.id]}
-                        />
-
-                        {remainingCount === 0 && (
-                            <section className="progress-panel mt-6" aria-label="Set finished">
-                                <h2 className="text-lg font-semibold text-dark-50">You got {correctCount} of {data.questions.length} right.</h2>
-                                <p className="mt-1 text-sm text-dark-300">
-                                    {incorrectCount > 0 ? 'Try the ones you missed again, or carry on with more questions.' : 'Carry on with more questions when you are ready.'}
-                                </p>
-                                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                                    {incorrectCount > 0 && (
-                                        <button type="button" onClick={handleRetryMissed} className="btn-secondary justify-center">
-                                            <RotateCcw className="h-4 w-4" />
-                                            {`Retry ${incorrectCount} missed`}
-                                        </button>
-                                    )}
-                                    {(data.available || 0) > data.questions.length && (
-                                        <button type="button" onClick={handleNextSet} disabled={loadingNext} className="btn-primary justify-center disabled:opacity-50">
-                                            {loadingNext ? 'Loading…' : 'More questions'}
-                                            <ArrowRight className="h-4 w-4" />
-                                        </button>
-                                    )}
-                                </div>
-                            </section>
-                        )}
-
-                        <div className="mt-6 flex items-center justify-between gap-3">
-                            <button type="button" onClick={handlePrev} disabled={currentIndex === 0} className="btn-secondary disabled:opacity-50">
-                                <ArrowLeft className="h-4 w-4" />
-                                Previous
-                            </button>
-
-                            <span className="text-center text-sm text-dark-400">Question {currentIndex + 1} of {data.questions.length}</span>
-
-                            {currentIndex < data.questions.length - 1 ? (
-                                <button type="button" onClick={handleNext} className="btn-primary">
-                                    Next
-                                    <ArrowRight className="h-4 w-4" />
-                                </button>
-                            ) : (
-                                <Link to={`/track/${data.track.slug}#topic-outline`} className="btn-primary">
-                                    Finish
-                                    <PlayCircle className="h-4 w-4" />
-                                </Link>
-                            )}
-                        </div>
-                    </div>
-
-                    <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
-                        <div className="progress-panel">
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Session stats</p>
-                            <div className="mt-4 space-y-4">
-                                <div>
-                                    <div className="mb-1 flex items-center justify-between text-sm">
-                                        <span className="text-dark-400">Completion</span>
-                                        <span className="text-dark-200">{answeredCount}/{data.questions.length}</span>
-                                    </div>
-                                    <div className="h-2 overflow-hidden rounded-full bg-dark-800">
-                                        <div className="h-full rounded-full bg-primary-500 transition-all" style={{ width: `${(answeredCount / data.questions.length) * 100}%` }} />
-                                    </div>
-                                </div>
-                                <div>
-                                    <div className="mb-1 flex items-center justify-between text-sm">
-                                        <span className="text-dark-400">Accuracy</span>
-                                        <span className="text-dark-200">{accuracy}%</span>
-                                    </div>
-                                    <div className="h-2 overflow-hidden rounded-full bg-dark-800">
-                                        <div className="h-full rounded-full bg-accent-500 transition-all" style={{ width: `${accuracy}%` }} />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="progress-panel">
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Question map</p>
-                            <div className="mt-4 grid grid-cols-5 gap-2">
-                                {questionStatuses.map((question) => {
-                                    const tone = question.status === 'correct'
-                                        ? 'border-accent-500/40 bg-accent-500/15 text-accent-100'
-                                        : question.status === 'incorrect'
-                                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-100'
-                                            : 'border-dark-700 bg-dark-900/60 text-dark-300 hover:border-dark-500'
-
-                                    return (
-                                        <button
-                                            key={question.id}
-                                            type="button"
-                                            onClick={() => setCurrentIndex(question.number - 1)}
-                                            className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition-all ${tone} ${question.isCurrent ? 'ring-2 ring-primary-400/40' : ''}`}
-                                            aria-label={`Open question ${question.number}`}
-                                        >
-                                            {question.number}
-                                        </button>
-                                    )
-                                })}
-                            </div>
-                            <div className="mt-4 space-y-2 text-xs text-dark-400">
-                                <p><span className="font-semibold text-accent-200">Green</span> means correct.</p>
-                                <p><span className="font-semibold text-amber-200">Amber</span> means revisit.</p>
-                                <p><span className="font-semibold text-primary-200">Outlined</span> means your current question.</p>
-                            </div>
-                        </div>
-
-                        <div className="progress-panel">
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Shortcuts if useful</p>
-                            <div className="mt-4 space-y-3 text-sm text-dark-300">
-                                <div className="flex items-center justify-between gap-3 rounded-2xl border border-dark-800/80 bg-dark-900/60 px-4 py-3">
-                                    <span>Select an option</span>
-                                    <span className="rounded bg-dark-700 px-2 py-1 text-xs text-dark-200">1-4</span>
-                                </div>
-                                <div className="flex items-center justify-between gap-3 rounded-2xl border border-dark-800/80 bg-dark-900/60 px-4 py-3">
-                                    <span>Submit answer</span>
-                                    <span className="rounded bg-dark-700 px-2 py-1 text-xs text-dark-200">Enter</span>
-                                </div>
-                                <div className="flex items-center justify-between gap-3 rounded-2xl border border-dark-800/80 bg-dark-900/60 px-4 py-3">
-                                    <span>Move between questions</span>
-                                    <span className="rounded bg-dark-700 px-2 py-1 text-xs text-dark-200">← →</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="progress-panel">
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Next best step</p>
-                            <div className="mt-4 flex flex-col gap-3">
-                                <Link to={`/topic/${topicId}`} className="btn-secondary w-full justify-center">
-                                    Review this topic
-                                </Link>
-                                <Link to={`/track/${data.track.slug}#topic-outline`} className="btn-ghost w-full justify-center">
-                                    Open course map
-                                </Link>
-                            </div>
-                        </div>
-                    </aside>
-                </div>
             </div>
         </div>
     )

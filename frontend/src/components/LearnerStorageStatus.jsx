@@ -87,14 +87,14 @@ export default function LearnerStorageStatus() {
     const { Icon, message, detail, warning } = content
     return (
         <aside
-            className={`border-b px-4 py-2 ${warning ? 'border-amber-400/20 bg-amber-400/5' : 'border-dark-800 bg-dark-950/60'}`}
+            className={`border-b py-2 sm:px-4 ${warning ? 'border-amber-400/20 bg-amber-400/5' : 'border-dark-800 bg-dark-950/60'}`}
             aria-label="Learning progress storage status"
         >
-            <div className="container-app flex min-h-8 flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs">
+            <div className="container-app flex min-h-8 flex-wrap items-center justify-between gap-x-3 gap-y-2 text-xs">
                 <div className="flex items-center gap-2" role="status" aria-live="polite">
                     <Icon className={`h-3.5 w-3.5 shrink-0 ${warning ? 'text-amber-300' : 'text-accent-300'}`} aria-hidden="true" />
                     <span className="font-medium text-dark-200">{message}</span>
-                    {!warning && <Check className="h-3.5 w-3.5 text-accent-300" aria-hidden="true" />}
+                    {!warning && <Check className="hidden h-3.5 w-3.5 text-accent-300 sm:block" aria-hidden="true" />}
                     {detail && <span className="hidden text-dark-500 sm:inline">· {detail}</span>}
                 </div>
                 {!auth.isAuthenticated ? (

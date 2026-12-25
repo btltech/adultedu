@@ -226,7 +226,6 @@ export default function TrackDetail() {
     const totalLessons = track.topics.reduce((sum, t) => sum + t.lessons.length, 0)
     const totalQuestions = track.topics.reduce((sum, t) => sum + t.questionCount, 0)
     const lessonTime = formatLessonTime(track.estimatedMinutes)
-    const expectedStudyTime = formatLessonTime(track.expectedStudyMinutes)
     const deviceCompletedLessons = deviceProgress?.completedLessonIds?.length || 0
     const deviceProgressPercent = totalLessons > 0
         ? Math.min(100, Math.round((deviceCompletedLessons / totalLessons) * 100))
@@ -268,7 +267,7 @@ export default function TrackDetail() {
     }
 
     return (
-        <div className="py-12">
+        <div className="py-6 sm:py-12">
             <DiagnosticModal
                 trackSlug={slug}
                 trackTitle={track.title}
@@ -284,15 +283,15 @@ export default function TrackDetail() {
                     <span className="text-dark-200">{track.title}</span>
                 </nav>
 
-                <div className="marketing-shell mb-8 px-5 py-7 sm:px-8 sm:py-9">
+                <div className="marketing-shell mb-6 px-5 py-5 sm:mb-8 sm:px-8 sm:py-9">
                     <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] lg:items-start">
                         <div>
                             <h1 className="text-3xl font-bold text-dark-50 lg:text-5xl">{track.title}</h1>
                             <p className="mt-4 max-w-2xl text-lg leading-8 text-dark-300">{track.description}</p>
-                            <p className="mt-4 text-dark-200">
+                            <p className="mt-3 text-sm text-dark-200">
                                 {track.topics.length} topics · {totalLessons} lessons · {totalQuestions} questions
+                                {track.estimatedMinutes > 0 && ` · about ${lessonTime} of lessons`}
                             </p>
-                            <p className="mt-1 text-sm text-dark-400">About {lessonTime} of lessons, or {expectedStudyTime} with the practice.</p>
 
                             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                                 {recommendedTopic && (
@@ -305,6 +304,12 @@ export default function TrackDetail() {
                                 {MOCK_COURSES.has(slug) && <Link to={`/mock-exams?course=${slug}`} className="btn-secondary px-6 py-3 text-base">See the timed mock exams</Link>}
                             </div>
 
+                            <p className="mt-3 text-sm text-dark-300">
+                                Not sure where to begin?{' '}
+                                <button type="button" onClick={handleStartDiagnostic} className="inline-flex min-h-11 items-center font-medium text-primary-300 underline underline-offset-4 hover:text-primary-200">Check my level</button>
+                                {!isAuthenticated && ' (needs a free account, to save the result)'}
+                            </p>
+
                             {isSavedStartingPathway && (
                                 <p className="mt-5 flex items-center gap-2 text-sm text-primary-200">
                                     <Target className="h-4 w-4" aria-hidden="true" />
@@ -313,14 +318,8 @@ export default function TrackDetail() {
                             )}
                         </div>
 
-                        <div className="space-y-5">
-                            <div className="editorial-panel">
-                                <h2 className="text-lg font-semibold text-dark-50">Not sure where to begin?</h2>
-                                <p className="mt-2 text-sm leading-6 text-dark-300">Take a short level check and we will suggest a starting level.{!isAuthenticated && ' You need a free account, so we can save the result.'}</p>
-                                <button type="button" onClick={handleStartDiagnostic} className="btn-secondary mt-4 w-full justify-center">Check my level</button>
-                            </div>
-
-                            {progressPercent !== null && (
+                        <div className="space-y-5 empty:hidden">
+                            {progressPercent > 0 && (
                                 <div className="progress-panel space-y-3">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-semibold text-dark-100">Your progress</span>

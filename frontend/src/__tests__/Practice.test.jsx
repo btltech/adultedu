@@ -45,6 +45,20 @@ describe('Practice page', () => {
 
     afterEach(() => { vi.restoreAllMocks() })
 
+    it('brings the prompt back into view when jumping, advancing or going back', async () => {
+        open()
+        const group = await screen.findByRole('group', { name: 'Question 1 of 10' })
+        group.scrollIntoView = vi.fn()
+        for (const [name, number] of [['Open question 6', 6], ['Next', 7], ['Previous', 6]]) {
+            group.scrollIntoView.mockClear()
+            fireEvent.click(screen.getByRole('button', { name }))
+            await waitFor(() => expect(group.scrollIntoView).toHaveBeenCalledWith({ block: 'start' }))
+            expect(group).toHaveFocus()
+            expect(group).toHaveAccessibleName(`Question ${number} of 10`)
+            expect(screen.getByRole('button', { name: `Open question ${number}` })).toHaveAttribute('aria-current', 'step')
+        }
+    })
+
     it('moves a guest on to questions they have not seen', async () => {
         mocks.attempts = setOf(0).questions.map(({ id }) => attempt(id))
         open()

@@ -53,6 +53,9 @@ function Hero() {
                             <p className="mt-5 max-w-xl text-lg leading-8 text-dark-200">
                                 Short lessons, practice questions with every answer explained, and timed mock exams. Digital skills, office and coding courses too. You do not need an account.
                             </p>
+                            <p className="mt-3 max-w-xl leading-7 text-dark-200">
+                                Not studied for years? That is fine. Go at your own pace, and getting things wrong is part of it.
+                            </p>
                             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                                 <Link to={primaryCta.to} className="btn-primary px-6 py-3 text-base">
                                     {primaryCta.label}
