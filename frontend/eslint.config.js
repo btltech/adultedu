@@ -8,7 +8,7 @@ export default [
         ignores: [
             'dist/**', 'test-results/**', 'node_modules/**', '.wrangler/**', 'scripts/**',
             // Vendor files copied from node_modules by predev and prebuild.
-            'public/onnxruntime/**', 'public/python/**',
+            'public/python/**',
         ],
     },
     js.configs.recommended,
