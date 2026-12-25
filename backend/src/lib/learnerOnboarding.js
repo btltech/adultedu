@@ -218,6 +218,17 @@ function scoreTrack(track, primaryGoal, confidenceBefore, weeklyTime) {
         reasons.push('Content focus lines up with your stated next step.')
     }
 
+    // GCSE Maths and A-Level Maths score the same on everything above, so the
+    // confidence someone gave decides which level comes first.
+    if (primaryGoal === 'qualification-prep') {
+        const isAt = (slug) => summary.frameworks.some((framework) => framework.slug === slug)
+        if (isAt('ALEVEL')) score += normalizedConfidence >= 4 ? 10 : -60
+        if (isAt('FS') && normalizedConfidence <= 2) {
+            score += 50
+            reasons.push('Builds the basics before you move on to a GCSE.')
+        }
+    }
+
     if (weeklyTimeMeta.preferredBands.includes(summary.expectedStudyBand)) {
         score += 18
         reasons.push('The study load should fit the weekly time you said you have.')
