@@ -289,7 +289,8 @@ export default function TrackDetail() {
                             <h1 className="text-3xl font-bold text-dark-50 lg:text-5xl">{track.title}</h1>
                             <p className="mt-4 max-w-2xl text-lg leading-8 text-dark-300">{track.description}</p>
                             <p className="mt-3 text-sm text-dark-200">
-                                {track.topics.length} topics · {totalLessons} lessons · {totalQuestions} questions · about {lessonTime} of lessons
+                                {track.topics.length} topics · {totalLessons} lessons · {totalQuestions} questions
+                                {track.estimatedMinutes > 0 && ` · about ${lessonTime} of lessons`}
                             </p>
 
                             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

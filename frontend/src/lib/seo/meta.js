@@ -104,7 +104,13 @@ export const ROUTE_META = [
         description: 'Read which strictly necessary cookies AdultEdu uses for secure sessions and CSRF protection.',
     },
     {
-        pattern: /^\/(login|signup|forgot-password|reset-password|dashboard|progress|review|teacher-review|daily|start|practice\/.*|admin.*)\/?$/,
+        pattern: /^\/practice\/.*$/,
+        title: 'Practice questions - AdultEdu',
+        description: 'Practise a topic and check your answers. No account needed.',
+        robots: 'noindex, nofollow',
+    },
+    {
+        pattern: /^\/(login|signup|forgot-password|reset-password|dashboard|progress|review|teacher-review|daily|start|admin.*)\/?$/,
         title: 'AdultEdu Account',
         description: DEFAULT_DESCRIPTION,
         robots: 'noindex, nofollow',

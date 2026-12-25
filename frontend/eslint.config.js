@@ -5,7 +5,11 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 
 export default [
     {
-        ignores: ['dist/**', 'test-results/**', 'node_modules/**', '.wrangler/**', 'scripts/**'],
+        ignores: [
+            'dist/**', 'test-results/**', 'node_modules/**', '.wrangler/**', 'scripts/**',
+            // Vendor files copied from node_modules by predev and prebuild.
+            'public/onnxruntime/**', 'public/python/**',
+        ],
     },
     js.configs.recommended,
     {

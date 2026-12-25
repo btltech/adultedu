@@ -456,12 +456,14 @@ export default function Practice() {
     const handleNext = () => {
         if (currentIndex < data.questions.length - 1) {
             setCurrentIndex((previous) => previous + 1)
+            goToQuestions()
         }
     }
 
     const handlePrev = () => {
         if (currentIndex > 0) {
             setCurrentIndex((previous) => previous - 1)
+            goToQuestions()
         }
     }
 
@@ -577,82 +579,86 @@ export default function Practice() {
                     </div>
                 </header>
 
-                    <div ref={questionRef} tabIndex={-1} aria-label={`Question ${currentIndex + 1} of ${data.questions.length}`} role="group" className="scroll-mt-4 focus:outline-none">
-                        <QuestionRenderer
-                            key={`${currentQuestion.id}-${attemptRound}`}
-                            question={currentQuestion}
-                            onAnswer={handleAnswer}
-                            showResult={!!currentResult}
-                            result={currentResult}
-                            submittedAnswer={submittedAnswers[currentQuestion.id]}
-                        />
+                <div ref={questionRef} tabIndex={-1} aria-label={`Question ${currentIndex + 1} of ${data.questions.length}`} role="group" className="scroll-mt-28 focus:outline-none">
+                    <QuestionRenderer
+                        key={`${currentQuestion.id}-${attemptRound}`}
+                        question={currentQuestion}
+                        onAnswer={handleAnswer}
+                        showResult={!!currentResult}
+                        result={currentResult}
+                        submittedAnswer={submittedAnswers[currentQuestion.id]}
+                    />
 
-                        {remainingCount === 0 && (
-                            <section className="progress-panel mt-6" aria-label="Set finished">
-                                <h2 className="text-lg font-semibold text-dark-50">You got {correctCount} of {data.questions.length} right.</h2>
-                                <p className="mt-1 text-sm text-dark-300">
-                                    {incorrectCount > 0 ? 'Try the ones you missed again, or carry on with more questions.' : 'Carry on with more questions when you are ready.'}
-                                </p>
-                                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                                    {incorrectCount > 0 && (
-                                        <button type="button" onClick={handleRetryMissed} className="btn-secondary justify-center">
-                                            <RotateCcw className="h-4 w-4" />
-                                            {`Retry ${incorrectCount} missed`}
-                                        </button>
-                                    )}
-                                    {(data.available || 0) > data.questions.length && (
-                                        <button type="button" onClick={handleNextSet} disabled={loadingNext} className="btn-primary justify-center disabled:opacity-50">
-                                            {loadingNext ? 'Loading…' : 'More questions'}
-                                            <ArrowRight className="h-4 w-4" />
-                                        </button>
-                                    )}
-                                </div>
-                            </section>
-                        )}
+                    {remainingCount === 0 && (
+                        <section className="progress-panel mt-6" aria-label="Set finished">
+                            <h2 className="text-lg font-semibold text-dark-50">You got {correctCount} of {data.questions.length} right.</h2>
+                            <p className="mt-1 text-sm text-dark-300">
+                                {incorrectCount > 0 ? 'Try the ones you missed again, or carry on with more questions.' : 'Carry on with more questions when you are ready.'}
+                            </p>
+                            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                                {incorrectCount > 0 && (
+                                    <button type="button" onClick={handleRetryMissed} className="btn-secondary justify-center">
+                                        <RotateCcw className="h-4 w-4" />
+                                        {`Retry ${incorrectCount} missed`}
+                                    </button>
+                                )}
+                                {(data.available || 0) > data.questions.length && (
+                                    <button type="button" onClick={handleNextSet} disabled={loadingNext} className="btn-primary justify-center disabled:opacity-50">
+                                        {loadingNext ? 'Loading…' : 'More questions'}
+                                        <ArrowRight className="h-4 w-4" />
+                                    </button>
+                                )}
+                            </div>
+                        </section>
+                    )}
 
-                        <div className="mt-6 flex items-center justify-between gap-3">
-                            <button type="button" onClick={handlePrev} disabled={currentIndex === 0} className="btn-secondary disabled:opacity-50">
-                                <ArrowLeft className="h-4 w-4" />
-                                Previous
+                    <div className="mt-6 flex items-center justify-between gap-3">
+                        <button type="button" onClick={handlePrev} disabled={currentIndex === 0} className="btn-secondary disabled:opacity-50">
+                            <ArrowLeft className="h-4 w-4" />
+                            Previous
+                        </button>
+
+                        {currentIndex < data.questions.length - 1 ? (
+                            <button type="button" onClick={handleNext} className="btn-primary">
+                                Next
+                                <ArrowRight className="h-4 w-4" />
                             </button>
-
-                            {currentIndex < data.questions.length - 1 ? (
-                                <button type="button" onClick={handleNext} className="btn-primary">
-                                    Next
-                                    <ArrowRight className="h-4 w-4" />
-                                </button>
-                            ) : (
-                                <Link to={`/track/${data.track.slug}#topic-outline`} className="btn-primary">
-                                    Finish
-                                    <PlayCircle className="h-4 w-4" />
-                                </Link>
-                            )}
-                        </div>
+                        ) : (
+                            <Link to={`/track/${data.track.slug}#topic-outline`} className="btn-primary">
+                                Finish
+                                <PlayCircle className="h-4 w-4" />
+                            </Link>
+                        )}
                     </div>
+                </div>
 
                 <div className="progress-panel mt-8">
                     <h2 className="text-base font-semibold text-dark-50">Jump to a question</h2>
-                            <div className="mt-4 grid grid-cols-5 gap-2">
-                                {questionStatuses.map((question) => {
-                                    const tone = question.status === 'correct'
-                                        ? 'border-accent-500/40 bg-accent-500/15 text-accent-100'
-                                        : question.status === 'incorrect'
-                                            ? 'border-amber-500/40 bg-amber-500/15 text-amber-100'
-                                            : 'border-dark-700 bg-dark-900/60 text-dark-300 hover:border-dark-500'
+                    <div className="mt-4 grid grid-cols-5 gap-2">
+                        {questionStatuses.map((question) => {
+                            const tone = question.status === 'correct'
+                                ? 'border-accent-500/40 bg-accent-500/15 text-accent-100'
+                                : question.status === 'incorrect'
+                                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-100'
+                                    : 'border-dark-700 bg-dark-900/60 text-dark-300 hover:border-dark-500'
 
-                                    return (
-                                        <button
-                                            key={question.id}
-                                            type="button"
-                                            onClick={() => setCurrentIndex(question.number - 1)}
-                                            className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition-all ${tone} ${question.isCurrent ? 'ring-2 ring-primary-400/40' : ''}`}
-                                            aria-label={`Open question ${question.number}`}
-                                        >
-                                            {question.number}
-                                        </button>
-                                    )
-                                })}
-                            </div>
+                            return (
+                                <button
+                                    key={question.id}
+                                    type="button"
+                                    onClick={() => {
+                                        setCurrentIndex(question.number - 1)
+                                        goToQuestions()
+                                    }}
+                                    aria-current={question.isCurrent ? 'step' : undefined}
+                                    className={`rounded-2xl border px-3 py-3 text-sm font-semibold transition-all ${tone} ${question.isCurrent ? 'ring-2 ring-primary-400/40' : ''}`}
+                                    aria-label={`Open question ${question.number}`}
+                                >
+                                    {question.number}
+                                </button>
+                            )
+                        })}
+                    </div>
                     <p className="mt-3 text-sm text-dark-400">Green is correct, amber is one to revisit.</p>
                 </div>
 
