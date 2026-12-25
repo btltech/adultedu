@@ -45,6 +45,7 @@ export default function Signup() {
                 try {
                     const resumeResult = await completeOnboarding({
                         primaryGoal: onboardingDraft.primaryGoal,
+                        subject: onboardingDraft.subject,
                         confidenceBefore: onboardingDraft.confidenceBefore,
                         weeklyTime: onboardingDraft.weeklyTime,
                         recommendedTrackSlug: onboardingDraft.recommendedTrackSlug,

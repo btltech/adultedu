@@ -56,6 +56,36 @@ const GOAL_CONFIG = {
     },
 }
 
+// Exam subjects a learner can choose. `courses` teach that subject, in the
+// order that suits the confidence given. `related` are worth offering after them.
+const EXAM_SUBJECTS = {
+    maths: {
+        label: 'maths',
+        courses: (confidence) => {
+            if (confidence <= 2) return ['functional-skills-maths', 'gcse-maths', 'a-level-maths']
+            if (confidence === 3) return ['gcse-maths', 'functional-skills-maths', 'a-level-maths']
+            return ['a-level-maths', 'gcse-maths', 'functional-skills-maths']
+        },
+    },
+    english: {
+        label: 'English',
+        courses: (confidence) => (confidence <= 2
+            ? ['functional-skills-english', 'gcse-english-language', 'gcse-english-literature']
+            : ['gcse-english-language', 'gcse-english-literature', 'functional-skills-english']),
+    },
+    biology: { label: 'biology', courses: () => ['gcse-biology'], related: ['gcse-chemistry', 'gcse-physics'] },
+    chemistry: { label: 'chemistry', courses: () => ['gcse-chemistry'], related: ['gcse-biology', 'gcse-physics'] },
+    physics: { label: 'physics', courses: () => ['gcse-physics'], related: ['gcse-chemistry', 'gcse-biology'] },
+    'computer-science': { label: 'computer science', courses: () => ['gcse-computer-science'], related: ['python-foundations'] },
+    history: { label: 'history', courses: () => ['gcse-history'] },
+    geography: { label: 'geography', courses: () => ['gcse-geography'] },
+}
+
+/** The subject to use, or null when none applies (another goal, or not sure yet). */
+export function getExamSubject(primaryGoal, subject) {
+    return primaryGoal === 'qualification-prep' && Object.hasOwn(EXAM_SUBJECTS, String(subject)) ? subject : null
+}
+
 const WEEKLY_TIME_CONFIG = {
     light: {
         label: 'Light weekly time',
@@ -225,7 +255,7 @@ function scoreTrack(track, primaryGoal, confidenceBefore, weeklyTime) {
         if (isAt('ALEVEL')) score += normalizedConfidence >= 4 ? 10 : -60
         if (isAt('FS') && normalizedConfidence <= 2) {
             score += 50
-            reasons.push('Builds the basics before you move on to a GCSE.')
+            reasons.unshift('Builds the basics before you move on to a GCSE.')
         }
     }
 
@@ -269,8 +299,8 @@ function scoreTrack(track, primaryGoal, confidenceBefore, weeklyTime) {
     }
 }
 
-export function recommendTracks({ tracks, primaryGoal, confidenceBefore, weeklyTime }) {
-    return tracks
+export function recommendTracks({ tracks, primaryGoal, confidenceBefore, weeklyTime, subject }) {
+    const ranked = tracks
         .map((track) => scoreTrack(track, primaryGoal, confidenceBefore, weeklyTime))
         .sort((left, right) => {
             if (right.score !== left.score) return right.score - left.score
@@ -279,6 +309,21 @@ export function recommendTracks({ tracks, primaryGoal, confidenceBefore, weeklyT
             }
             return left.title.localeCompare(right.title)
         })
+
+    const examSubject = EXAM_SUBJECTS[getExamSubject(primaryGoal, subject)]
+    if (!examSubject) return ranked
+
+    const pick = (slugs) => slugs.map((slug) => ranked.find((track) => track.slug === slug)).filter(Boolean)
+    const courses = pick(examSubject.courses(normalizeConfidence(confidenceBefore) || 3)).map((track) => ({
+        ...track,
+        fitsSubject: true,
+        reasons: [`Covers ${examSubject.label}, the subject you chose.`, ...track.reasons].slice(0, 3),
+    }))
+    // Without a live course in the subject, the general order is the best there is.
+    if (!courses.length) return ranked
+
+    const chosen = [...courses, ...pick(examSubject.related || []).map((track) => ({ ...track, fitsSubject: true }))]
+    return [...chosen, ...ranked.filter((track) => !chosen.some(({ slug }) => slug === track.slug))]
 }
 
 function sanitizeTrackSnapshot(track) {
@@ -307,6 +352,7 @@ export function normalizeLearnerProfile(snapshot) {
 
     return {
         primaryGoal: snapshot.primaryGoal || null,
+        subject: getExamSubject(snapshot.primaryGoal, snapshot.subject),
         goalLabel: snapshot.primaryGoal ? getGoalMeta(snapshot.primaryGoal).label : null,
         confidenceBefore,
         weeklyTime: snapshot.weeklyTime || null,
@@ -432,9 +478,10 @@ export async function fetchLiveTracksForOnboarding(prisma) {
     })
 }
 
-export function createOnboardingSummary({ primaryGoal, confidenceBefore, weeklyTime }) {
+export function createOnboardingSummary({ primaryGoal, subject, confidenceBefore, weeklyTime }) {
     return {
         primaryGoal,
+        subject: getExamSubject(primaryGoal, subject),
         goalLabel: getGoalMeta(primaryGoal).label,
         confidenceBefore: normalizeConfidence(confidenceBefore),
         weeklyTime,

@@ -73,4 +73,25 @@ describe('StartingPoint recommendation', () => {
 
         expect(screen.getByTestId('location')).toHaveTextContent('/track/digital-confidence#topic-outline')
     })
+
+    it('asks for a subject only when preparing for a qualification, and sends it', async () => {
+        const user = userEvent.setup()
+        render(
+            <MemoryRouter initialEntries={['/start']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <StartingPoint />
+            </MemoryRouter>
+        )
+        expect(screen.queryByRole('region', { name: /which subject/i })).not.toBeInTheDocument()
+
+        await user.click(screen.getByRole('button', { name: /qualification preparation/i }))
+        await user.click(screen.getByRole('button', { name: /show me where to start/i }))
+        expect(screen.getByRole('alert')).toHaveTextContent(/choose a subject/i)
+        expect(mocks.getOnboardingRecommendation).not.toHaveBeenCalled()
+
+        await user.click(screen.getByRole('button', { name: 'Biology' }))
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+        await user.click(screen.getByRole('button', { name: /show me where to start/i }))
+        await screen.findByRole('heading', { name: /recommends starting/i })
+        expect(mocks.getOnboardingRecommendation).toHaveBeenCalledWith(expect.objectContaining({ primaryGoal: 'qualification-prep', subject: 'biology' }))
+    })
 })

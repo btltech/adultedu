@@ -60,6 +60,31 @@ describe('Learner faults found in the December audit', () => {
         await prisma.track.deleteMany({ where: { id: { in: [track.id, other.id] } } })
     })
 
+    it('suggests a course in the exam subject chosen, and saves the subject', async () => {
+        const slugs = ['gcse-biology', 'gcse-history']
+        const existing = (await prisma.track.findMany({ where: { slug: { in: slugs } } })).map(({ slug: found }) => found)
+        const made = await Promise.all(slugs.filter((found) => !existing.includes(found)).map((found) => prisma.track.create({
+            data: { slug: found, title: found, description: 'x', category: 'qual_prep', isLive: true },
+        })))
+        const answers = { primaryGoal: 'qualification-prep', subject: 'biology', confidenceBefore: 3, weeklyTime: 'steady' }
+        try {
+            const suggestion = await post('/onboarding/recommend', answers).expect(200)
+            expect(suggestion.body.recommendedPathway.slug).to.equal('gcse-biology')
+            expect(suggestion.body.alternativePathways.map((course) => course.slug)).to.not.include('gcse-history')
+            expect(suggestion.body.message).to.include('subject')
+
+            const saved = await post('/onboarding/complete', { ...answers, selectedTrackSlug: 'gcse-history' }).expect(201)
+            expect(saved.body.onboarding).to.include({ subject: 'biology' })
+            expect(saved.body.onboarding.selectedTrack.slug).to.equal('gcse-history')
+
+            // Changing to a goal without subjects clears it.
+            const changed = await post('/onboarding/complete', { ...answers, primaryGoal: 'tech-foundations', selectedTrackSlug: 'gcse-history' }).expect(201)
+            expect(changed.body.onboarding.subject).to.equal(null)
+        } finally {
+            await prisma.track.deleteMany({ where: { id: { in: made.map(({ id }) => id) } } })
+        }
+    })
+
     it('recommends the highest level passed, among the levels that were tested', () => {
         expect(recommendLevel({ E3: 5, L1: 1 }, { E3: 5, L1: 5 })).to.equal('E3')
         expect(recommendLevel({ E3: 5, L1: 4 }, { E3: 5, L1: 5 })).to.equal('L1')

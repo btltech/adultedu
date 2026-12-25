@@ -63,6 +63,21 @@ const GOAL_OPTIONS = [
     },
 ]
 
+const EXAM_GOAL = 'qualification-prep'
+const NOT_SURE = 'not-sure'
+
+const SUBJECT_OPTIONS = [
+    { key: 'maths', label: 'Maths' },
+    { key: 'english', label: 'English' },
+    { key: 'biology', label: 'Biology' },
+    { key: 'chemistry', label: 'Chemistry' },
+    { key: 'physics', label: 'Physics' },
+    { key: 'computer-science', label: 'Computer Science' },
+    { key: 'history', label: 'History' },
+    { key: 'geography', label: 'Geography' },
+    { key: NOT_SURE, label: 'Not sure yet' },
+]
+
 const CONFIDENCE_OPTIONS = [
     { value: 1, label: 'Very low', description: 'I need a calm, guided first step.' },
     { value: 2, label: 'Low', description: 'I can start, but I need clear support.' },
@@ -250,6 +265,7 @@ export default function StartingPoint() {
 
     const [statusLoading, setStatusLoading] = useState(true)
     const [goal, setGoal] = useState('digital-confidence')
+    const [subject, setSubject] = useState('')
     const [confidenceBefore, setConfidenceBefore] = useState(3)
     const [weeklyTime, setWeeklyTime] = useState('steady')
     const [savedOnboarding, setSavedOnboarding] = useState(null)
@@ -261,6 +277,7 @@ export default function StartingPoint() {
     const [referralSource, setReferralSource] = useState('self')
     const [cohortTag, setCohortTag] = useState('')
     const [organizationTag, setOrganizationTag] = useState('')
+    const asksSubject = goal === EXAM_GOAL
     const recommendationRef = useRef(null)
     const revealRecommendationRef = useRef(false)
 
@@ -274,10 +291,12 @@ export default function StartingPoint() {
         if (!onboardingDraft) return
 
         const nextGoal = onboardingDraft.primaryGoal || 'digital-confidence'
+        const nextSubject = onboardingDraft.subject || NOT_SURE
         const nextConfidence = onboardingDraft.confidenceBefore || 3
         const nextWeeklyTime = onboardingDraft.weeklyTime || 'steady'
 
         setGoal(nextGoal)
+        setSubject(nextSubject)
         setConfidenceBefore(nextConfidence)
         setWeeklyTime(nextWeeklyTime)
         setReferralSource(onboardingDraft.referralSource || 'self')
@@ -297,6 +316,7 @@ export default function StartingPoint() {
             try {
                 const result = await getOnboardingRecommendation({
                     primaryGoal: nextGoal,
+                    subject: nextSubject,
                     confidenceBefore: nextConfidence,
                     weeklyTime: nextWeeklyTime,
                 })
@@ -352,6 +372,7 @@ export default function StartingPoint() {
 
                 if (data.onboarding) {
                     setGoal(data.onboarding.primaryGoal || 'digital-confidence')
+                    if (data.onboarding.primaryGoal === EXAM_GOAL) setSubject(data.onboarding.subject || NOT_SURE)
                     setConfidenceBefore(data.onboarding.confidenceBefore || 3)
                     setWeeklyTime(data.onboarding.weeklyTime || 'steady')
                     setReferralSource(data.onboarding.referralSource || 'self')
@@ -369,6 +390,11 @@ export default function StartingPoint() {
     }, [user?.id, user?.onboarding])
 
     const handleRecommend = async () => {
+        if (asksSubject && !subject) {
+            setError('Choose a subject in question 2, or “Not sure yet”.')
+            return
+        }
+
         setError('')
         setLoadingRecommendation(true)
 
@@ -379,6 +405,7 @@ export default function StartingPoint() {
 
             const result = await getOnboardingRecommendation({
                 primaryGoal: goal,
+                subject: asksSubject ? subject : undefined,
                 confidenceBefore,
                 weeklyTime,
             })
@@ -405,6 +432,7 @@ export default function StartingPoint() {
                     from: { pathname: '/start' },
                     onboardingDraft: {
                         primaryGoal: goal,
+                        subject: asksSubject ? subject : undefined,
                         confidenceBefore,
                         weeklyTime,
                         referralSource,
@@ -425,6 +453,7 @@ export default function StartingPoint() {
         try {
             const result = await completeOnboarding({
                 primaryGoal: goal,
+                subject: asksSubject ? subject : undefined,
                 confidenceBefore,
                 weeklyTime,
                 recommendedTrackSlug: recommendation?.recommendedPathway?.slug || pathway.slug,
@@ -470,7 +499,7 @@ export default function StartingPoint() {
             <div className="container-app max-w-6xl">
                 <header className="mb-6">
                     <h1 className="text-3xl font-bold text-dark-50 sm:text-4xl">Find the right course for you</h1>
-                    <p className="mt-3 max-w-2xl text-lg leading-8 text-dark-300">Answer three quick questions and we will suggest where to start.</p>
+                    <p className="mt-3 max-w-2xl text-lg leading-8 text-dark-300">Answer a few quick questions and we will suggest where to start.</p>
                 </header>
 
                 {savedOnboarding?.selectedTrack && (
@@ -545,8 +574,31 @@ export default function StartingPoint() {
                             </div>
                     </section>
 
-                    <section className="progress-panel" aria-label="2. How confident do you feel about it?">
-                        <h2 className="text-xl font-semibold text-dark-50">2. How confident do you feel about it?</h2>
+                    {asksSubject && (
+                        <section className="progress-panel" aria-label="2. Which subject?">
+                            <h2 className="text-xl font-semibold text-dark-50">2. Which subject?</h2>
+                            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                {SUBJECT_OPTIONS.map((option) => (
+                                    <button
+                                        key={option.key}
+                                        type="button"
+                                        onClick={() => { setSubject(option.key); setError('') }}
+                                        aria-pressed={subject === option.key}
+                                        className={`min-h-12 rounded-2xl border px-4 py-3 text-left text-base font-semibold text-dark-100 transition-all ${subject === option.key
+                                            ? 'border-primary-500/40 bg-primary-500/10 ring-2 ring-primary-500/25'
+                                            : 'border-dark-800/80 bg-dark-900/60 hover:border-dark-600'
+                                            }`}
+                                    >
+                                        {option.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <p className="mt-3 text-sm leading-6 text-dark-400">You can come back and choose another subject later.</p>
+                        </section>
+                    )}
+
+                    <section className="progress-panel" aria-label={`${asksSubject ? 3 : 2}. How confident do you feel about it?`}>
+                        <h2 className="text-xl font-semibold text-dark-50">{asksSubject ? 3 : 2}. How confident do you feel about it?</h2>
                             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
                                 {CONFIDENCE_OPTIONS.map((option) => (
                                     <ConfidenceCard
@@ -559,8 +611,8 @@ export default function StartingPoint() {
                             </div>
                     </section>
 
-                    <section className="progress-panel" aria-label="3. How much time do you have each week?">
-                        <h2 className="text-xl font-semibold text-dark-50">3. How much time do you have each week?</h2>
+                    <section className="progress-panel" aria-label={`${asksSubject ? 4 : 3}. How much time do you have each week?`}>
+                        <h2 className="text-xl font-semibold text-dark-50">{asksSubject ? 4 : 3}. How much time do you have each week?</h2>
                             <div className="mt-4 grid gap-3 md:grid-cols-3">
                                 {WEEKLY_TIME_OPTIONS.map((option) => (
                                     <TimeCard

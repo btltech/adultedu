@@ -21,7 +21,7 @@ const router = Router()
  */
 router.post('/onboarding/recommend', async (req, res, next) => {
     try {
-        const { primaryGoal, confidenceBefore, weeklyTime = 'steady' } = req.body
+        const { primaryGoal, subject, confidenceBefore, weeklyTime = 'steady' } = req.body
         const normalizedConfidence = normalizeConfidence(confidenceBefore)
 
         if (!primaryGoal) {
@@ -36,6 +36,7 @@ router.post('/onboarding/recommend', async (req, res, next) => {
         const rankedTracks = recommendTracks({
             tracks: liveTracks,
             primaryGoal,
+            subject,
             confidenceBefore: normalizedConfidence,
             weeklyTime,
         })
@@ -48,6 +49,7 @@ router.post('/onboarding/recommend', async (req, res, next) => {
 
         const summary = createOnboardingSummary({
             primaryGoal,
+            subject,
             confidenceBefore: normalizedConfidence,
             weeklyTime,
         })
@@ -55,8 +57,9 @@ router.post('/onboarding/recommend', async (req, res, next) => {
         res.json({
             intake: summary,
             recommendedPathway,
-            alternativePathways: alternatives.slice(0, 3),
-            message: `AdultEdu recommends starting with ${recommendedPathway.title} based on your goal and confidence level.`,
+            // With a subject chosen, only courses that go with it are offered.
+            alternativePathways: alternatives.filter((track) => !recommendedPathway.fitsSubject || track.fitsSubject).slice(0, 3),
+            message: `AdultEdu recommends starting with ${recommendedPathway.title} based on your ${recommendedPathway.fitsSubject ? 'subject' : 'goal'} and confidence level.`,
             goal: getGoalMeta(primaryGoal),
         })
     } catch (error) {
@@ -72,6 +75,7 @@ router.post('/onboarding/complete', requireAuth, async (req, res, next) => {
     try {
         const {
             primaryGoal,
+            subject,
             confidenceBefore,
             weeklyTime = 'steady',
             recommendedTrackSlug,
@@ -96,6 +100,7 @@ router.post('/onboarding/complete', requireAuth, async (req, res, next) => {
         const rankedTracks = recommendTracks({
             tracks: liveTracks,
             primaryGoal,
+            subject,
             confidenceBefore: normalizedConfidence,
             weeklyTime,
         })
@@ -123,6 +128,7 @@ router.post('/onboarding/complete', requireAuth, async (req, res, next) => {
 
         const intakeSummary = createOnboardingSummary({
             primaryGoal,
+            subject,
             confidenceBefore: normalizedConfidence,
             weeklyTime,
         })
