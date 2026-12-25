@@ -44,7 +44,16 @@ describe('pathway catalogue navigation', () => {
         )
 
         await screen.findByRole('heading', { name: 'Digital Confidence' })
+
+        // Choosing a category must show the courses, not leave them below the screen.
+        const scrolled = []
+        window.HTMLElement.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.id) }
+        await user.type(screen.getByRole('searchbox'), 'digital')
+        expect(scrolled).toEqual([]) // typing must not move the page
+        await user.clear(screen.getByRole('searchbox'))
+
         await user.click(screen.getByRole('button', { name: 'Tech' }))
+        await waitFor(() => expect(scrolled).toContain('pathway-results'))
 
         await waitFor(() => expect(screen.getByTestId('search-params')).toHaveTextContent('?category=tech'))
         expect(screen.getByRole('button', { name: /clear filters/i })).toBeInTheDocument()

@@ -40,10 +40,11 @@ export default {
                     100: '#f4f4f5',
                     200: '#e4e4e7',
                     300: '#d4d4d8',
-                    400: '#a1a1aa',
-                    // Muted text must still meet WCAG AA on the dark surfaces.
+                    400: '#bcbcc4',
+                    // Muted text is read by people who find small grey type
+                    // hard, so it sits well above the WCAG AA minimum.
                     // Keep 600 available for borders and decorative separators.
-                    500: '#a1a1aa',
+                    500: '#bcbcc4',
                     600: '#71717a',
                     700: '#3f3f46',
                     800: '#27272a',  // Warmer card bg
@@ -57,8 +58,8 @@ export default {
             },
             fontSize: {
                 // Refined scale with better line heights
-                'xs': ['0.8125rem', { lineHeight: '1.125rem' }],
-                'sm': ['0.875rem', { lineHeight: '1.25rem' }],
+                'xs': ['0.875rem', { lineHeight: '1.25rem' }],
+                'sm': ['0.9375rem', { lineHeight: '1.4rem' }],
                 'base': ['1rem', { lineHeight: '1.5' }],
                 'lg': ['1.125rem', { lineHeight: '1.75' }],
                 'xl': ['1.25rem', { lineHeight: '1.75' }],
