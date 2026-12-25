@@ -1,6 +1,6 @@
 import ZoomPicture from '../ZoomPicture'
 import { useEffect, useRef, useState } from 'react'
-import { BookOpenCheck, CheckCircle2, Lightbulb, Mic, NotebookPen, Play, Square, Trash2, TriangleAlert } from 'lucide-react'
+import { BookOpenCheck, CheckCircle2, FileDown, Lightbulb, Mic, NotebookPen, Play, Square, Trash2, TriangleAlert } from 'lucide-react'
 import { getLessonWidget } from './widgets'
 import PythonProgram from './PythonProgram'
 import { canRunPython } from '../../lib/python/pythonClient'
@@ -251,6 +251,28 @@ function Passage({ content }) {
     )
 }
 
+const PRACTICE_FILES = '/practice-files/'
+
+// A file to download and work on, such as a spreadsheet with some figures in it.
+function PracticeFile({ block }) {
+    const path = String(block.file || '')
+    const name = path.slice(PRACTICE_FILES.length)
+    // Only our own files, so a lesson can never send a learner to download something from elsewhere.
+    if (!path.startsWith(PRACTICE_FILES) || !/^[a-z0-9-]+\.(xlsx|docx|csv)$/.test(name)) return <p className="mb-5 text-base leading-8 text-dark-300">{block.content}</p>
+    return (
+        <div className="mb-6 rounded-[1.5rem] border border-accent-500/30 bg-accent-500/10 p-5">
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-dark-100">
+                <FileDown className="h-4 w-4 text-accent-300" aria-hidden="true" />
+                Practice file
+            </div>
+            <p className="leading-7 text-dark-200">{block.content}</p>
+            <a href={path} download={name} className="btn-secondary mt-4 inline-flex items-center gap-2">
+                Download {name}
+            </a>
+        </div>
+    )
+}
+
 export default function LessonBlock({ block, index }) {
     switch (block.type) {
         case 'heading':
@@ -310,6 +332,8 @@ export default function LessonBlock({ block, index }) {
             }
         case 'figure':
             return <Figure block={block} />
+        case 'file':
+            return <PracticeFile block={block} />
         case 'interactive': {
             const Widget = getLessonWidget(block.widget)
             // An unrecognised widget name should cost the learner nothing.

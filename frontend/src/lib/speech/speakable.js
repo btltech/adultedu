@@ -129,6 +129,9 @@ export function lessonToSentences(lesson) {
             case 'figure':
                 add(`Picture: ${block.alt ?? ''}`)
                 break
+            case 'file':
+                add(`Practice file: ${block.content ?? ''}`)
+                break
             default:
                 break
         }
