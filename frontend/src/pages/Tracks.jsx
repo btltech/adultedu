@@ -193,7 +193,7 @@ export default function Tracks() {
                 <header className="mb-6 sm:mb-8">
                     <h1 className="text-3xl font-bold text-dark-50 sm:text-5xl">Choose a course</h1>
                     <p className="mt-3 max-w-2xl text-lg leading-8 text-dark-300">
-                        Every course is free, with no account needed. Not sure where to begin? <Link to="/start" className="text-primary-300 underline underline-offset-4">Answer three questions</Link> and we will suggest one.
+                        Every course is free, with no account needed. Not sure where to begin? <Link to="/start" className="text-primary-300 underline underline-offset-4">Answer a few questions</Link> and we will suggest one.
                     </p>
                 </header>
 
