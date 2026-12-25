@@ -3,6 +3,8 @@ import request from 'supertest'
 import app from '../src/index.js'
 import prisma from '../src/lib/db.js'
 import { MOCK_EXAMS } from '../src/lib/mockExamList.js'
+import { joinPaperPrompt, splitPaperPrompt } from '../src/lib/readingPaper.js'
+import { planCorrection, toReviewQuestion } from '../src/lib/contentReview.js'
 import { buildMock, findMock, mockLabel, splitByShare } from '../src/lib/mockExams.js'
 
 const API = '/api/v1'
@@ -85,6 +87,23 @@ describe('Timed mock exams', () => {
         const questions = [make('Computer Systems', {}, same), make('Computer Systems', {}, same), make('Computer Systems', {}, { sourceMeta: null }), make('Computer Systems', { use: false }), make('Computer Systems', {}, { sourceMeta: '{broken' })]
         expect(buildMock({ mock: findMock('gcse-computer-science-1'), questions })[0].questions).to.have.length(1)
         expect(buildMock({ mock: findMock('gcse-computer-science-1'), questions: [] })).to.equal(null)
+    })
+
+    it('keeps the whole question when it has a blank line, and its text when a teacher corrects it', () => {
+        const body = '(1) The lift is closed.\n\n(2) Please use the stairs. Marta'
+        const stem = 'Read this line:\n\n"Please use the stairs."\n\nWhat did Marta mean?'
+        const question = make('Reading', { paper: 'x', order: 1 }, {
+            type: 'mcq', answer: '0', explanation: 'Because.', version: 1,
+            prompt: `Text 1: A notice\n\nThe lift is closed.\n\nPlease use the stairs. Marta\n\n${stem}`, assets: JSON.stringify({ passage: { texts: [{ n: 1, body }] } }),
+        })
+        const { text, question: found } = splitPaperPrompt(question)
+        expect(found).to.equal(stem)
+        expect(joinPaperPrompt(text, found)).to.equal(question.prompt)
+        expect(planCorrection(question, { prompt: stem }).data).to.deep.equal({})
+        expect(planCorrection(question, { prompt: 'What did she mean?' }).data.prompt).to.equal(`${text}\n\nWhat did she mean?`)
+        const shown = toReviewQuestion({ ...question, topic: { title: 'Reading', track: { title: 'English' } } })
+        expect(shown).to.include({ prompt: stem, readingText: text })
+        expect(splitPaperPrompt(make('Number', {}, { prompt: 'One.\n\nTwo.' })).question).to.equal('One.\n\nTwo.')
     })
 
     describe('over the API', () => {

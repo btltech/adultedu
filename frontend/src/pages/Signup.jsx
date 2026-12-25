@@ -63,7 +63,7 @@ export default function Signup() {
                             state: {
                                 resumeDiagnosticTrack: {
                                     slug: selectedTrack?.slug || onboardingDraft.selectedTrackSlug,
-                                    title: selectedTrack?.title || 'Selected pathway',
+                                    title: selectedTrack?.title || 'Selected course',
                                 },
                             },
                         })
@@ -77,7 +77,7 @@ export default function Signup() {
                         replace: true,
                         state: {
                             onboardingDraft,
-                            onboardingResumeError: resumeError.message || 'Your account was created, but we could not restore your pathway automatically.',
+                            onboardingResumeError: resumeError.message || 'Your account was created, but we could not restore your course automatically.',
                         },
                     })
                     return
@@ -105,7 +105,7 @@ export default function Signup() {
                     </p>
                     <div className="mt-6 space-y-3">
                         <div className="editorial-subpanel p-4"><div className="flex gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 text-primary-300" /><p className="text-sm text-dark-300">Progress, review, and recommendations are saved to your account.</p></div></div>
-                        <div className="editorial-subpanel p-4"><div className="flex gap-3"><BookOpenCheck className="mt-0.5 h-5 w-5 text-accent-300" /><p className="text-sm text-dark-300">You can change pathway later without losing your learning record.</p></div></div>
+                        <div className="editorial-subpanel p-4"><div className="flex gap-3"><BookOpenCheck className="mt-0.5 h-5 w-5 text-accent-300" /><p className="text-sm text-dark-300">You can change course later without losing your learning record.</p></div></div>
                     </div>
                 </section>
 

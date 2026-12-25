@@ -223,7 +223,7 @@ export default function DailyChallenge({ compact = false }) {
                 <div className="mt-6 rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4 text-sm text-dark-300">
                     <div className="flex items-start gap-3">
                         <Lightbulb className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-300" />
-                        <p>If you miss a day, just return tomorrow. The point is routine, not perfection. Finish the check-in, then move back into your main pathway.</p>
+                        <p>If you miss a day, just return tomorrow. The point is routine, not perfection. Finish the check-in, then move back into your main course.</p>
                     </div>
                 </div>
             )}

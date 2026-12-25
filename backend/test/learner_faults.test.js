@@ -101,6 +101,7 @@ describe('Learner faults found in the December audit', () => {
         expect(sets.map(({ body }) => body.questions.length)).to.deep.equal([10, 10, 5])
         expect(new Set(sets.flatMap(({ body }) => body.questions.map(({ id }) => id))).size).to.equal(25)
         expect(sets[0].body).to.include({ available: 25, setCount: 3 })
+        expect(sets[0].body.order).to.deep.equal(sets.flatMap(({ body }) => body.questions.map(({ id }) => id)))
         const again = await get(`/practice/${topics[0].id}?limit=10&set=3`)
         expect(again.body.questions.map(({ id }) => id)).to.deep.equal(sets[0].body.questions.map(({ id }) => id))
     })
@@ -126,6 +127,19 @@ describe('Learner faults found in the December audit', () => {
         }
     })
 
+    it('takes the daily question only from practice in a live course', async () => {
+        const day = new Date(new Date().toISOString().slice(0, 10))
+        const seen = []
+        for (let turn = 0; turn < 8; turn += 1) {
+            await prisma.dailyChallenge.deleteMany({ where: { date: day } })
+            expect((await get('/daily/challenge', true)).status).to.equal(200)
+            seen.push((await prisma.dailyChallenge.findUnique({ where: { date: day }, include: { question: { include: { topic: { include: { track: true } } } } } })).question)
+        }
+        await prisma.dailyChallenge.deleteMany({ where: { date: day } })
+        expect(seen.every(({ options, isPublished, topic: { track } }) => options && isPublished && track.isLive)).to.equal(true)
+        expect(seen.some(({ sourceMeta }) => /"mock":\{"paper":/.test(sourceMeta || ''))).to.equal(false)
+    })
+
     it('never puts a name, email address or account id in the partner file', async () => {
         const { csv, learners } = await buildPartnerOverview(prisma)
         expect(learners.some(({ email }) => email === user.email)).to.equal(true)
@@ -148,5 +162,8 @@ describe('Learner faults found in the December audit', () => {
         for (let n = 0; n < 21; n += 1) guesses.push((await signIn(`target.${stamp}@example.com`)).status)
         expect(guesses.slice(0, 20).every((status) => status === 401)).to.equal(true)
         expect(guesses[20]).to.equal(429)
+        // The real person, somewhere else, is not locked out by those guesses.
+        const elsewhere = await post('/auth/login', { email: `target.${stamp}@example.com`, password: 'wrong-password' }, { 'x-adultedu-client-ip': '203.0.113.78' })
+        expect(elsewhere.status).to.equal(401)
     })
 })

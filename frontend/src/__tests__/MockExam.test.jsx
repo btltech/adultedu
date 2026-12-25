@@ -177,4 +177,40 @@ describe('Timed mock exams', () => {
         expect(await screen.findByRole('link', { name: 'See every subject' })).toBeInTheDocument()
         expect(screen.getAllByRole('link', { name: /Level 1/ })).toHaveLength(1)
     })
+
+    it('warns before a new mock replaces a different one under way', async () => {
+        const view = await start()
+        await screen.findByText('Prompt 1')
+        view.unmount()
+        open('chooser')
+        expect(await screen.findByText(/You have another mock under way/)).toHaveTextContent('Functional Skills Maths: Level 1')
+        expect(screen.getByRole('link', { name: 'Go back to it' })).toHaveAttribute('href', '/mock-exams/two-part')
+        expect(screen.queryByRole('button', { name: 'Carry on' })).toBeNull()
+    })
+
+    it('ignores the number keys while the text covers the question', async () => {
+        await start('reading')
+        await screen.findByText('Dear Sam')
+        fireEvent.keyDown(window, { key: '2' })
+        press('Go to the question')
+        expect(screen.getByRole('button', { name: /two/ })).toHaveAttribute('aria-pressed', 'false')
+        fireEvent.keyDown(window, { key: '2' })
+        expect(screen.getByRole('button', { name: /two/ })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('leaves a withdrawn question out of the score', async () => {
+        const normal = mocks.api.getMockImplementation()
+        mocks.api.mockImplementation(async (path, options) => {
+            const response = await normal(path, options)
+            if (path.endsWith('/mark')) delete response.results.q3
+            return response
+        })
+        await start('reading')
+        await screen.findByText('Dear Sam')
+        press('Finish section now'.replace('section', 'mock'))
+        press('Finish anyway')
+        expect(await screen.findByText('1 out of 2 right')).toBeInTheDocument()
+        expect(screen.getByText(/1 question was withdrawn/)).toBeInTheDocument()
+        expect(screen.getByText('tone').parentElement).toHaveTextContent('0 of 1')
+    })
 })

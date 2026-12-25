@@ -5,7 +5,7 @@ export default function QuestionIndexPanel({ questions, currentIndex, results, s
     const anyFlagged = questions.some(({ id }) => flagged[id])
     return (
         <div className="progress-panel">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">All questions</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">All questions</p>
             <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-6 xl:grid-cols-4">
                 {questions.map((question, index) => {
                     const result = results[question.id]

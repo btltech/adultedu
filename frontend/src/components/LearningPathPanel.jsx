@@ -15,7 +15,7 @@ export default function LearningPathPanel({
 
     return (
         <div className="progress-panel">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">{eyebrow}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">{eyebrow}</p>
             <h2 className="mt-3 text-xl font-semibold text-dark-50">{title}</h2>
             {description && <p className="mt-3 text-sm leading-7 text-dark-300">{description}</p>}
 

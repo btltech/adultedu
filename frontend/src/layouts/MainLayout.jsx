@@ -40,7 +40,9 @@ export default function MainLayout() {
             <EmailVerificationBanner />
             <LearnerStorageStatus />
             
-            <main ref={mainRef} id="main-content" tabIndex="-1" className="flex-grow pb-20 md:pb-0 relative z-0 outline-none">
+            {/* At least a screen tall, so the footer is never on show while a page
+                loads and then pushed out of the way. */}
+            <main ref={mainRef} id="main-content" tabIndex="-1" className="min-h-[calc(100vh-4rem)] flex-grow pb-20 md:pb-0 relative z-0 outline-none">
                 <ErrorBoundary key={location.pathname}>
                     <AnimatePresence mode="wait">
                         <motion.div

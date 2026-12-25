@@ -136,7 +136,7 @@ export default function ProbabilitySpinner({ block = {} }) {
 
                         {history.length > 1 && (
                             <div className="mt-3 border-t border-dark-700 pt-3">
-                                <p className="mb-2 text-xs uppercase tracking-[0.14em] text-dark-500">Gap as spins add up</p>
+                                <p className="mb-2 text-xs uppercase tracking-[0.08em] text-dark-500">Gap as spins add up</p>
                                 <div className="space-y-1">
                                     {history.map((entry, index) => (
                                         <div key={index} className="flex items-center gap-2 text-xs">

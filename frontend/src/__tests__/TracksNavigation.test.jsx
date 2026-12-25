@@ -76,8 +76,8 @@ describe('pathway catalogue navigation', () => {
         )
 
         expect(await screen.findByRole('heading', { name: 'GCSE Science' })).toBeInTheDocument()
-        expect(screen.getByRole('combobox', { name: /framework/i })).toHaveValue('GCSE')
-        expect(screen.getByRole('button', { name: 'Qualification Prep' })).toHaveClass('bg-primary-500')
+        expect(screen.getByRole('combobox', { name: 'Type' })).toHaveValue('GCSE')
+        expect(screen.getByRole('button', { name: 'Qualification Prep' })).toHaveClass('bg-primary-600')
         expect(screen.queryByRole('button', { name: 'GCSE Subjects' })).not.toBeInTheDocument()
     })
 })

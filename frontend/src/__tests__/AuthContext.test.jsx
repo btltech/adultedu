@@ -78,4 +78,11 @@ describe('safe logout', () => {
         expect(screen.getByText('learner@example.com')).toBeInTheDocument()
         consoleError.mockRestore()
     })
+
+    it('keeps a good sign-in when this device cannot prepare its record', async () => {
+        vi.spyOn(console, 'error').mockImplementation(() => {})
+        mocks.claimFor.mockRejectedValueOnce(new Error('storage fault'))
+        render(<AuthProvider><AuthProbe onChange={() => {}} /></AuthProvider>)
+        expect(await screen.findByText('learner@example.com')).toBeInTheDocument()
+    })
 })

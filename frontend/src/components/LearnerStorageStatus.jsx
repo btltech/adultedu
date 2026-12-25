@@ -80,7 +80,9 @@ export default function LearnerStorageStatus() {
         }
     }, [auth.isAuthenticated, auth.progressSync?.status, storage])
 
-    if (!isLearningRoute || auth.loading || !content) return null
+    if (!isLearningRoute) return null
+    // Holds the bar's place, so the page does not move down when it appears.
+    if (auth.loading || !content) return <div className="min-h-[3.0625rem]" aria-hidden="true" />
 
     const { Icon, message, detail, warning } = content
     return (

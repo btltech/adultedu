@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { joinPaperPrompt, splitPaperPrompt } from './readingPaper.js'
 import { correctOptionIndex } from './scoring.js'
 
 const OPTION_TYPES = new Set(['mcq', 'scenario', 'true_false', 'multi_step'])
@@ -51,11 +52,14 @@ function describeFixedAnswer(question) {
 export function toReviewQuestion(question) {
     const mode = answerMode(question)
     const assets = parseJson(question.assets)
+    const paper = splitPaperPrompt(question)
     return {
         id: question.id,
         version: question.version,
         type: question.type,
-        prompt: question.prompt,
+        prompt: paper.question,
+        // Shared by every question in a reading paper, so it is shown but not edited here.
+        readingText: paper.text || null,
         explanation: question.explanation,
         imageUrl: question.imageUrl || (typeof assets?.imageUrl === 'string' ? assets.imageUrl : null),
         imageAlt: typeof assets?.imageAlt === 'string' ? assets.imageAlt : null,
@@ -97,7 +101,8 @@ export function planCorrection(question, edits) {
     const mode = answerMode(question)
     const data = {}
 
-    if (wanted.prompt !== undefined && wanted.prompt !== question.prompt.trim()) data.prompt = wanted.prompt
+    const paper = splitPaperPrompt(question)
+    if (wanted.prompt !== undefined && wanted.prompt !== paper.question.trim()) data.prompt = joinPaperPrompt(paper.text, wanted.prompt)
     if (wanted.explanation !== undefined && wanted.explanation !== question.explanation.trim()) {
         data.explanation = wanted.explanation
     }

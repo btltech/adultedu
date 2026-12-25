@@ -39,7 +39,7 @@ function Choice({ type, name, checked, onChange, disabled, title, text }) {
     )
 }
 
-function StartScreen({ mock, saved, starting, error, onStart, onResume }) {
+function StartScreen({ mock, saved, other, starting, error, onStart, onResume }) {
     const [length, setLength] = useState(mock.halfLength ? 'half' : 'full')
     const [extra, setExtra] = useState(0)
     const [chosen, setChosen] = useState([])
@@ -67,6 +67,13 @@ function StartScreen({ mock, saved, starting, error, onStart, onResume }) {
                             <p className="text-dark-100">You have already started this mock. {saved.between ? 'The next section has not started.' : 'The clock has kept running.'}</p>
                             <button type="button" onClick={onResume} className="btn-primary mt-3">Carry on<ArrowRight className="h-4 w-4" /></button>
                             <p className="mt-3 text-sm text-dark-300">Or start a new one below. Your answers so far will be lost.</p>
+                        </div>
+                    )}
+
+                    {other && (
+                        <div className="mt-5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+                            <p className="text-dark-100">You have another mock under way: {other.mock.subject}: {other.mock.title}. If you start this one, those answers will be lost.</p>
+                            <Link to={`/mock-exams/${other.mock.id}`} className="btn-secondary mt-3">Go back to it<ArrowRight className="h-4 w-4" /></Link>
                         </div>
                     )}
 
@@ -153,10 +160,13 @@ function BetweenSections({ mock, section, extra, timeRanOut, onContinue }) {
     )
 }
 
-function Result({ mock, questions, results, answers, timeRanOut, onAgain, panelRef }) {
+function Result({ mock, questions: asked, results, answers, timeRanOut, onAgain, panelRef }) {
+    // A question withdrawn while the mock was under way has no mark, so it does not count.
+    const questions = useMemo(() => asked.filter(({ id }) => results[id]), [asked, results])
+    const withdrawn = asked.length - questions.length
     const correct = questions.filter(({ id }) => results[id]?.isCorrect).length
     const unanswered = questions.filter(({ id }) => answers[id] === undefined).length
-    const percent = Math.round((correct / questions.length) * 100)
+    const percent = questions.length ? Math.round((correct / questions.length) * 100) : 0
     const groups = useMemo(() => {
         const map = new Map()
         for (const question of questions) {
@@ -177,6 +187,7 @@ function Result({ mock, questions, results, answers, timeRanOut, onAgain, panelR
                     <div>
                         <h2 className="text-2xl font-semibold text-dark-50">{correct} out of {questions.length} right</h2>
                         <p className="mt-1 text-lg text-dark-100">That is {percent}%.</p>
+                        {withdrawn > 0 && <p className="mt-2 text-sm text-dark-300">{plural(withdrawn, 'question was', 'questions were')} withdrawn while you were taking this mock, so {withdrawn === 1 ? 'it does' : 'they do'} not count.</p>}
                         {unanswered > 0 && <p className="mt-2 text-sm text-dark-300">{timeRanOut ? 'Time ran out. ' : ''}{plural(unanswered, 'question was', 'questions were')} not answered.</p>}
                         <p className="mt-3 text-sm leading-7 text-dark-300">
                             {mock.passNote || (mock.kind === 'exam'
@@ -225,7 +236,7 @@ function useWideScreen() {
 
 /** A mock that has been started: its sections, the clock, and the result. */
 function Sitting({ initial, onLeave }) {
-    const { mock, extra } = initial
+    const { mock, extra, startedAt } = initial
     const [sectionIndex, setSectionIndex] = useState(initial.sectionIndex)
     const [between, setBetween] = useState(initial.between)
     const [deadline, setDeadline] = useState(initial.deadline)
@@ -263,8 +274,8 @@ function Sitting({ initial, onLeave }) {
     // Keep the place on this device until it is marked.
     useEffect(() => {
         if (finished) clearSavedMock()
-        else saveMock({ mock, extra, sectionIndex, between, deadline, answers, flagged, index })
-    }, [mock, extra, sectionIndex, between, deadline, answers, flagged, index, finished])
+        else saveMock({ startedAt, mock, extra, sectionIndex, between, deadline, answers, flagged, index })
+    }, [startedAt, mock, extra, sectionIndex, between, deadline, answers, flagged, index, finished])
 
     const goTo = useCallback((next, { text = false } = {}) => {
         setIndex(next)
@@ -369,7 +380,8 @@ function Sitting({ initial, onLeave }) {
             if (event.altKey || event.ctrlKey || event.metaKey) return
             if (/^[1-9]$/.test(event.key)) {
                 const option = Number(event.key) - 1
-                if (option < question.options.length) choose(option)
+                // Nothing can be chosen while the text covers the question.
+                if (!textOnly && option < question.options.length) choose(option)
             } else if (event.key === 'Enter' && !event.repeat && !primary.disabled && enterShouldSubmit(event)) {
                 event.preventDefault()
                 primary.run()
@@ -438,6 +450,7 @@ function Sitting({ initial, onLeave }) {
                                     showTopic={finished}
                                     reportContext={{ surface: 'mock-exam', trackSlug: mock.track, mockId: mock.id }}
                                 >
+                                    {finished && !result && <p className="text-sm text-dark-300">This question has been withdrawn, so it does not count.</p>}
                                     {!finished && (
                                         <button type="button" aria-pressed={!!flagged[question.id]} onClick={() => setFlagged((previous) => ({ ...previous, [question.id]: !previous[question.id] }))} className={`flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm ${flagged[question.id] ? 'border-amber-500/50 bg-amber-500/10 text-amber-100' : 'border-dark-700 text-dark-300 hover:text-dark-100'}`}>
                                             <Flag className="h-4 w-4" aria-hidden="true" />{flagged[question.id] ? 'Marked to check' : 'Mark to check later'}
@@ -515,7 +528,7 @@ export default function MockExam() {
         setSitting(null)
         setMock(undefined)
         setError(null)
-        setSaved(kept?.mock.id === id ? kept : null)
+        setSaved(kept)
         api('/public/mocks')
             .then(({ mocks }) => current && setMock(mocks.find((entry) => entry.id === id) || null))
             .catch((requestError) => current && setError(getUserMessage(requestError, "The mock exam isn't available right now. Please try again shortly.")))
@@ -531,7 +544,7 @@ export default function MockExam() {
             const paper = await api(`/public/mocks/${id}?${query}`)
             window.scrollTo(0, 0)
             setSitting({
-                key: Date.now(), mock: paper, extra, sectionIndex: 0, between: false, index: 0, answers: {}, flagged: {},
+                key: Date.now(), startedAt: new Date().toISOString(), mock: paper, extra, sectionIndex: 0, between: false, index: 0, answers: {}, flagged: {},
                 deadline: Date.now() + withExtra(paper.sections[0].minutes, extra) * 60 * 1000,
             })
         } catch (requestError) {
@@ -548,14 +561,15 @@ export default function MockExam() {
     }
 
     if (sitting) return <Sitting key={sitting.key} initial={sitting} onLeave={leave} />
-    if (mock) return <StartScreen mock={mock} saved={saved} starting={starting} error={error} onStart={start} onResume={() => setSitting({ ...saved, key: Date.now() })} />
+    const own = saved?.mock.id === id ? saved : null
+    if (mock) return <StartScreen mock={mock} saved={own} other={own ? null : saved} starting={starting} error={error} onStart={start} onResume={() => setSitting({ ...saved, key: Date.now() })} />
 
     return (
         <div className="py-12">
             <div className="container-app max-w-3xl">
                 <Breadcrumb title="Mock exam" />
                 {error && <p role="alert" className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-100">{error}</p>}
-                {error && saved && <button type="button" onClick={() => setSitting({ ...saved, key: Date.now() })} className="btn-primary mt-4">Carry on with your mock</button>}
+                {error && own && <button type="button" onClick={() => setSitting({ ...saved, key: Date.now() })} className="btn-primary mt-4">Carry on with your mock</button>}
                 {!error && mock === undefined && <p role="status" className="text-dark-300">Loading the mock exam…</p>}
                 {mock === null && <p className="text-dark-300">That mock exam is not available. <Link to="/mock-exams" className="text-primary-300 underline underline-offset-4">See all mock exams</Link>.</p>}
             </div>

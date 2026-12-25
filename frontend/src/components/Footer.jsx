@@ -16,41 +16,40 @@ export default function Footer() {
                             />
                         </Link>
                         <p className="text-dark-400 text-sm max-w-sm leading-relaxed">
-                            Supporting adult learners across the UK with structured pathways,
-                            guided practice, and progress tools aligned to recognised learning pathways.
+                            Free lessons, practice and timed mock exams for adults learning in the UK.
                         </p>
                     </div>
 
                     <div>
                         <h4 className="font-semibold text-dark-200 text-sm mb-4">Learn</h4>
-                        <ul className="space-y-2.5">
-                            <li><Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">All Pathways</Link></li>
-                            <li><Link to="/mock-exams" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Timed Mock Exams</Link></li>
-                            <li><Link to="/life-in-the-uk-test" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Free Life in the UK Test</Link></li>
-                            <li><Link to="/track/essential-digital-skills" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Digital Skills</Link></li>
-                            <li><Link to="/track/gcse-maths" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">GCSE Maths</Link></li>
-                            <li><Link to="/track/python-foundations" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Python</Link></li>
+                        <ul className="space-y-1">
+                            <li><Link to="/tracks#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">All courses</Link></li>
+                            <li><Link to="/mock-exams" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Timed Mock Exams</Link></li>
+                            <li><Link to="/life-in-the-uk-test" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Free Life in the UK Test</Link></li>
+                            <li><Link to="/track/essential-digital-skills" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Digital Skills</Link></li>
+                            <li><Link to="/track/gcse-maths" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">GCSE Maths</Link></li>
+                            <li><Link to="/track/python-foundations" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Python</Link></li>
                         </ul>
                     </div>
 
                     <div>
                         <h4 className="font-semibold text-dark-200 text-sm mb-4">Browse</h4>
-                        <ul className="space-y-2.5">
-                            <li><Link to="/tracks?category=qual_prep#pathway-finder" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Qualification Prep</Link></li>
-                            <li><Link to="/tracks?category=workplace#pathway-finder" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Workplace Skills</Link></li>
-                            <li><Link to="/tracks?category=tech#pathway-finder" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Tech Pathways</Link></li>
+                        <ul className="space-y-1">
+                            <li><Link to="/tracks?category=qual_prep#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Qualification Prep</Link></li>
+                            <li><Link to="/tracks?category=workplace#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Workplace Skills</Link></li>
+                            <li><Link to="/tracks?category=tech#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Tech</Link></li>
                         </ul>
                     </div>
 
                     <div>
                         <h4 className="font-semibold text-dark-200 text-sm mb-4">Company</h4>
-                        <ul className="space-y-2.5">
-                            <li><Link to="/about" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">About</Link></li>
-                            <li><Link to="/contact" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Contact</Link></li>
-                            <li><Link to="/privacy-policy" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Privacy Policy</Link></li>
-                            <li><Link to="/terms" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Terms of Use</Link></li>
-                            <li><Link to="/accessibility" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Accessibility</Link></li>
-                            <li><Link to="/cookies" className="text-dark-400 hover:text-dark-200 text-sm transition-colors">Cookies</Link></li>
+                        <ul className="space-y-1">
+                            <li><Link to="/about" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">About</Link></li>
+                            <li><Link to="/contact" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Contact</Link></li>
+                            <li><Link to="/privacy-policy" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Privacy Policy</Link></li>
+                            <li><Link to="/terms" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Terms of Use</Link></li>
+                            <li><Link to="/accessibility" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Accessibility</Link></li>
+                            <li><Link to="/cookies" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Cookies</Link></li>
                         </ul>
                     </div>
                 </div>

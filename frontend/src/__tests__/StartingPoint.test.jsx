@@ -51,7 +51,7 @@ describe('StartingPoint recommendation', () => {
             </MemoryRouter>
         )
 
-        await user.click(screen.getByRole('button', { name: /get my recommendation/i }))
+        await user.click(screen.getByRole('button', { name: /show me where to start/i }))
 
         expect(await screen.findByRole('heading', { name: /recommends starting with digital confidence/i })).toBeInTheDocument()
         expect(window.HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
@@ -68,8 +68,8 @@ describe('StartingPoint recommendation', () => {
             </MemoryRouter>
         )
 
-        await user.click(screen.getByRole('button', { name: /get my recommendation/i }))
-        await user.click(await screen.findByRole('button', { name: /use this pathway/i }))
+        await user.click(screen.getByRole('button', { name: /show me where to start/i }))
+        await user.click(await screen.findByRole('button', { name: /start this course/i }))
 
         expect(screen.getByTestId('location')).toHaveTextContent('/track/digital-confidence#topic-outline')
     })

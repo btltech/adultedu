@@ -27,7 +27,7 @@ export default function ReadingText({ texts }) {
         <div className="space-y-5">
             {texts.map((text) => (
                 <article key={text.n} aria-label={`Text ${text.n}: ${text.title}`} className="progress-panel">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Text {text.n}{text.kind ? `: ${text.kind}` : ''}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Text {text.n}{text.kind ? `: ${text.kind}` : ''}</p>
                     <h3 className="mt-2 text-lg font-semibold text-dark-50">{text.title}</h3>
                     <div className="mt-4 space-y-4 break-words leading-8 text-dark-200"><Body body={text.body} /></div>
                     {text.source && <p className="mt-5 text-sm text-dark-400">{text.source}</p>}

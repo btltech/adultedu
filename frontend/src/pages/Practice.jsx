@@ -276,6 +276,15 @@ async function loadGuestSet(topicId) {
     const fetchSet = (set) => api(`/practice/${topicId}?limit=${SET_SIZE}&set=${set}`)
     let set = Math.floor(latest.size / SET_SIZE)
     let response = await fetchSet(set)
+
+    // Answers to questions that have since been replaced must not count, or new
+    // questions would be skipped. Go to the first set that has one unanswered.
+    if (response.order?.length) {
+        const unanswered = response.order.findIndex((id) => !latest.has(id))
+        const wanted = Math.floor(Math.max(0, unanswered) / SET_SIZE)
+        if (wanted !== set) response = await fetchSet(wanted)
+        return { response, set: wanted, restored: unanswered < 0 ? new Map() : latest }
+    }
     const isDone = () => response.questions.length > 0 && response.questions.every(({ id }) => latest.has(id))
     if (isDone() && set + 1 < response.setCount) response = await fetchSet(++set)
 
@@ -563,7 +572,7 @@ export default function Practice() {
 
             <div className="container-app max-w-6xl">
                 <nav className="mb-4 text-sm">
-                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Pathways</Link>
+                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Courses</Link>
                     <span className="mx-2 text-dark-600">/</span>
                     <Link to={`/track/${data.track.slug}#topic-outline`} className="text-dark-400 hover:text-dark-200">{data.track.title}</Link>
                     <span className="mx-2 text-dark-600">/</span>
@@ -609,7 +618,7 @@ export default function Practice() {
                         </div>
 
                         <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Current question</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Current question</p>
                             <h2 className="mt-3 text-2xl font-semibold text-dark-50">Question {currentIndex + 1} of {data.questions.length}</h2>
                             <div className="mt-4 h-2 overflow-hidden rounded-full bg-dark-800">
                                 <div
@@ -641,7 +650,7 @@ export default function Practice() {
 
                             <div className="mt-6 flex flex-col gap-3">
                                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dark-500">Session guide</p>
+                                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Session guide</p>
                                     <p className="mt-3 text-sm leading-7 text-dark-300">{sessionGuidance}</p>
                                 </div>
                                 <Link to={`/topic/${topicId}`} className="btn-ghost w-full justify-center">
@@ -721,7 +730,7 @@ export default function Practice() {
 
                     <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
                         <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Session stats</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Session stats</p>
                             <div className="mt-4 space-y-4">
                                 <div>
                                     <div className="mb-1 flex items-center justify-between text-sm">
@@ -745,7 +754,7 @@ export default function Practice() {
                         </div>
 
                         <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Question map</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Question map</p>
                             <div className="mt-4 grid grid-cols-5 gap-2">
                                 {questionStatuses.map((question) => {
                                     const tone = question.status === 'correct'
@@ -775,7 +784,7 @@ export default function Practice() {
                         </div>
 
                         <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Shortcuts if useful</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Shortcuts if useful</p>
                             <div className="mt-4 space-y-3 text-sm text-dark-300">
                                 <div className="flex items-center justify-between gap-3 rounded-2xl border border-dark-800/80 bg-dark-900/60 px-4 py-3">
                                     <span>Select an option</span>
@@ -793,7 +802,7 @@ export default function Practice() {
                         </div>
 
                         <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Next best step</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Next best step</p>
                             <div className="mt-4 flex flex-col gap-3">
                                 <Link to={`/topic/${topicId}`} className="btn-secondary w-full justify-center">
                                     Review this topic

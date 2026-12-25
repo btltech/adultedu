@@ -58,7 +58,7 @@ export default function Topic() {
                     <p className="mx-auto mb-6 max-w-md text-sm leading-7 text-dark-300">
                         {loadError || 'Something went wrong. Please try again.'}
                     </p>
-                    <Link to="/tracks#pathway-finder" className="btn-primary">Browse pathways</Link>
+                    <Link to="/tracks#pathway-finder" className="btn-primary">Browse courses</Link>
                 </div>
             </div>
         )
@@ -79,7 +79,7 @@ export default function Topic() {
         <div className="py-12">
             <div className="container-app max-w-6xl">
                 <nav className="mb-6 text-sm">
-                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Pathways</Link>
+                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Courses</Link>
                     <span className="mx-2 text-dark-600">/</span>
                     <Link to={`/track/${topic.trackSlug}#topic-outline`} className="text-dark-400 hover:text-dark-200">{topic.trackTitle}</Link>
                     <span className="mx-2 text-dark-600">/</span>
@@ -91,7 +91,7 @@ export default function Topic() {
                         <div>
                             <span className="section-eyebrow">
                                 <Layers3 className="h-3.5 w-3.5" />
-                                Topic pathway
+                                Topic
                             </span>
 
                             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -146,7 +146,7 @@ export default function Topic() {
                         </div>
 
                         <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">How to use this topic</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">How to use this topic</p>
                             <h2 className="mt-3 text-2xl font-semibold text-dark-50">Move through lessons first, then lock understanding with practice.</h2>
                             <div className="mt-5 space-y-3 text-sm text-dark-300">
                                 <div className="editorial-subpanel p-4">
@@ -234,7 +234,7 @@ export default function Topic() {
                                             <div className="min-w-0 flex-grow">
                                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                                     <div>
-                                                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Lesson {index + 1}</p>
+                                                        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Lesson {index + 1}</p>
                                                         <h3 className="mt-1 text-lg font-semibold text-dark-50 group-hover:text-primary-300">{lesson.title}</h3>
                                                     </div>
                                                     <div className="inline-flex items-center gap-2 rounded-full border border-dark-700/80 bg-dark-900/70 px-3 py-1 text-xs text-dark-300">
@@ -273,7 +273,7 @@ export default function Topic() {
                             />
 
                             <div className="progress-panel">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Practice set</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Practice set</p>
                                 <h2 className="mt-3 text-xl font-semibold text-dark-50">Reinforce the topic with a focused question set.</h2>
                                 <p className="mt-3 text-sm leading-7 text-dark-300">
                                     {topic.questionCount > 0
@@ -293,7 +293,7 @@ export default function Topic() {
                             </div>
 
                             <div className="progress-panel">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Topic summary</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Topic summary</p>
                                 <div className="mt-4 space-y-4">
                                     <div className="flex items-start gap-3">
                                         <BookOpenCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-300" />

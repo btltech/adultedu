@@ -1,5 +1,6 @@
 import { questionPicture } from './questionPicture.js'
 import { MOCK_EXAMS } from './mockExamList.js'
+import { splitPaperPrompt } from './readingPaper.js'
 
 export const findMock = (id) => MOCK_EXAMS.find((mock) => mock.id === id) || null
 
@@ -113,7 +114,7 @@ function toClient(question) {
     return {
         id: question.id,
         // In practice records the question follows its text. Here the text has its own panel.
-        prompt: passage ? question.prompt.split(/\n\s*\n/).pop() : question.prompt,
+        prompt: splitPaperPrompt(question).question,
         options,
         ...questionPicture(question),
         texts: passage?.texts?.map(({ n }) => n) || null,

@@ -138,4 +138,12 @@ describe('Practice page', () => {
         fireEvent.click(await screen.findByRole('button', { name: /More questions/ }))
         await waitFor(() => expect(screen.getByText('Set 1 question 0')).toBeInTheDocument())
     })
+
+    it('does not count answers to replaced questions when choosing a set', async () => {
+        const order = [0, 1].flatMap((set) => setOf(set).questions.map(({ id }) => id))
+        mocks.api.mockImplementation(async (path) => ({ ...setOf(Number(new URLSearchParams(path.split('?')[1]).get('set') || 0)), order }))
+        mocks.attempts = [attempt('s0q0'), ...Array.from({ length: 12 }, (_, n) => attempt(`gone${n}`))]
+        open()
+        expect(await screen.findByText('Set 0 question 1')).toBeInTheDocument()
+    })
 })

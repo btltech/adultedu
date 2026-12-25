@@ -26,12 +26,14 @@ const HTML_EXCLUDED_PREFIXES = [
     '/api/',
     '/assets/',
     '/icons/',
+    '/screens/',
 ]
 
 const HTML_EXCLUDED_PATHS = new Set([
     '/favicon.ico',
     '/logo.png',
     '/logo.svg',
+    '/share.jpg',
     '/manifest.json',
     '/robots.txt',
     '/sitemap.xml',

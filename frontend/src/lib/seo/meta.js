@@ -2,17 +2,18 @@ export const SITE_NAME = 'AdultEdu'
 export const SITE_ORIGIN = 'https://adult-edu.org'
 export const DEFAULT_TITLE = 'AdultEdu - UK Adult Learning Platform'
 export const DEFAULT_DESCRIPTION = 'AdultEdu helps adults in the UK find structured pathways for digital confidence, GCSE preparation, Life in the UK revision, workplace skills, and tech foundations.'
-export const DEFAULT_IMAGE = `${SITE_ORIGIN}/logo.png`
+const LOGO_IMAGE = `${SITE_ORIGIN}/logo.png`
+export const DEFAULT_IMAGE = `${SITE_ORIGIN}/share.jpg`
 
 export const ROUTE_META = [
     {
         pattern: /^\/$/,
-        title: 'AdultEdu - UK Adult Learning Pathways',
-        description: 'Find a clear adult learning pathway for digital confidence, GCSE preparation, Life in the UK revision, workplace skills, and tech foundations.',
+        title: 'Free GCSE, Functional Skills and Life in the UK Practice - AdultEdu',
+        description: 'Free lessons, practice questions and timed mock exams for adults in the UK. Prepare for GCSEs, Functional Skills or the Life in the UK test. No account needed.',
     },
     {
         pattern: /^\/tracks\/?$/,
-        title: 'Adult Learning Pathways - AdultEdu',
+        title: 'Free Online Courses for Adults - AdultEdu',
         description: 'Browse UK adult learning pathways across digital skills, GCSE and Functional Skills preparation, Life in the UK, workplace skills, and technology.',
     },
     {
@@ -33,22 +34,22 @@ export const ROUTE_META = [
     },
     {
         pattern: /^\/track\/life-in-the-uk-test\/?$/,
-        title: 'Life in the UK Test Preparation Pathway - AdultEdu',
+        title: 'Life in the UK Test Preparation Course - AdultEdu',
         description: 'Prepare for the Life in the UK test with structured revision topics, practice questions, explanations, and a free public mock test.',
     },
     {
         pattern: /^\/track\/essential-digital-skills\/?$/,
-        title: 'Essential Digital Skills Pathway - AdultEdu',
-        description: 'Build everyday digital confidence with a structured pathway for online services, communication, forms, and practical workplace tasks.',
+        title: 'Essential Digital Skills Course - AdultEdu',
+        description: 'Build everyday digital confidence with short lessons on online services, email, forms and everyday work tasks.',
     },
     {
         pattern: /^\/track\/python-foundations\/?$/,
-        title: 'Python Foundations Pathway - AdultEdu',
+        title: 'Python Foundations Course - AdultEdu',
         description: 'Start learning Python with a calm, structured route for adult learners building coding confidence from the foundations.',
     },
     {
         pattern: /^\/track\/gcse-maths\/?$/,
-        title: 'GCSE Maths Preparation Pathway - AdultEdu',
+        title: 'GCSE Maths Preparation Course - AdultEdu',
         description: 'Revise GCSE maths through structured topics, guided practice, and explanations designed for adult learners.',
     },
     // `generic: true` marks placeholder metadata shared by every URL matching
@@ -56,26 +57,26 @@ export const ROUTE_META = [
     // usePageSeo; the hand-written entries above are left alone.
     {
         pattern: /^\/track\/[^/]+\/?$/,
-        title: 'Adult Learning Pathway - AdultEdu',
-        description: 'Explore this AdultEdu pathway with structured topics, guided lessons, and practice for adult learners in the UK.',
+        title: 'Free Online Course - AdultEdu',
+        description: 'Explore this AdultEdu course with structured topics, guided lessons, and practice for adult learners in the UK.',
         generic: true,
     },
     {
         pattern: /^\/topic\/[^/]+\/?$/,
         title: 'Learning Topic - AdultEdu',
-        description: 'Review this AdultEdu topic with lessons, practice, and progress guidance within a structured adult learning pathway.',
+        description: 'Review this AdultEdu topic with lessons, practice, and progress guidance in a free course for adults.',
         generic: true,
     },
     {
         pattern: /^\/lesson\/[^/]+\/?$/,
         title: 'Learning Lesson - AdultEdu',
-        description: 'Study this AdultEdu lesson as part of a structured UK adult learning pathway.',
+        description: 'Study this AdultEdu lesson in a free course for adults in the UK.',
         generic: true,
     },
     {
         pattern: /^\/about\/?$/,
         title: 'About AdultEdu - UK Adult Learning Platform',
-        description: 'Learn how AdultEdu supports UK adult learners with structured pathways, confidence-building practice, and partner-ready learning evidence.',
+        description: 'AdultEdu is a free, independent website that helps adults in the UK learn and get ready for GCSEs, Functional Skills and the Life in the UK test.',
     },
     {
         pattern: /^\/contact\/?$/,
@@ -161,7 +162,7 @@ export function lessonSeoTags(lesson) {
         title: formatPageTitle(lesson.title, lesson.track?.title),
         description: formatPageDescription(
             lesson.summary,
-            `Study "${lesson.title}" as part of the ${lesson.track?.title || SITE_NAME} pathway for UK adult learners.`
+            `Study "${lesson.title}" as part of the ${lesson.track?.title || SITE_NAME} course for UK adult learners.`
         ),
     }
 }
@@ -172,7 +173,7 @@ export function topicSeoTags(topic) {
         title: formatPageTitle(topic.title, topic.trackTitle),
         description: formatPageDescription(
             topic.description,
-            `Work through "${topic.title}" with lessons and practice in the ${topic.trackTitle || SITE_NAME} pathway.`
+            `Work through "${topic.title}" with lessons and practice in the ${topic.trackTitle || SITE_NAME} course.`
         ),
     }
 }
@@ -180,10 +181,10 @@ export function topicSeoTags(topic) {
 export function trackSeoTags(track) {
     if (!track) return {}
     return {
-        title: formatPageTitle(`${track.title} Pathway`),
+        title: formatPageTitle(`${track.title} Course`),
         description: formatPageDescription(
             track.description,
-            `Follow the ${track.title} pathway on ${SITE_NAME} with structured topics, lessons, and practice for UK adult learners.`
+            `Follow the ${track.title} course on ${SITE_NAME} with structured topics, lessons, and practice for UK adult learners.`
         ),
     }
 }
@@ -226,7 +227,7 @@ export function buildOrganizationJsonLd() {
         '@type': 'EducationalOrganization',
         name: SITE_NAME,
         url: SITE_ORIGIN,
-        logo: DEFAULT_IMAGE,
+        logo: LOGO_IMAGE,
         description: DEFAULT_DESCRIPTION,
         areaServed: 'United Kingdom',
         sameAs: [],

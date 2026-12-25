@@ -29,7 +29,7 @@ export default function Contact() {
                             General enquiries
                         </h2>
                         <p className="text-sm text-dark-400 mb-4 leading-6">
-                            Questions about pathways, your account, technical issues, or any other matter.
+                            Questions about courses, your account, technical issues, or any other matter.
                         </p>
                         <span className="text-sm font-medium text-primary-400">{GENERAL_EMAIL}</span>
                     </a>

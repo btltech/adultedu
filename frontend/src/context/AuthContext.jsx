@@ -4,6 +4,18 @@ import { localLearnerProgressStore, syncLocalProgressToCloud } from '../lib/lear
 
 const AuthContext = createContext(null)
 
+/**
+ * A fault in this device's storage must not make a good sign-in look failed.
+ * The next sync tries again first, and sends nothing until it works.
+ */
+async function claimDevice(userId) {
+    try {
+        await localLearnerProgressStore.claimFor(userId)
+    } catch (err) {
+        console.error('This device could not prepare its learning record:', err)
+    }
+}
+
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -29,7 +41,7 @@ export function AuthProvider({ children }) {
     const checkAuth = useCallback(async () => {
         try {
             const data = await api('/auth/me')
-            await localLearnerProgressStore.claimFor(data.user.id)
+            await claimDevice(data.user.id)
             setUser(data.user)
             setAuthUnavailable(false)
             await syncProgress()
@@ -60,7 +72,7 @@ export function AuthProvider({ children }) {
                 method: 'POST',
                 body: { email, password, displayName },
             })
-            await localLearnerProgressStore.claimFor(data.user.id)
+            await claimDevice(data.user.id)
             setUser(data.user)
             setAuthUnavailable(false)
             const migration = await syncProgress()
@@ -78,7 +90,7 @@ export function AuthProvider({ children }) {
                 method: 'POST',
                 body: { email, password },
             })
-            await localLearnerProgressStore.claimFor(data.user.id)
+            await claimDevice(data.user.id)
             setUser(data.user)
             setAuthUnavailable(false)
             const migration = await syncProgress()

@@ -24,7 +24,7 @@ function Bar({ label, numerator, denominator, onChange, accent }) {
     return (
         <div className="rounded-2xl border border-dark-700 bg-dark-900/60 p-4">
             <div className="mb-3 flex items-baseline justify-between">
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-dark-400">{label}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-400">{label}</span>
                 <span className={`text-2xl font-semibold tabular-nums ${accent}`}>
                     {numerator}<span className="mx-0.5 text-dark-500">/</span>{denominator}
                 </span>

@@ -158,7 +158,7 @@ export default function Lesson() {
                     <p className="mx-auto mb-6 max-w-md text-sm leading-7 text-dark-300">
                         {loadError || 'Something went wrong. Please try again.'}
                     </p>
-                    <Link to="/tracks#pathway-finder" className="btn-primary">Browse pathways</Link>
+                    <Link to="/tracks#pathway-finder" className="btn-primary">Browse courses</Link>
                 </div>
             </div>
         )
@@ -234,7 +234,7 @@ export default function Lesson() {
                         </div>
 
                         <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Study approach</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Study approach</p>
                             <h2 className="mt-3 text-2xl font-semibold text-dark-50">Read for understanding, then switch into retrieval.</h2>
                             <div className="mt-5 space-y-3 text-sm text-dark-300">
                                 <div className="editorial-subpanel p-4">
@@ -332,7 +332,7 @@ export default function Lesson() {
                         />
 
                         <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Lesson at a glance</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Lesson at a glance</p>
                             <div className="mt-4 space-y-4">
                                 <div className="flex items-start gap-3">
                                     <Clock3 className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-300" />
@@ -359,7 +359,7 @@ export default function Lesson() {
                         </div>
 
                         <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Navigation</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Navigation</p>
                             <div className="mt-4 flex flex-col gap-3">
                                 {lesson.topic.previousLesson && (
                                     <Link to={`/lesson/${lesson.topic.previousLesson.id}`} className="btn-secondary w-full justify-center">
