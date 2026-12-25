@@ -235,6 +235,22 @@ function Figure({ block }) {
     )
 }
 
+// Verse and quoted paragraphs: long lines wrap on a phone, and the wrapped part is set in so a line of verse still reads as one line.
+function Passage({ content }) {
+    const lines = content.split('\n')
+    const hang = lines.length > 1 ? 1.5 : 0
+    return (
+        <div className="mb-6 rounded-[1.5rem] border border-dark-800/80 bg-dark-950/95 p-5 text-base leading-relaxed text-dark-200 shadow-lg">
+            {lines.map((line, index) => {
+                const indent = Math.min(line.length - line.trimStart().length, 8) / 2
+                return line.trim()
+                    ? <p key={index} style={{ paddingLeft: `${indent + hang}em`, textIndent: `-${hang}em` }}>{line.trim()}</p>
+                    : <div key={index} className="h-4" />
+            })}
+        </div>
+    )
+}
+
 export default function LessonBlock({ block, index }) {
     switch (block.type) {
         case 'heading':
@@ -256,6 +272,7 @@ export default function LessonBlock({ block, index }) {
             )
         case 'code':
             if (block.run && canRunPython()) return <PythonProgram key={block.content} code={block.content} />
+            if (block.wrap) return <Passage content={block.content} />
             return (
                 <pre className="mb-6 overflow-x-auto rounded-[1.5rem] border border-dark-800/80 bg-dark-950/95 p-5 text-sm shadow-lg">
                     <code className="text-sm text-dark-200">{block.content}</code>
