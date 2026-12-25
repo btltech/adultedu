@@ -51,7 +51,7 @@ export default function MockExams() {
                 <section className="marketing-shell px-5 py-6 sm:px-8 sm:py-8">
                     <h1 className="text-2xl font-bold text-dark-50 sm:text-4xl">Free timed mock exams</h1>
                     <p className="mt-3 max-w-2xl leading-7 text-dark-300">
-                        Practise GCSE and Functional Skills against the clock. You get new questions each time for most subjects, and every answer is explained at the end. No account needed.
+                        Practise GCSE, Functional Skills, A-Level Maths and AWS Cloud Practitioner against the clock. You get new questions each time for most subjects, and every answer is explained at the end. No account needed.
                     </p>
                     <ul className="mt-5 grid gap-3 text-sm leading-6 text-dark-300 sm:grid-cols-3">
                         <li className="flex gap-3"><Timer className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-300" aria-hidden="true" />Timed like the real papers. Many can be taken at half length too.</li>
@@ -90,7 +90,7 @@ export default function MockExams() {
 
                 {(mocks || error) && (
                     <p className="mt-10 text-sm leading-7 text-dark-400">
-                        AdultEdu is independent. These are our own practice questions, not real exam questions, and no exam board has approved them. They are all multiple choice, so they cannot test everything a real exam does. Each mock tells you what it leaves out. Studying for the <Link to="/life-in-the-uk-test" className="text-primary-300 underline underline-offset-4">Life in the UK test</Link>? That has its own mock test.
+                        AdultEdu is independent. These are our own practice questions, not real exam questions, and no exam board or company has approved them. They are all multiple choice, so they cannot test everything a real exam does. Each mock tells you what it leaves out. Studying for the <Link to="/life-in-the-uk-test" className="text-primary-300 underline underline-offset-4">Life in the UK test</Link>? That has its own mock test.
                     </p>
                 )}
             </div>

@@ -56,6 +56,27 @@ describe('Timed mock exams', () => {
         expect(half.questions.some(({ id }) => labels.get(id).calculator)).to.equal(true)
     })
 
+    it('keeps the AWS domain shares and the A-Level Maths split, with 40 or 65 questions', () => {
+        const aws = findMock('aws-cloud-practitioner')
+        const tasks = aws.sections[0].mix.map(({ area }) => area)
+        const [exam] = buildMock({ mock: aws, questions: tasks.flatMap((area) => many(20, 'Any topic', { area })) })
+        const area = ({ id }, pool) => mockLabel(pool.find((question) => question.id === id)).area
+        expect(exam.questions).to.have.length(65)
+        expect(exam.minutes).to.equal(90)
+
+        const pool = ['1.1', '1.2', '1.3', '1.4', '2.1', '2.2', '2.3', '2.4', '3.1', '3.2', '3.3', '3.4', '3.5', '3.6', '3.7', '3.8', '4.1', '4.2', '4.3'].flatMap((task) => many(20, 'Any topic', { area: task }))
+        const [again] = buildMock({ mock: aws, questions: pool })
+        const count = (domain) => again.questions.filter((question) => area(question, pool).startsWith(domain)).length
+        // AWS: 24%, 30%, 34% and 12% of 65 questions, give or take one for rounding.
+        for (const [domain, share] of [['1', 15.6], ['2', 19.5], ['3', 22.1], ['4', 7.8]]) expect(count(domain), `domain ${domain}`).to.be.closeTo(share, 2)
+
+        const applied = ['S', 'M', 'P1'].flatMap((code) => many(40, 'Any topic', { area: code }))
+        const [paper] = buildMock({ mock: findMock('a-level-maths-applied'), questions: applied })
+        const areas = paper.questions.map((question) => area(question, applied))
+        expect(areas.filter((code) => code === 'S')).to.have.length(20)
+        expect(areas.filter((code) => code === 'M')).to.have.length(20)
+    })
+
     it('gives less time, not more, when there are too few questions', () => {
         const [section] = buildMock({ mock: findMock('gcse-computer-science-1'), questions: many(20, 'Computer Systems', {}) })
         expect(section.questions).to.have.length(20)

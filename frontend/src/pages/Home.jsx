@@ -95,7 +95,7 @@ function Screenshot({ src, alt, height = 720, eager = false }) {
 function WhatYouGet() {
     const items = [
         { shot: 'lesson', title: 'Learn it in short lessons', text: 'Plain explanations, worked examples and diagrams. Any lesson can be read aloud.', to: '/tracks#pathway-finder', link: 'See the courses' },
-        { shot: 'mock', title: 'Test yourself against the clock', text: 'Timed mocks for GCSE and Functional Skills. At the end you see which topics to revise first.', to: '/mock-exams', link: 'See the mock exams' },
+        { shot: 'mock', title: 'Test yourself against the clock', text: 'Timed mocks for GCSE, Functional Skills, A-Level Maths and AWS. At the end you see which topics to revise first.', to: '/mock-exams', link: 'See the mock exams' },
     ]
 
     return (
