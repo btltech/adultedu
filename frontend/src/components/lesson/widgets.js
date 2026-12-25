@@ -1,7 +1,9 @@
+import DecisionLab from './DecisionLab'
 import FractionLab from './FractionLab'
 import GradientExplorer from './GradientExplorer'
 import ProbabilitySpinner from './ProbabilitySpinner'
 import RatioMixer from './RatioMixer'
+import TerminalLab from './TerminalLab'
 import TimelineBuilder from './TimelineBuilder'
 
 /**
@@ -18,6 +20,8 @@ export const LESSON_WIDGETS = {
     'ratio-mixer': RatioMixer,
     'gradient-explorer': GradientExplorer,
     'history-timeline': TimelineBuilder,
+    'decision-lab': DecisionLab,
+    'terminal-lab': TerminalLab,
 }
 
 export function getLessonWidget(name) {
