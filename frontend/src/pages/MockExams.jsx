@@ -68,7 +68,15 @@ export default function MockExams() {
                 )}
 
                 {error && <p role="alert" className="mt-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-100">{error}</p>}
-                {!mocks && !error && <p role="status" className="mt-8 text-dark-300">Loading the mock exams…</p>}
+                {!mocks && !error && (
+                    <div className="mt-10">
+                        <p role="status" className="text-xl font-semibold text-dark-300">Loading the mock exams…</p>
+                        {/* Fills the screen, so nothing below is seen and then pushed away. */}
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2" aria-hidden="true">
+                            {Array.from({ length: 10 }, (_, item) => <div key={item} className="skeleton h-24 rounded-2xl" />)}
+                        </div>
+                    </div>
+                )}
                 {mocks?.length === 0 && <p className="mt-8 text-dark-300">There are no mock exams to take at the moment.</p>}
 
                 {subjects.map(([subject, list]) => (
@@ -80,9 +88,11 @@ export default function MockExams() {
 
                 {isFiltered && <Link to="/mock-exams" className="btn-secondary mt-8">See every subject<ArrowRight className="h-4 w-4" /></Link>}
 
-                <p className="mt-10 text-sm leading-7 text-dark-400">
-                    AdultEdu is independent. These are our own practice questions, not real exam questions, and no exam board has approved them. They are all multiple choice, so they cannot test everything a real exam does. Each mock tells you what it leaves out. Studying for the <Link to="/life-in-the-uk-test" className="text-primary-300 underline underline-offset-4">Life in the UK test</Link>? That has its own mock test.
-                </p>
+                {(mocks || error) && (
+                    <p className="mt-10 text-sm leading-7 text-dark-400">
+                        AdultEdu is independent. These are our own practice questions, not real exam questions, and no exam board has approved them. They are all multiple choice, so they cannot test everything a real exam does. Each mock tells you what it leaves out. Studying for the <Link to="/life-in-the-uk-test" className="text-primary-300 underline underline-offset-4">Life in the UK test</Link>? That has its own mock test.
+                    </p>
+                )}
             </div>
         </div>
     )

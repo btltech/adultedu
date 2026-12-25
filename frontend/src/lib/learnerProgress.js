@@ -1,3 +1,4 @@
+import { clearSavedMock, loadSavedMock, saveMock } from './mockExams'
 import { api } from './api'
 
 export const LEARNER_DB_NAME = 'adultedu-learner'
@@ -15,6 +16,9 @@ const STORE_NAMES = [
     'activity',
     'syncMetadata',
 ]
+
+// Set while this device's record could not be handed to the person signed in.
+let unclaimedFor = null
 
 const memoryStores = new Map(STORE_NAMES.map((name) => [name, new Map()]))
 let databasePromise = null
@@ -491,19 +495,42 @@ export class LocalLearnerProgressStore {
      * next person. Without this, their progress is added to that person's account.
      */
     async claimFor(userId) {
+        unclaimedFor = userId
         const synced = (await getAll('syncMetadata')).filter((entry) => entry.userId && entry.syncedAt)
         const last = synced.sort((left, right) => String(right.syncedAt).localeCompare(String(left.syncedAt)))[0]
-        if (!last || last.userId === userId) return
+        if (!last || last.userId === userId) {
+            unclaimedFor = null
+            return
+        }
 
-        const isNew = (entry) => String(entry.startedAt || entry.createdAt || '') > last.syncedAt
+        const since = (value) => String(value || '') > last.syncedAt
+        const isNew = (entry) => since(entry.startedAt || entry.createdAt || entry.occurredAt) || since(entry.completedAt)
         const kept = {}
         for (const storeName of ['lessonProgress', 'quizAttempts', 'bookmarks', 'activity']) {
             kept[storeName] = (await getAll(storeName)).filter(isNew)
         }
+        kept.pathwayProgress = (await getAll('pathwayProgress')).flatMap((entry) => {
+            const lessons = kept.lessonProgress.filter(({ trackId }) => trackId === entry.trackId)
+            const attempts = kept.quizAttempts.filter(({ trackId }) => trackId === entry.trackId)
+            if (!lessons.length && !attempts.length) return []
+            // Both people may have used this course, so count only the new work.
+            const { currentLessonId, currentLessonTitle, ...rest } = entry
+            return [{
+                ...rest,
+                ...(lessons.some(({ lessonId }) => lessonId === currentLessonId) && { currentLessonId, currentLessonTitle }),
+                completedLessonIds: lessons.filter(({ completed }) => completed).map(({ lessonId }) => lessonId),
+                quizAttemptCount: attempts.length,
+                createdAt: since(entry.createdAt) ? entry.createdAt : entry.updatedAt,
+            }]
+        })
+        const mock = loadSavedMock()
+
         await this.clearAccountBoundLearningData()
         for (const [storeName, entries] of Object.entries(kept)) {
             for (const entry of entries) await put(storeName, entry)
         }
+        if (mock && since(mock.startedAt)) saveMock(mock)
+        unclaimedFor = null
     }
 
     async markBackupSucceeded() {
@@ -528,6 +555,7 @@ export class LocalLearnerProgressStore {
         for (const storeName of ['learner', 'lessonProgress', 'pathwayProgress', 'quizAttempts', 'bookmarks', 'activity', 'syncMetadata']) {
             await clearStore(storeName)
         }
+        clearSavedMock()
         await this.getLearner()
         notifyStorageChange()
     }
@@ -610,6 +638,8 @@ export const localLearnerProgressStore = new LocalLearnerProgressStore()
 export const cloudLearnerProgressStore = new CloudLearnerProgressStore()
 
 export async function syncLocalProgressToCloud() {
+    // Never send one person's record to another person's account.
+    if (unclaimedFor) await localLearnerProgressStore.claimFor(unclaimedFor)
     const local = await localLearnerProgressStore.exportData()
     const result = await cloudLearnerProgressStore.merge(local)
     if (!result?.data || result.format !== LEARNER_EXPORT_FORMAT) {
@@ -623,5 +653,6 @@ export async function syncLocalProgressToCloud() {
 export async function resetLearnerProgressForTests() {
     databasePromise = null
     storageBackend = 'unknown'
+    unclaimedFor = null
     memoryStores.forEach((store) => store.clear())
 }

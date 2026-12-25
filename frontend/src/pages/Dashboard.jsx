@@ -52,7 +52,7 @@ function WeaknessCard({ weakness }) {
         <div className="progress-panel">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Focus area</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Focus area</p>
                     <h3 className="mt-2 text-lg font-semibold text-dark-50">{weakness.title}</h3>
                     <p className="mt-1 text-sm text-dark-500">{weakness.trackTitle}</p>
                 </div>
@@ -149,9 +149,9 @@ export default function Dashboard() {
                         </div>
 
                         <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Best next step</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Best next step</p>
                             <h2 className="mt-3 text-2xl font-semibold text-dark-50">
-                                {weaknesses.length > 0 ? 'Start with the weakest topic, then return to your pathway.' : 'Build momentum with one focused session.'}
+                                {weaknesses.length > 0 ? 'Start with the weakest topic, then return to your course.' : 'Build momentum with one focused session.'}
                             </h2>
                             <p className="mt-3 text-sm leading-7 text-dark-300">
                                 {weaknesses.length > 0
@@ -160,7 +160,7 @@ export default function Dashboard() {
                             </p>
                             <div className="mt-6 flex flex-col gap-3">
                                 <Link to={weaknesses[0] ? `/practice/${weaknesses[0].id}` : '/tracks'} className="btn-primary w-full justify-center">
-                                    {weaknesses[0] ? 'Practice priority topic' : 'Choose a pathway'}
+                                    {weaknesses[0] ? 'Practice priority topic' : 'Choose a course'}
                                     <ArrowRight className="h-4 w-4" />
                                 </Link>
                                 <Link to="/review" className="btn-ghost w-full justify-center">
@@ -186,10 +186,10 @@ export default function Dashboard() {
                         </div>
                         <h2 className="mt-6 text-2xl font-semibold text-dark-50">Your dashboard will fill in as you learn.</h2>
                         <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-dark-300">
-                            Start a pathway or answer a practice set and this page will turn into your personal learning record.
+                            Start a course or answer a practice set and this page will turn into your personal learning record.
                         </p>
                         <Link to="/tracks#pathway-finder" className="btn-primary mt-6">
-                            Browse pathways
+                            Browse courses
                             <ArrowRight className="h-4 w-4" />
                         </Link>
                     </div>
@@ -199,7 +199,7 @@ export default function Dashboard() {
                     <section className="progress-panel">
                         <div className="mb-5 flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Performance</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Performance</p>
                                 <h2 className="mt-2 text-xl font-semibold text-dark-50">Accuracy by topic</h2>
                             </div>
                             <LineChart className="h-5 w-5 text-primary-300" />
@@ -210,7 +210,7 @@ export default function Dashboard() {
                     <section className="progress-panel">
                         <div className="mb-5 flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Routine</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Routine</p>
                                 <h2 className="mt-2 text-xl font-semibold text-dark-50">Activity calendar</h2>
                             </div>
                             <CalendarDays className="h-5 w-5 text-accent-300" />
@@ -242,7 +242,7 @@ export default function Dashboard() {
                 <section className="progress-panel">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Quick actions</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Quick actions</p>
                             <h2 className="mt-2 text-xl font-semibold text-dark-50">Pick up the thread without searching around.</h2>
                         </div>
                         <div className="flex flex-col gap-3 sm:flex-row">

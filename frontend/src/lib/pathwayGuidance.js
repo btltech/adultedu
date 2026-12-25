@@ -14,12 +14,8 @@ const CATEGORY_GUIDANCE = {
             },
             {
                 title: 'Keep building digital routines',
-                description: 'A second digital pathway can turn confidence into regular capability.',
+                description: 'A second digital course can turn confidence into regular capability.',
                 slug: 'microsoft-office-essentials',
-            },
-            {
-                title: 'Use it as a referral step',
-                description: 'This route works well before local library, council, or community digital support.',
             },
         ],
     },
@@ -33,15 +29,11 @@ const CATEGORY_GUIDANCE = {
         nextSteps: [
             {
                 title: 'Progress into the next qualification stage',
-                description: 'Use this route as preparation for a more advanced qualification pathway.',
+                description: 'Use this route as preparation for a more advanced qualification course.',
             },
             {
                 title: 'Add a support pathway',
                 description: 'A supporting English, maths, or digital route can make the next stage easier to sustain.',
-            },
-            {
-                title: 'Use this for provider referral',
-                description: 'Completion gives a clearer starting point for adult learning teams and tutors.',
             },
         ],
     },
@@ -50,7 +42,7 @@ const CATEGORY_GUIDANCE = {
         outcomes: [
             'Build foundations without having to guess the correct order of topics.',
             'Use guided practice to turn reading into usable understanding.',
-            'Create a platform for deeper technical or career-focused routes.',
+            'Get ready for more advanced tech courses.',
         ],
         nextSteps: [
             {
@@ -62,16 +54,12 @@ const CATEGORY_GUIDANCE = {
                 description: 'Technical learning often lands better when combined with confidence and work-readiness support.',
                 slug: 'business-english',
             },
-            {
-                title: 'Use it as an entry route for progression',
-                description: 'This route can act as the first step before provider-led digital or technical programmes.',
-            },
         ],
     },
     he: {
         audience: 'Adults preparing for more formal study and academic progression.',
         outcomes: [
-            'Build confidence through a more legible and structured study path.',
+            'Build confidence by working through topics in a clear order.',
             'Use topic-level progress to keep revision focused and practical.',
             'Create a bridge into deeper study rather than stopping at surface exposure.',
         ],
@@ -83,10 +71,6 @@ const CATEGORY_GUIDANCE = {
             {
                 title: 'Add a support pathway if needed',
                 description: 'Supplementary English, maths, or digital support can strengthen progression.',
-            },
-            {
-                title: 'Use this as part of provider conversations',
-                description: 'Visible progress can help shape the next formal learning recommendation.',
             },
         ],
     },
@@ -115,10 +99,6 @@ const PATHWAY_OVERRIDES = {
                 description: 'Pair digital confidence with communication skills for work-readiness.',
                 slug: 'business-english',
             },
-            {
-                title: 'Use it for local digital inclusion referral',
-                description: 'This route fits well before library support sessions or community digital coaching.',
-            },
         ],
     },
     'life-in-the-uk-test': {
@@ -141,10 +121,6 @@ const PATHWAY_OVERRIDES = {
                 description: 'Digital confidence often helps with forms, services, and day-to-day tasks after citizenship prep.',
                 slug: 'essential-digital-skills',
             },
-            {
-                title: 'Use it as a citizenship support referral',
-                description: 'This route can feed into local advice, adult learning, or community support conversations.',
-            },
         ],
     },
     'python-foundations': {
@@ -157,7 +133,7 @@ const PATHWAY_OVERRIDES = {
         nextSteps: [
             {
                 title: 'Move into Python Mastery',
-                description: 'Carry the basics forward into a more advanced Python pathway.',
+                description: 'Carry the basics forward into a more advanced Python course.',
                 slug: 'python-mastery',
             },
             {
@@ -165,16 +141,12 @@ const PATHWAY_OVERRIDES = {
                 description: 'Pair coding basics with broader digital and AI understanding.',
                 slug: 'ai-for-everyone',
             },
-            {
-                title: 'Use it as a feeder into provider-led tech programmes',
-                description: 'A structured starting route makes progression conversations more credible.',
-            },
         ],
     },
     'gcse-maths': {
         audience: 'Adults who want a clearer GCSE maths route with structure, practice, and confidence-building support.',
         outcomes: [
-            'Revise maths topics in a more legible order than scattered revision alone.',
+            'Revise maths topics in a clear order.',
             'Use question feedback to see where another pass is still needed.',
             'Create a base for GCSE readiness or broader qualification progression.',
         ],
@@ -188,10 +160,6 @@ const PATHWAY_OVERRIDES = {
                 title: 'Add Functional Skills Maths support',
                 description: 'A practical support route can help stabilize confidence where needed.',
                 slug: 'functional-skills-maths',
-            },
-            {
-                title: 'Use it as a progression discussion with providers',
-                description: 'Visible maths progress helps shape realistic next-step recommendations.',
             },
         ],
     },

@@ -11,8 +11,6 @@ import {
     Compass,
     GraduationCap,
     ShieldCheck,
-    Sparkles,
-    Target,
 } from 'lucide-react'
 import {
     checkHealth,
@@ -24,43 +22,43 @@ import { formatLessonTime } from '../lib/studyTime'
 import { useAuth } from '../context/AuthContext'
 import DiagnosticModal from '../components/diagnostic/DiagnosticModal'
 import { getPathwayGuidance } from '../lib/pathwayGuidance'
-import { normalizeFrameworkSlug } from '../lib/curriculumTaxonomy'
+import { frameworkLabel } from '../lib/curriculumTaxonomy'
 
 const GOAL_OPTIONS = [
     {
         key: 'digital-confidence',
         title: 'Digital Confidence',
-        description: 'Start with everyday online tasks, plain language, and confidence-building practice.',
+        description: 'New to computers or the internet? Start with simple everyday tasks.',
         icon: ShieldCheck,
     },
     {
         key: 'essential-digital-skills',
         title: 'Essential Digital Skills',
-        description: 'Build practical digital capability for life, forms, communication, and work.',
+        description: 'Forms, email, staying safe online and using computers at work.',
         icon: BookOpenCheck,
     },
     {
         key: 'life-in-the-uk',
         title: 'Life in the UK',
-        description: 'Prepare for citizenship and practical life in the UK with guided revision.',
+        description: 'Get ready for the Life in the UK test.',
         icon: Compass,
     },
     {
         key: 'employability-skills',
         title: 'Employability Skills',
-        description: 'Focus on work readiness, communication, and digital confidence for day-to-day tasks.',
+        description: 'Writing, office software and everyday skills for work.',
         icon: BriefcaseBusiness,
     },
     {
         key: 'tech-foundations',
         title: 'Tech Foundations',
-        description: 'Start technical learning with a calmer, structured route into coding and AI topics.',
+        description: 'Start coding, or learn about AI, one step at a time.',
         icon: Code2,
     },
     {
         key: 'qualification-prep',
         title: 'Qualification Preparation',
-        description: 'Work toward GCSE, Functional Skills, or A-Level progression through structured pathways.',
+        description: 'Get ready for GCSEs, Functional Skills or A-Level Maths.',
         icon: GraduationCap,
     },
 ]
@@ -68,15 +66,15 @@ const GOAL_OPTIONS = [
 const CONFIDENCE_OPTIONS = [
     { value: 1, label: 'Very low', description: 'I need a calm, guided first step.' },
     { value: 2, label: 'Low', description: 'I can start, but I need clear support.' },
-    { value: 3, label: 'Building', description: 'I am ready for a step-by-step route.' },
-    { value: 4, label: 'Fairly confident', description: 'I can handle a fuller pathway.' },
+    { value: 3, label: 'Building', description: 'I am ready to learn step by step.' },
+    { value: 4, label: 'Fairly confident', description: 'I know some of this already.' },
     { value: 5, label: 'Ready to stretch', description: 'I am comfortable starting with more depth.' },
 ]
 
 const WEEKLY_TIME_OPTIONS = [
     { key: 'light', label: '30 to 60 minutes', description: 'Short weekly study blocks.' },
     { key: 'steady', label: '1 to 3 hours', description: 'A manageable weekly routine.' },
-    { key: 'focused', label: '3+ hours', description: 'Room for a deeper pathway.' },
+    { key: 'focused', label: '3+ hours', description: 'Room to go further.' },
 ]
 
 const REFERRAL_OPTIONS = [
@@ -95,13 +93,16 @@ function ChoiceCard({ active, icon: Icon, title, description, onClick }) {
         <button
             type="button"
             onClick={onClick}
-            className={`feature-panel text-left transition-all ${active ? 'border-primary-500/40 bg-primary-500/10 ring-2 ring-primary-500/25' : ''}`}
+            aria-pressed={active}
+            className={`feature-panel flex items-start gap-4 !p-4 text-left transition-all sm:block sm:!p-6 ${active ? 'border-primary-500/40 bg-primary-500/10 ring-2 ring-primary-500/25' : ''}`}
         >
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-500/12 text-primary-300">
-                <Icon className="h-5 w-5" />
-            </div>
-            <h3 className="mt-5 text-lg font-semibold text-dark-50">{title}</h3>
-            <p className="mt-2 text-sm leading-7 text-dark-300">{description}</p>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-500/12 text-primary-300">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="block">
+                <span className="block text-base font-semibold text-dark-50 sm:mt-5 sm:text-lg">{title}</span>
+                <span className="mt-1 block text-sm leading-6 text-dark-300 sm:mt-2">{description}</span>
+            </span>
         </button>
     )
 }
@@ -111,13 +112,14 @@ function ConfidenceCard({ active, option, onClick }) {
         <button
             type="button"
             onClick={onClick}
-            className={`rounded-2xl border p-4 text-left transition-all ${active
+            aria-pressed={active}
+            className={`rounded-2xl border px-4 py-3 text-left sm:py-4 transition-all ${active
                 ? 'border-primary-500/40 bg-primary-500/10 ring-2 ring-primary-500/25'
                 : 'border-dark-800/80 bg-dark-900/60 hover:border-dark-600'
                 }`}
         >
             <p className="text-sm font-semibold text-dark-100">{option.label}</p>
-            <p className="mt-2 text-sm leading-6 text-dark-400">{option.description}</p>
+            <p className="mt-1 text-sm leading-6 text-dark-400">{option.description}</p>
         </button>
     )
 }
@@ -127,29 +129,30 @@ function TimeCard({ active, option, onClick }) {
         <button
             type="button"
             onClick={onClick}
-            className={`rounded-2xl border p-4 text-left transition-all ${active
+            aria-pressed={active}
+            className={`rounded-2xl border px-4 py-3 text-left sm:py-4 transition-all ${active
                 ? 'border-accent-500/40 bg-accent-500/10 ring-2 ring-accent-500/20'
                 : 'border-dark-800/80 bg-dark-900/60 hover:border-dark-600'
                 }`}
         >
             <p className="text-sm font-semibold text-dark-100">{option.label}</p>
-            <p className="mt-2 text-sm leading-6 text-dark-400">{option.description}</p>
+            <p className="mt-1 text-sm leading-6 text-dark-400">{option.description}</p>
         </button>
     )
 }
 
-function PathwayCard({ pathway, featured = false, current = false, onChoose, onDiagnostic }) {
+function PathwayCard({ pathway, featured = false, current = false, busy = false, onChoose, onDiagnostic }) {
     if (!pathway) return null
 
     const guidance = getPathwayGuidance(pathway)
-    const primaryFramework = normalizeFrameworkSlug(pathway.framework || pathway.frameworks?.[0]?.slug) || null
+    const primaryFramework = frameworkLabel(pathway.framework || pathway.frameworks?.[0]?.slug)
 
     return (
         <div className={`editorial-panel p-6 ${featured ? 'border-primary-500/30 bg-primary-500/8' : ''}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">
-                        {featured ? 'Recommended pathway' : 'Alternative pathway'}
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">
+                        {featured ? 'Start here' : 'Another good choice'}
                     </p>
                     <h3 className="mt-2 text-2xl font-semibold text-dark-50">{pathway.title}</h3>
                 </div>
@@ -164,7 +167,7 @@ function PathwayCard({ pathway, featured = false, current = false, onChoose, onD
 
             <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                    <p className="learning-stat-label">Study load</p>
+                    <p className="learning-stat-label">Study time</p>
                     <p className="mt-2 flex items-center gap-2 text-sm font-medium text-dark-100">
                         <Clock3 className="h-4 w-4 text-accent-300" />
                         {formatLessonTime(pathway.expectedStudyMinutes)}
@@ -182,7 +185,7 @@ function PathwayCard({ pathway, featured = false, current = false, onChoose, onD
 
             {Array.isArray(pathway.reasons) && pathway.reasons.length > 0 && (
                 <div className="mt-5 rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dark-500">Why this fits</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Why this fits</p>
                     <ul className="mt-3 space-y-2 text-sm text-dark-300">
                         {pathway.reasons.map((reason) => (
                             <li key={reason} className="flex gap-2">
@@ -196,7 +199,7 @@ function PathwayCard({ pathway, featured = false, current = false, onChoose, onD
 
             <div className="mt-5 grid gap-4 lg:grid-cols-2">
                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dark-500">What this route supports</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">What it helps with</p>
                     <ul className="mt-3 space-y-2 text-sm text-dark-300">
                         {guidance.outcomes.slice(0, 2).map((outcome) => (
                             <li key={outcome} className="flex gap-2">
@@ -207,7 +210,7 @@ function PathwayCard({ pathway, featured = false, current = false, onChoose, onD
                     </ul>
                 </div>
                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-dark-500">What this can lead to next</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">What this can lead to next</p>
                     <ul className="mt-3 space-y-2 text-sm text-dark-300">
                         {guidance.nextSteps.slice(0, 2).map((nextStep) => (
                             <li key={nextStep.title} className="flex gap-2">
@@ -220,17 +223,17 @@ function PathwayCard({ pathway, featured = false, current = false, onChoose, onD
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <button type="button" onClick={onChoose} className={featured ? 'btn-primary' : 'btn-secondary'}>
-                    Use this pathway
+                <button type="button" onClick={onChoose} disabled={busy} className={featured ? 'btn-primary' : 'btn-secondary'}>
+                    Start this course
                     <ArrowRight className="h-4 w-4" />
                 </button>
                 {featured && onDiagnostic && (
-                    <button type="button" onClick={onDiagnostic} className="btn-ghost">
+                    <button type="button" onClick={onDiagnostic} disabled={busy} className="btn-ghost">
                         Check my starting level
                     </button>
                 )}
                 <Link to={`/track/${pathway.slug}`} className="btn-ghost">
-                    View pathway details
+                    See what is in it
                 </Link>
             </div>
         </div>
@@ -452,7 +455,6 @@ export default function StartingPoint() {
         navigate(`/track/${diagnosticTrack.slug}`)
     }
 
-    const selectedGoal = GOAL_OPTIONS.find((option) => option.key === goal)
     const isAuthenticated = Boolean(user)
 
     return (
@@ -466,40 +468,16 @@ export default function StartingPoint() {
             />
 
             <div className="container-app max-w-6xl">
-                <section className="marketing-shell mb-8 px-6 py-8 sm:px-8 sm:py-10 lg:px-10">
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)] lg:items-start">
-                        <div>
-                            <span className="section-eyebrow">
-                                <Target className="h-3.5 w-3.5" />
-                                Find your starting point
-                            </span>
-                            <h1 className="mt-4 text-3xl font-bold text-dark-50 sm:text-4xl lg:text-5xl">Start with the route that fits you now, not the biggest catalogue item.</h1>
-                            <p className="mt-4 max-w-3xl text-lg leading-8 text-dark-300">
-                                Answer three short questions and AdultEdu will recommend a pathway, save your starting point, and help you begin with a clearer first step.
-                            </p>
-                        </div>
-
-                        <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Why this exists</p>
-                            <div className="mt-5 space-y-3 text-sm text-dark-300">
-                                <div className="editorial-subpanel p-4">
-                                    <p className="font-semibold text-dark-100">Lower-friction starts</p>
-                                    <p className="mt-1 text-dark-400">New learners should be guided into a practical route, not left to decode the catalogue alone.</p>
-                                </div>
-                                <div className="editorial-subpanel p-4">
-                                    <p className="font-semibold text-dark-100">Baseline capture</p>
-                                    <p className="mt-1 text-dark-400">AdultEdu records your starting confidence, chosen route, and next step so progress has a clear beginning.</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+                <header className="mb-6">
+                    <h1 className="text-3xl font-bold text-dark-50 sm:text-4xl">Find the right course for you</h1>
+                    <p className="mt-3 max-w-2xl text-lg leading-8 text-dark-300">Answer three quick questions and we will suggest where to start.</p>
+                </header>
 
                 {savedOnboarding?.selectedTrack && (
                     <div className="progress-panel mb-8">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                             <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Saved starting point</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Saved starting point</p>
                                 <h2 className="mt-2 text-2xl font-semibold text-dark-50">{savedOnboarding.selectedTrack.title}</h2>
                                 <p className="mt-3 max-w-2xl text-sm leading-7 text-dark-300">
                                     {savedOnboarding.goalLabel ? `${savedOnboarding.goalLabel}. ` : ''}
@@ -508,7 +486,7 @@ export default function StartingPoint() {
                             </div>
                             <div className="flex flex-col gap-3 sm:flex-row">
                                 <Link to={`/track/${savedOnboarding.selectedTrack.slug}#topic-outline`} className="btn-secondary">
-                                    Open saved pathway
+                                    Open saved course
                                 </Link>
                                 <button type="button" onClick={handleRecommend} className="btn-ghost">
                                     Refresh recommendation
@@ -534,15 +512,15 @@ export default function StartingPoint() {
                         {(savedOnboarding.organizationTag || savedOnboarding.cohortTag || savedOnboarding.referralSource) && (
                             <div className="mt-5 grid gap-3 sm:grid-cols-3">
                                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                                    <p className="learning-stat-label">Organisation tag</p>
+                                    <p className="learning-stat-label">Group</p>
                                     <p className="mt-2 text-sm font-medium text-dark-100">{savedOnboarding.organizationTag || 'Not set'}</p>
                                 </div>
                                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                                    <p className="learning-stat-label">Cohort tag</p>
+                                    <p className="learning-stat-label">Class</p>
                                     <p className="mt-2 text-sm font-medium text-dark-100">{savedOnboarding.cohortTag || 'Not set'}</p>
                                 </div>
                                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                                    <p className="learning-stat-label">Referral source</p>
+                                    <p className="learning-stat-label">Heard about us from</p>
                                     <p className="mt-2 text-sm font-medium text-dark-100">{REFERRAL_OPTIONS.find((option) => option.key === savedOnboarding.referralSource)?.label || savedOnboarding.referralSource || 'Not set'}</p>
                                 </div>
                             </div>
@@ -550,10 +528,9 @@ export default function StartingPoint() {
                     </div>
                 )}
 
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
-                    <div className="space-y-6">
-                        <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">1. Pick your goal</p>
+                <div className="space-y-6">
+                    <section className="progress-panel" aria-label="1. What do you want to do?">
+                        <h2 className="text-xl font-semibold text-dark-50">1. What do you want to do?</h2>
                             <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                                 {GOAL_OPTIONS.map((option) => (
                                     <ChoiceCard
@@ -566,10 +543,10 @@ export default function StartingPoint() {
                                     />
                                 ))}
                             </div>
-                        </div>
+                    </section>
 
-                        <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">2. Set your confidence</p>
+                    <section className="progress-panel" aria-label="2. How confident do you feel about it?">
+                        <h2 className="text-xl font-semibold text-dark-50">2. How confident do you feel about it?</h2>
                             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
                                 {CONFIDENCE_OPTIONS.map((option) => (
                                     <ConfidenceCard
@@ -580,10 +557,10 @@ export default function StartingPoint() {
                                     />
                                 ))}
                             </div>
-                        </div>
+                    </section>
 
-                        <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">3. Choose your weekly study rhythm</p>
+                    <section className="progress-panel" aria-label="3. How much time do you have each week?">
+                        <h2 className="text-xl font-semibold text-dark-50">3. How much time do you have each week?</h2>
                             <div className="mt-4 grid gap-3 md:grid-cols-3">
                                 {WEEKLY_TIME_OPTIONS.map((option) => (
                                     <TimeCard
@@ -594,13 +571,13 @@ export default function StartingPoint() {
                                     />
                                 ))}
                             </div>
-                        </div>
+                    </section>
 
-                        <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">4. Add partner intake details if relevant</p>
+                    <details className="rounded-2xl border border-dark-800/80 px-5 py-4">
+                        <summary className="cursor-pointer text-sm font-medium text-dark-300">Did a college, library or other group send you here? (optional)</summary>
                             <div className="mt-4 grid gap-4 md:grid-cols-2">
                                 <label className="block">
-                                    <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Referral source</span>
+                                    <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">How did you hear about us?</span>
                                     <select
                                         value={referralSource}
                                         onChange={(event) => setReferralSource(event.target.value)}
@@ -613,14 +590,14 @@ export default function StartingPoint() {
                                 </label>
 
                                 <label className="block">
-                                    <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Organisation tag</span>
+                                    <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Name of the group</span>
                                     <span className="relative block">
                                         <Building2 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-dark-500" />
                                         <input
                                             type="text"
                                             value={organizationTag}
                                             onChange={(event) => setOrganizationTag(event.target.value)}
-                                            placeholder="Ealing libraries, local charity, provider name"
+                                            placeholder="For example, your library or college"
                                             className="w-full rounded-2xl border border-dark-700 bg-dark-900/80 py-3 pl-11 pr-4 text-sm text-dark-100 outline-none transition-all placeholder:text-dark-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
                                         />
                                     </span>
@@ -628,62 +605,23 @@ export default function StartingPoint() {
                             </div>
 
                             <label className="mt-4 block">
-                                <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Cohort tag</span>
+                                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Class or course name</span>
                                 <input
                                     type="text"
                                     value={cohortTag}
                                     onChange={(event) => setCohortTag(event.target.value)}
-                                    placeholder="Spring 2026, Ealing cohort A, library pilot"
+                                    placeholder="If they gave you one"
                                     className="w-full rounded-2xl border border-dark-700 bg-dark-900/80 px-4 py-3 text-sm text-dark-100 outline-none transition-all placeholder:text-dark-500 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"
                                 />
                             </label>
+                    </details>
 
-                            <p className="mt-3 text-sm leading-7 text-dark-400">These details stay lightweight on purpose. They make partner delivery and evidence exports discussable without turning this into a heavy admin intake system.</p>
-                        </div>
-                    </div>
+                    {error && <p role="alert" className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">{error}</p>}
 
-                    <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-                        <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Your intake summary</p>
-                            <div className="mt-4 space-y-4 text-sm text-dark-300">
-                                <div>
-                                    <p className="font-semibold text-dark-100">Goal</p>
-                                    <p className="mt-1 text-dark-400">{selectedGoal?.title}</p>
-                                </div>
-                                <div>
-                                    <p className="font-semibold text-dark-100">Confidence right now</p>
-                                    <p className="mt-1 text-dark-400">{CONFIDENCE_OPTIONS.find((option) => option.value === confidenceBefore)?.label}</p>
-                                </div>
-                                <div>
-                                    <p className="font-semibold text-dark-100">Weekly time</p>
-                                    <p className="mt-1 text-dark-400">{WEEKLY_TIME_OPTIONS.find((option) => option.key === weeklyTime)?.label}</p>
-                                </div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={handleRecommend}
-                                disabled={loadingRecommendation}
-                                className="btn-primary mt-6 w-full justify-center disabled:opacity-50"
-                            >
-                                {loadingRecommendation ? 'Finding your route...' : 'Get my recommendation'}
-                                <ArrowRight className="h-4 w-4" />
-                            </button>
-                        </div>
-
-                        <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Product principle</p>
-                            <div className="mt-4 flex items-start gap-3">
-                                <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-300" />
-                                <p className="text-sm leading-7 text-dark-300">Every recommendation should make the first step clearer, calmer, and more practical for the learner.</p>
-                            </div>
-                        </div>
-
-                        {error && (
-                            <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-                                {error}
-                            </div>
-                        )}
-                    </aside>
+                    <button type="button" onClick={handleRecommend} disabled={loadingRecommendation} className="btn-primary w-full justify-center px-6 py-3 text-base disabled:opacity-50 sm:w-auto">
+                        {loadingRecommendation ? 'Finding your course…' : 'Show me where to start'}
+                        <ArrowRight className="h-4 w-4" />
+                    </button>
                 </div>
 
                 {recommendation && (
@@ -691,11 +629,11 @@ export default function StartingPoint() {
                         <div className="mb-2">
                             <span className="section-eyebrow">
                                 <Compass className="h-3.5 w-3.5" />
-                                Recommended route
+                                Our suggestion
                             </span>
                             <h2 className="mt-4 text-3xl font-semibold text-dark-50">{recommendation.message}</h2>
                             <p className="mt-3 max-w-3xl text-base leading-8 text-dark-300">
-                                This recommendation does not lock you in. It is meant to reduce the friction of choosing a sensible first step.
+                                You can change your mind at any time. Every course is open to you.
                             </p>
                         </div>
 
@@ -703,26 +641,28 @@ export default function StartingPoint() {
                             pathway={recommendation.recommendedPathway}
                             featured
                             current={savedOnboarding?.selectedTrack?.slug === recommendation.recommendedPathway.slug}
+                            busy={!!savingChoice}
                             onChoose={() => persistChoice(recommendation.recommendedPathway, 'open-pathway')}
                             onDiagnostic={() => persistChoice(recommendation.recommendedPathway, 'start-diagnostic')}
                         />
 
                         {!isAuthenticated && (
                             <div className="rounded-2xl border border-primary-500/30 bg-primary-500/10 p-4 text-sm text-dark-200">
-                                Create a free account when you are ready to save a recommended route, record your starting point, or run the guided level check.
+                                Make a free account if you want to save this suggestion or take the level check.
                             </div>
                         )}
 
                         {recommendation.alternativePathways?.length > 0 && (
                             <div>
-                                <h3 className="text-xl font-semibold text-dark-50">Other sensible options</h3>
-                                <p className="mt-2 max-w-2xl text-sm leading-7 text-dark-400">If the first suggestion is not quite right, these routes still fit the goal and starting point you described.</p>
+                                <h3 className="text-xl font-semibold text-dark-50">Other good choices</h3>
+                                <p className="mt-2 max-w-2xl text-sm leading-7 text-dark-400">These also fit what you told us.</p>
                                 <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
                                     {recommendation.alternativePathways.map((pathway) => (
                                         <PathwayCard
                                             key={pathway.slug}
                                             pathway={pathway}
                                             current={savedOnboarding?.selectedTrack?.slug === pathway.slug}
+                                            busy={!!savingChoice}
                                             onChoose={() => persistChoice(pathway, 'open-pathway')}
                                         />
                                     ))}

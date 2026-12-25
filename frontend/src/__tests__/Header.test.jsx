@@ -33,7 +33,8 @@ describe('Header Component', () => {
             </MemoryRouter>
         )
         // Check for common links
-        expect(screen.getByRole('link', { name: /^Learn$/i })).toHaveAttribute('href', '/tracks#pathway-finder')
+        expect(screen.getByRole('link', { name: /^Courses$/i })).toHaveAttribute('href', '/tracks#pathway-finder')
+        expect(screen.getByRole('link', { name: /^Mock exams$/i })).toHaveAttribute('href', '/mock-exams')
         expect(screen.getByRole('link', { name: /My Progress/i })).toHaveAttribute('href', '/progress')
     })
 })

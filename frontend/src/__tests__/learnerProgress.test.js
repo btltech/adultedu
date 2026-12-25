@@ -1,3 +1,4 @@
+import { loadSavedMock, saveMock } from '../lib/mockExams'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
     LocalLearnerProgressStore,
@@ -174,6 +175,31 @@ describe('local-first learner progress', () => {
         expect(data.lessonProgress.map(({ lessonId }) => lessonId)).toEqual(['second-person'])
         expect(data.quizAttempts.map(({ id }) => id)).toEqual(['second-person'])
         expect(data.preferences).toHaveLength(1)
+        // Their activity and course place come too, without the first person's lessons.
+        expect(data.activity.length).toBeGreaterThan(0)
+        expect(data.pathwayProgress).toHaveLength(1)
+        expect(data.pathwayProgress[0].completedLessonIds).toEqual(['second-person'])
+        expect(data.pathwayProgress[0].quizAttemptCount).toBe(1)
+    })
+
+    it('does not show the last person’s unfinished mock to the next one', async () => {
+        const kept = new Map()
+        vi.stubGlobal('localStorage', { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) })
+        const store = new LocalLearnerProgressStore()
+        const mock = { id: 'maths', sections: [] }
+        saveMock({ startedAt: new Date(Date.now() - 60000).toISOString(), mock })
+        await store.markSynced('user-1')
+        await store.claimFor('user-2')
+        expect(loadSavedMock()).toBeNull()
+
+        // One that they started themselves, just before signing in, is kept.
+        await store.markSynced('user-1')
+        saveMock({ startedAt: new Date(Date.now() + 60000).toISOString(), mock })
+        await store.claimFor('user-2')
+        expect(loadSavedMock()?.mock.id).toBe('maths')
+        await store.clearAccountBoundLearningData()
+        expect(loadSavedMock()).toBeNull()
+        vi.unstubAllGlobals()
     })
 
     it('keeps everything a guest did when they sign in for the first time', async () => {

@@ -5,6 +5,7 @@ import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { checkAchievements } from './achievements.js'
 import { isCorrectOptionText } from '../lib/scoring.js'
 import { questionPicture } from '../lib/questionPicture.js'
+import { IN_PRACTICE } from '../lib/practiceQuestions.js'
 
 const router = Router()
 
@@ -52,18 +53,18 @@ router.get('/daily/challenge', requireAuth, async (req, res, next) => {
 
         // If no challenge exists for today, create one
         if (!challenge) {
-            // Select a random published, option-based question (compatible with the daily challenge UI)
-            const rows = await prisma.$queryRaw`
-                SELECT id
-                FROM questions
-                WHERE is_published = true
-                  AND type IN ('mcq', 'true_false', 'scenario')
-                  AND options IS NOT NULL
-                ORDER BY RANDOM()
-                LIMIT 1;
-            `
-
-            const randomId = rows?.[0]?.id
+            // Any question a learner could meet in practice that has options to choose from.
+            const where = {
+                ...IN_PRACTICE,
+                type: { in: ['mcq', 'true_false', 'scenario'] },
+                options: { not: null },
+                topic: { track: { isLive: true } },
+            }
+            const total = await prisma.question.count({ where })
+            const picked = total && await prisma.question.findFirst({
+                where, orderBy: { id: 'asc' }, skip: Math.floor(Math.random() * total), select: { id: true },
+            })
+            const randomId = picked?.id
             if (!randomId) {
                 return res.status(404).json({ error: 'No questions available for daily challenge' })
             }

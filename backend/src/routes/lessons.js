@@ -248,13 +248,19 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
         // Signed-in learners retain the adaptive selection from their history.
         const available = await prisma.question.count({ where: { topicId, ...IN_PRACTICE } })
         const setCount = Math.max(1, Math.ceil(available / limit))
+        const orderBy = [{ createdAt: 'desc' }, { id: 'asc' }]
+        // A guest's answers stay on their device, so they need the full order to
+        // find the first set with something new in it.
+        const order = req.query.set !== undefined && !req.user
+            ? (await prisma.question.findMany({ where: { topicId, ...IN_PRACTICE }, orderBy, select: { id: true } })).map(({ id }) => id)
+            : undefined
         const selection = strategy === 'latest' || !req.user
             ? {
                 questions: await prisma.question.findMany({
                     where: { topicId, ...IN_PRACTICE },
                     skip: (set % setCount) * limit,
                     take: limit,
-                    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+                    orderBy,
                     select: {
                         id: true,
                         type: true,
@@ -313,6 +319,7 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
             total: formattedQuestions.length,
             available,
             setCount,
+            ...(order && { order }),
             ...(selection.adaptive
                 ? {
                     adaptive: {

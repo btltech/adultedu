@@ -18,15 +18,15 @@ export default function NotFound() {
                     <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-dark-700 bg-dark-900/80 text-primary-300">
                         <SearchX className="h-8 w-8" />
                     </div>
-                    <p className="mt-6 text-xs font-semibold uppercase tracking-[0.14em] text-accent-300">Page not found</p>
+                    <p className="mt-6 text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Page not found</p>
                     <h1 className="mx-auto mt-3 max-w-2xl text-3xl font-bold text-dark-50 sm:text-4xl">We couldn't find that page.</h1>
                     <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-dark-300">
-                        It may have moved, the link may be incomplete, or the lesson may no longer be part of a pathway. The quickest recovery is to return to the main pathways catalogue.
+                        It may have moved, the link may be incomplete, or the lesson may no longer be part of a course. The quickest recovery is to return to the main courses catalogue.
                     </p>
                     <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
                         <Link to="/tracks#pathway-finder" className="btn-primary justify-center">
                             <Compass className="h-4 w-4" />
-                            Browse pathways
+                            Browse courses
                         </Link>
                         <Link to="/" className="btn-secondary justify-center">
                             <Home className="h-4 w-4" />

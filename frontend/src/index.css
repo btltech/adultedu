@@ -483,8 +483,8 @@ p {
   }
 
   .learning-stat-label {
-    @apply text-[11px] font-semibold uppercase text-dark-500;
-    letter-spacing: 0.14em;
+    @apply text-xs font-semibold uppercase text-dark-500;
+    letter-spacing: 0.08em;
   }
 
   .learning-stat-value {
@@ -493,8 +493,8 @@ p {
   }
 
   .section-eyebrow {
-    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase text-accent-300;
-    letter-spacing: 0.14em;
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase text-accent-300;
+    letter-spacing: 0.08em;
   }
 
   .btn-ghost {

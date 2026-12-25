@@ -46,8 +46,8 @@ export default function Header() {
             || location.pathname.startsWith('/topic/')
             || location.pathname.startsWith('/lesson/')
             || location.pathname.startsWith('/practice/')
+        if (path === '/mock-exams') return location.pathname.startsWith('/mock-exams')
             || location.pathname === '/life-in-the-uk-test'
-            || location.pathname.startsWith('/mock-exams')
         if (path === '/progress') return location.pathname === '/progress'
         if (path === '/start') return location.pathname === '/start'
         if (path === '/admin') return location.pathname.startsWith('/admin')
@@ -55,7 +55,8 @@ export default function Header() {
     }
 
     const navLinks = [
-        { to: '/tracks#pathway-finder', activePath: '/tracks', label: 'Learn' },
+        { to: '/tracks#pathway-finder', activePath: '/tracks', label: 'Courses' },
+        { to: '/mock-exams', label: 'Mock exams' },
         { to: '/progress', label: 'My Progress' },
     ]
 
@@ -85,13 +86,13 @@ export default function Header() {
                     </Link>
 
                     {/* Nav — desktop */}
-                    <nav className="hidden md:flex items-center gap-7 ml-10">
+                    <nav className="hidden md:flex items-center gap-6 ml-8">
                         {navLinks.map(link => (
                             <Link
                                 key={link.to}
                                 to={link.to}
                                 aria-current={isActive(link.activePath || link.to) ? 'page' : undefined}
-                                className={`text-sm font-medium transition-colors ${isActive(link.activePath || link.to) ? 'text-white' : 'text-dark-400 hover:text-dark-200'
+                                className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${isActive(link.activePath || link.to) ? 'text-white' : 'text-dark-300 hover:text-dark-100'
                                     }`}
                             >
                                 {link.label}
@@ -102,7 +103,7 @@ export default function Header() {
                                 key={link.to}
                                 to={link.to}
                                 aria-current={isActive(link.to) ? 'page' : undefined}
-                                className={`text-sm font-medium transition-colors ${isActive(link.to) ? 'text-white' : 'text-dark-400 hover:text-dark-200'
+                                className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${isActive(link.to) ? 'text-white' : 'text-dark-300 hover:text-dark-100'
                                     }`}
                             >
                                 {link.label}
@@ -112,7 +113,7 @@ export default function Header() {
                             <Link
                                 to={adminLink.to}
                                 aria-current={isActive('/admin') ? 'page' : undefined}
-                                className={`text-sm font-medium transition-colors ${isActive('/admin') ? 'text-accent-400' : 'text-accent-500/70 hover:text-accent-400'
+                                className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${isActive('/admin') ? 'text-accent-400' : 'text-accent-500/70 hover:text-accent-400'
                                     }`}
                             >
                                 {adminLink.label}
@@ -135,7 +136,7 @@ export default function Header() {
                                     type="button"
                                     onClick={handleLogout}
                                     disabled={loggingOut}
-                                    className="hidden md:block text-sm font-medium text-dark-300 hover:text-dark-100 transition-colors px-2"
+                                    className="hidden min-h-11 items-center whitespace-nowrap px-2 text-base font-medium text-dark-300 transition-colors hover:text-dark-100 md:inline-flex"
                                 >
                                     {loggingOut ? 'Saving…' : 'Log out'}
                                 </button>
@@ -145,13 +146,13 @@ export default function Header() {
                                 <Link
                                     to="/login"
                                     state={loginState}
-                                    className="hidden md:block text-sm font-medium text-dark-300 hover:text-dark-100 transition-colors px-2"
+                                    className="hidden min-h-11 items-center whitespace-nowrap px-2 text-base font-medium text-dark-300 transition-colors hover:text-dark-100 md:inline-flex"
                                 >
                                     Log in
                                 </Link>
                                 <Link
                                     to="/tracks#pathway-finder"
-                                    className="hidden md:block btn-primary text-sm px-4 py-1.5"
+                                    className="hidden md:inline-flex btn-primary whitespace-nowrap px-4 py-2 text-base"
                                 >
                                     Start learning
                                 </Link>
@@ -196,7 +197,7 @@ export default function Header() {
                                 key={link.to}
                                 to={link.to}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className={`block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive(link.activePath || link.to)
+                                className={`block px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive(link.activePath || link.to)
                                     ? 'bg-primary-500/20 text-primary-400'
                                     : 'text-dark-300 hover:bg-dark-800 hover:text-dark-100'
                                     }`}
@@ -209,7 +210,7 @@ export default function Header() {
                                 key={link.to}
                                 to={link.to}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className={`block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive(link.to)
+                                className={`block px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive(link.to)
                                     ? 'bg-primary-500/20 text-primary-400'
                                     : 'text-dark-300 hover:bg-dark-800 hover:text-dark-100'
                                     }`}
@@ -221,7 +222,7 @@ export default function Header() {
                             <Link
                                 to={adminLink.to}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className={`block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${isActive('/admin')
+                                className={`block px-4 py-3 rounded-lg text-base font-medium transition-colors ${isActive('/admin')
                                     ? 'bg-emerald-500/20 text-emerald-400'
                                     : 'text-emerald-500/80 hover:bg-dark-800 hover:text-emerald-400'
                                     }`}
@@ -240,7 +241,7 @@ export default function Header() {
                                         if (result?.success) setMobileMenuOpen(false)
                                     }}
                                     disabled={loggingOut}
-                                    className="block w-full text-left px-4 py-2 text-sm font-medium text-red-400 hover:bg-dark-800 rounded-lg transition-colors"
+                                    className="block w-full text-left px-4 py-3 text-base font-medium text-red-400 hover:bg-dark-800 rounded-lg transition-colors"
                                 >
                                     {loggingOut ? 'Saving progress…' : 'Log out'}
                                 </button>
@@ -250,7 +251,7 @@ export default function Header() {
                                         to="/login"
                                         state={loginState}
                                         onClick={() => setMobileMenuOpen(false)}
-                                        className="block px-4 py-2 text-sm font-medium text-dark-300 hover:bg-dark-800 hover:text-dark-100 rounded-lg transition-colors"
+                                        className="block px-4 py-3 text-base font-medium text-dark-300 hover:bg-dark-800 hover:text-dark-100 rounded-lg transition-colors"
                                     >
                                         Log in
                                     </Link>

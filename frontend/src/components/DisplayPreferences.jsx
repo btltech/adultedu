@@ -99,7 +99,7 @@ export default function DisplayPreferences({ isOpen, onClose }) {
             aria-labelledby="display-preferences-title"
         >
             <div className="flex items-center justify-between">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Accessibility</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Accessibility</p>
                 <button
                     type="button"
                     onClick={onClose}

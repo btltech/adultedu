@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowRight, Award, BookOpenCheck, CheckCircle2, Clock3, Layers3, Lock, PlayCircle, ShieldCheck, Target } from 'lucide-react'
+import { ArrowRight, Award, CheckCircle2, Lock, Target } from 'lucide-react'
 import { getTrack, getProgressDetail, recordOnboardingOutcome, getUserMessage } from '../lib/api'
 import NotFound from './NotFound'
 import { formatLessonTime } from '../lib/studyTime'
@@ -33,10 +33,12 @@ function getNextStepHref(nextStep) {
     return null
 }
 
-function TopicCard({ topic, index, trackSlug, progress }) {
+function TopicCard({ topic, index, progress }) {
     const lessonsCount = topic.lessons?.length || 0
-    const hasContent = lessonsCount > 0 || topic.questionCount > 0
+    const questionCount = topic.questionCount || 0
+    const hasContent = lessonsCount > 0 || questionCount > 0
     const outcomes = Array.isArray(topic.outcomes) ? topic.outcomes.slice(0, 2) : []
+    const level = topic.ukLevel?.code || (typeof topic.ukLevel === 'string' ? topic.ukLevel : null)
 
     const CardWrapper = hasContent ? Link : 'div'
     const cardProps = hasContent ? { to: `/topic/${topic.id}` } : {}
@@ -44,66 +46,40 @@ function TopicCard({ topic, index, trackSlug, progress }) {
     return (
         <CardWrapper
             {...cardProps}
-            className={`topic-panel group flex gap-4 ${!hasContent ? 'opacity-55 cursor-not-allowed' : ''}`}
+            className={`group flex items-center gap-4 rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4 transition-colors sm:p-5 ${hasContent ? 'hover:border-primary-400' : 'cursor-not-allowed opacity-55'}`}
         >
-            <div className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center font-semibold ${hasContent ? 'bg-primary-500/20 text-primary-400' : 'bg-dark-700 text-dark-500'
-                }`}>
+            <span className={`flex h-10 w-10 flex-shrink-0 items-center justify-center self-start rounded-xl font-semibold ${hasContent ? 'bg-primary-500/20 text-primary-300' : 'bg-dark-700 text-dark-500'}`}>
                 {index + 1}
-            </div>
+            </span>
 
-            <div className="flex-grow min-w-0">
-                <div className="flex items-start justify-between gap-4 mb-2">
-                    <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">
-                            Topic {index + 1}
-                        </p>
-                        <h3 className="mt-1 text-lg font-semibold text-dark-50 group-hover:text-primary-300">
-                            {topic.title}
-                        </h3>
-                    </div>
-                    <span className="badge badge-neutral flex-shrink-0">
-                        {topic.ukLevel?.code || topic.ukLevel || 'N/A'}
-                    </span>
-                </div>
-
-                <p className="text-dark-300 text-sm mb-4 line-clamp-2">
-                    {topic.description}
+            <div className="min-w-0 flex-grow">
+                <h3 className="text-lg font-semibold text-dark-50 group-hover:text-primary-300">{topic.title}</h3>
+                {topic.description && <p className="mt-1 text-sm leading-6 text-dark-300">{topic.description}</p>}
+                {outcomes.length > 0 && (
+                    <ul className="mt-2 space-y-1 text-sm leading-6 text-dark-300">
+                        {outcomes.map((outcome) => (
+                            <li key={outcome.code} className="flex gap-2">
+                                <CheckCircle2 className="mt-1 h-4 w-4 flex-shrink-0 text-accent-300" aria-hidden="true" />
+                                <span className="line-clamp-2">{outcome.description}</span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <p className="mt-2 text-sm text-dark-400">
+                    {[`${lessonsCount} lesson${lessonsCount === 1 ? '' : 's'}`, `${questionCount} question${questionCount === 1 ? '' : 's'}`, level && String(level).replace(/^E(?=\d)/, 'Entry Level ').replace(/^L(?=\d)/, 'Level ')].filter(Boolean).join(' · ')}
                 </p>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-2xl border border-dark-800/70 bg-dark-900/70 p-3">
-                        <p className="text-[11px] uppercase tracking-[0.14em] text-dark-500">Learning load</p>
-                        <p className="mt-2 text-sm text-dark-200">{lessonsCount} lessons and {topic.questionCount || 0} questions</p>
-                    </div>
-                    <div className="rounded-2xl border border-dark-800/70 bg-dark-900/70 p-3">
-                        <p className="text-[11px] uppercase tracking-[0.14em] text-dark-500">Outcomes</p>
-                        {outcomes.length > 0 ? (
-                            <ul className="mt-2 space-y-2 text-sm text-dark-300">
-                                {outcomes.map((outcome) => (
-                                    <li key={outcome.code} className="flex gap-2">
-                                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-300" />
-                                        <span className="line-clamp-2">{outcome.description}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="mt-2 text-sm text-dark-400">Structured practice and mastery tracking included.</p>
-                        )}
-                    </div>
-                </div>
 
                 {progress && (
                     <div className="mt-3">
-                        <div className="flex justify-between text-xs mb-1">
-                            <span className={progress.percentage >= 80 ? "text-emerald-500 font-medium" : "text-dark-400"}>
-                                {progress.percentage >= 80 ? 'Mastered' : `${progress.percentage}% Mastery`}
+                        <div className="mb-1 flex justify-between text-xs">
+                            <span className={progress.percentage >= 80 ? 'font-medium text-emerald-500' : 'text-dark-400'}>
+                                {progress.percentage >= 80 ? 'Mastered' : `${progress.percentage}% mastered`}
                             </span>
                             <span className="text-dark-500">{progress.correctCount}/{progress.totalQuestions} correct</span>
                         </div>
-                        <div className="h-1.5 w-full bg-dark-700 rounded-full overflow-hidden">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-dark-700">
                             <div
-                                className={`h-full rounded-full transition-all duration-500 ${progress.percentage >= 80 ? 'bg-emerald-500' : 'bg-primary-500'
-                                    }`}
+                                className={`h-full rounded-full transition-all duration-500 ${progress.percentage >= 80 ? 'bg-emerald-500' : 'bg-primary-500'}`}
                                 style={{ width: `${progress.percentage}%` }}
                             />
                         </div>
@@ -111,13 +87,9 @@ function TopicCard({ topic, index, trackSlug, progress }) {
                 )}
             </div>
 
-            <div className="flex-shrink-0 self-center">
-                {hasContent ? (
-                    <PlayCircle className="h-5 w-5 text-primary-300" />
-                ) : (
-                    <Lock className="h-5 w-5 text-dark-500" />
-                )}
-            </div>
+            {hasContent
+                ? <ArrowRight className="h-5 w-5 flex-shrink-0 text-primary-300" aria-hidden="true" />
+                : <Lock className="h-5 w-5 flex-shrink-0 text-dark-500" aria-hidden="true" />}
         </CardWrapper>
     )
 }
@@ -162,7 +134,7 @@ export default function TrackDetail() {
             } catch (err) {
                 // See Lesson.jsx: only a 404 means the pathway is really gone.
                 if (err.status === 404) setMissing(true)
-                else setError(getUserMessage(err, "We couldn't load this pathway."))
+                else setError(getUserMessage(err, "We couldn't load this course."))
             } finally {
                 setLoading(false)
             }
@@ -227,10 +199,9 @@ export default function TrackDetail() {
         return (
             <div className="py-12">
                 <div className="container-app">
-                    <div className="skeleton h-8 w-64 mb-4" />
-                    <div className="skeleton h-4 w-96 mb-8" />
-                    <div className="skeleton h-32 w-full mb-4" />
-                    <div className="skeleton h-32 w-full" />
+                    <div className="skeleton mb-6 h-5 w-64 max-w-full" />
+                    <div className="skeleton mb-8 h-96 w-full rounded-3xl" />
+                    {[1, 2, 3, 4].map((item) => <div key={item} className="skeleton mb-3 h-28 w-full rounded-2xl" />)}
                 </div>
             </div>
         )
@@ -242,7 +213,7 @@ export default function TrackDetail() {
         return (
             <div className="py-12">
                 <div className="container-app text-center">
-                    <h1 className="text-2xl font-bold text-dark-50 mb-4">We couldn't load this pathway</h1>
+                    <h1 className="text-2xl font-bold text-dark-50 mb-4">We couldn't load this course</h1>
                     <p className="text-dark-400 mb-6">{error || 'Something went wrong. Please try again.'}</p>
                     <Link to="/tracks#pathway-finder" className="btn-primary">
                         View all tracks
@@ -266,6 +237,7 @@ export default function TrackDetail() {
     const topicsTotal = progressData?.topics?.length ?? 0
     const certificate = progressData?.certificate
     const pathwayGuidance = getPathwayGuidance(track)
+    const nextCourses = pathwayGuidance.nextSteps.filter((nextStep) => getNextStepHref(nextStep) && nextStep.slug !== slug)
     const savedOutcome = user?.onboarding?.completedTrack?.slug === slug ? user.onboarding : null
     const isSavedStartingPathway = user?.onboarding?.selectedTrack?.slug === slug
     const baselineConfidence = Number(user?.onboarding?.confidenceBefore || 0) || null
@@ -289,7 +261,7 @@ export default function TrackDetail() {
             setOutcomeSaved(true)
             await checkAuth()
         } catch (err) {
-            setOutcomeError(err.message || 'Unable to save pathway outcome right now.')
+            setOutcomeError(err.message || 'Unable to save course outcome right now.')
         } finally {
             setSavingOutcome(false)
         }
@@ -306,176 +278,50 @@ export default function TrackDetail() {
             />
 
             <div className="container-app">
-                <nav className="mb-6 text-sm">
-                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Pathways</Link>
+                <nav className="mb-6 text-sm" aria-label="Breadcrumb">
+                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Courses</Link>
                     <span className="mx-2 text-dark-600">/</span>
                     <span className="text-dark-200">{track.title}</span>
                 </nav>
 
-                <div className="marketing-shell mb-8 px-6 py-8 sm:px-8 sm:py-10 lg:px-10">
-                    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)] lg:items-start">
-                        <div className="flex-grow">
-                            <span className="section-eyebrow">
-                                <Layers3 className="h-3.5 w-3.5" />
-                                Learning pathway
-                            </span>
-
-                            <div className="mt-4 flex flex-wrap gap-2">
-                                {track.frameworks.map(f => (
-                                    <span key={f.slug} className="badge badge-primary">{f.title}</span>
-                                ))}
-                            </div>
-
-                            <h1 className="mt-4 text-3xl lg:text-5xl font-bold text-dark-50 mb-4">
-                                {track.title}
-                            </h1>
-                            <p className="text-dark-300 text-lg max-w-2xl mb-6 leading-8">
-                                {track.description}
+                <div className="marketing-shell mb-8 px-5 py-7 sm:px-8 sm:py-9">
+                    <div className="relative z-10 grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)] lg:items-start">
+                        <div>
+                            <h1 className="text-3xl font-bold text-dark-50 lg:text-5xl">{track.title}</h1>
+                            <p className="mt-4 max-w-2xl text-lg leading-8 text-dark-300">{track.description}</p>
+                            <p className="mt-4 text-dark-200">
+                                {track.topics.length} topics · {totalLessons} lessons · {totalQuestions} questions
                             </p>
+                            <p className="mt-1 text-sm text-dark-400">About {lessonTime} of lessons, or {expectedStudyTime} with the practice.</p>
 
-                            <a href="#topic-outline" className="btn-primary mb-6 inline-flex">
-                                View topics and start learning
-                                <ArrowRight className="h-4 w-4" />
-                            </a>
-
-                            <div className="mb-6 rounded-2xl border border-accent-500/25 bg-accent-500/10 p-4 text-sm leading-7 text-dark-200">
-                                <div className="flex items-start gap-3">
-                                    <ShieldCheck className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-300" />
-                                    <p>
-                                        AdultEdu is an independent practice platform. This pathway can support revision and confidence, but it is not a formal qualification or an official exam-board product.
-                                    </p>
-                                </div>
+                            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                                {recommendedTopic && (
+                                    <Link to={`/topic/${recommendedTopic.id}`} className="btn-primary px-6 py-3 text-base">
+                                        {progressPercent ? 'Carry on with' : 'Start with'} {recommendedTopic.title}
+                                        <ArrowRight className="h-4 w-4 flex-shrink-0" />
+                                    </Link>
+                                )}
+                                {slug === 'life-in-the-uk-test' && <Link to="/life-in-the-uk-test" className="btn-secondary px-6 py-3 text-base">Take the free mock test</Link>}
+                                {MOCK_COURSES.has(slug) && <Link to={`/mock-exams?course=${slug}`} className="btn-secondary px-6 py-3 text-base">See the timed mock exams</Link>}
                             </div>
 
                             {isSavedStartingPathway && (
-                                <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary-500/30 bg-primary-500/10 px-4 py-2 text-sm font-medium text-primary-200">
-                                    <Target className="h-4 w-4" />
-                                    This is the pathway saved in your starting-point plan.
-                                </div>
+                                <p className="mt-5 flex items-center gap-2 text-sm text-primary-200">
+                                    <Target className="h-4 w-4" aria-hidden="true" />
+                                    This is the course you saved as your starting point.
+                                </p>
                             )}
-
-                            <div className="mb-6 grid gap-4 xl:grid-cols-3">
-                                <div className="rounded-3xl border border-dark-800/80 bg-dark-950/45 p-5">
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Who this is for</p>
-                                    <p className="mt-3 text-sm leading-7 text-dark-300">{pathwayGuidance.audience}</p>
-                                </div>
-                                <div className="rounded-3xl border border-dark-800/80 bg-dark-950/45 p-5">
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">What this helps with</p>
-                                    <ul className="mt-3 space-y-2 text-sm text-dark-300">
-                                        {pathwayGuidance.outcomes.slice(0, 3).map((outcome) => (
-                                            <li key={outcome} className="flex gap-2">
-                                                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-accent-300" />
-                                                <span>{outcome}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                                <div className="rounded-3xl border border-dark-800/80 bg-dark-950/45 p-5">
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">What this leads to next</p>
-                                    <ul className="mt-3 space-y-3 text-sm text-dark-300">
-                                        {pathwayGuidance.nextSteps.slice(0, 3).map((nextStep) => {
-                                            const href = getNextStepHref(nextStep)
-                                            const body = (
-                                                <>
-                                                    <span className="font-medium text-dark-100">{nextStep.title}</span>
-                                                    {nextStep.description && <span className="mt-1 block text-dark-400">{nextStep.description}</span>}
-                                                </>
-                                            )
-
-                                            return (
-                                                <li key={nextStep.title} className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-3">
-                                                    {href ? (
-                                                        <Link to={href} className="block transition-colors hover:text-primary-200">
-                                                            {body}
-                                                        </Link>
-                                                    ) : body}
-                                                </li>
-                                            )
-                                        })}
-                                    </ul>
-                                </div>
-                            </div>
-
-                            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Lesson time</p>
-                                    <p className="learning-stat-value">{lessonTime}</p>
-                                    <p className="mt-2 text-sm text-dark-400 flex items-center gap-2"><Clock3 className="h-4 w-4 text-accent-300" /> Based on published lessons</p>
-                                </div>
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Full study</p>
-                                    <p className="learning-stat-value">{expectedStudyTime}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Lessons plus current practice bank</p>
-                                </div>
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Topics</p>
-                                    <p className="learning-stat-value">{track.topics.length}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Structured topic sequence</p>
-                                </div>
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Lessons</p>
-                                    <p className="learning-stat-value">{totalLessons}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Published lesson content</p>
-                                </div>
-                                <div className="learning-stat">
-                                    <p className="learning-stat-label">Practice</p>
-                                    <p className="learning-stat-value">{totalQuestions}</p>
-                                    <p className="mt-2 text-sm text-dark-400">Question-led revision</p>
-                                </div>
-                            </div>
                         </div>
 
-                        <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Recommended next step</p>
-                            <h2 className="mt-3 text-2xl font-semibold text-dark-50">Find your starting level and keep the route legible.</h2>
-                            <p className="mt-3 text-sm leading-7 text-dark-300">
-                                The diagnostic helps place learners quickly, and this page keeps the route clear: who it is for, what it supports, and what a sensible next step could be.
-                            </p>
-
-                            {recommendedTopic && (
-                                <div className="mt-6 rounded-2xl border border-primary-500/25 bg-primary-500/10 p-4 text-sm text-dark-200">
-                                    <p className="font-semibold text-primary-300">Suggested next topic</p>
-                                    <p className="mt-2 leading-7 text-dark-300">{recommendedTopic.title} is the clearest next step based on the current course order and your visible progress.</p>
-                                    <Link to={`/topic/${recommendedTopic.id}`} className="btn-secondary mt-4 w-full justify-center">
-                                        Open suggested topic
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Link>
-                                </div>
-                            )}
-
-                            {slug === 'life-in-the-uk-test' && (
-                                <div className="mt-6 rounded-2xl border border-accent-500/25 bg-accent-500/10 p-4 text-sm text-dark-200">
-                                    <p className="font-semibold text-accent-300">Free public mock test</p>
-                                    <p className="mt-2 leading-7 text-dark-300">Anyone can take a mixed Life in the UK practice test without signing in.</p>
-                                    <Link to="/life-in-the-uk-test" className="btn-primary mt-4 w-full justify-center">
-                                        Take free practice test
-                                        <PlayCircle className="h-4 w-4" />
-                                    </Link>
-                                </div>
-                            )}
-
-                            {MOCK_COURSES.has(slug) && (
-                                <div className="mt-6 rounded-2xl border border-accent-500/25 bg-accent-500/10 p-4 text-sm text-dark-200">
-                                    <p className="font-semibold text-accent-300">Timed mock exams</p>
-                                    <p className="mt-2 leading-7 text-dark-300">Practise against the clock when you have covered the topics. Every answer is explained at the end.</p>
-                                    <Link to={`/mock-exams?course=${slug}`} className="btn-secondary mt-4 w-full justify-center">
-                                        See the mock exams
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Link>
-                                </div>
-                            )}
-
-                            <button
-                                type="button"
-                                onClick={handleStartDiagnostic}
-                                className="btn-primary mt-6 w-full justify-center"
-                            >
-                                Start Diagnostic
-                                <ArrowRight className="h-4 w-4" />
-                            </button>
+                        <div className="space-y-5">
+                            <div className="editorial-panel">
+                                <h2 className="text-lg font-semibold text-dark-50">Not sure where to begin?</h2>
+                                <p className="mt-2 text-sm leading-6 text-dark-300">Take a short level check and we will suggest a starting level.{!isAuthenticated && ' You need a free account, so we can save the result.'}</p>
+                                <button type="button" onClick={handleStartDiagnostic} className="btn-secondary mt-4 w-full justify-center">Check my level</button>
+                            </div>
 
                             {progressPercent !== null && (
-                                <div className="progress-panel mt-6 space-y-3">
+                                <div className="progress-panel space-y-3">
                                     <div className="flex items-center justify-between">
                                         <span className="text-sm font-semibold text-dark-100">Your progress</span>
                                         {trackMastered && (
@@ -509,15 +355,15 @@ export default function TrackDetail() {
                             )}
 
                             {trackMastered && isAuthenticated && (
-                                <form onSubmit={handleSaveOutcome} className="progress-panel mt-6 space-y-4">
+                                <form onSubmit={handleSaveOutcome} className="progress-panel space-y-4">
                                     <div>
-                                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Progression record</p>
-                                        <h3 className="mt-2 text-lg font-semibold text-dark-50">Record what this pathway led to next.</h3>
-                                        <p className="mt-2 text-sm leading-7 text-dark-300">This keeps the learner record useful for you and creates lightweight evidence for provider or partner conversations.</p>
+                                        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Well done</p>
+                                        <h3 className="mt-2 text-lg font-semibold text-dark-50">What will you do next?</h3>
+                                        <p className="mt-2 text-sm leading-7 text-dark-300">This is optional. It is saved with your progress.</p>
                                     </div>
 
                                     <div>
-                                        <p className="text-sm font-semibold text-dark-100">Confidence after this pathway</p>
+                                        <p className="text-sm font-semibold text-dark-100">How confident do you feel now? (1 is low, 5 is high)</p>
                                         <div className="mt-3 grid grid-cols-5 gap-2">
                                             {[1, 2, 3, 4, 5].map((value) => (
                                                 <button
@@ -534,12 +380,12 @@ export default function TrackDetail() {
                                             ))}
                                         </div>
                                         {baselineConfidence ? (
-                                            <p className="mt-2 text-xs text-dark-500">Baseline confidence at onboarding: {baselineConfidence}/5</p>
+                                            <p className="mt-2 text-xs text-dark-500">When you started, you said {baselineConfidence} out of 5.</p>
                                         ) : null}
                                     </div>
 
                                     <div>
-                                        <p className="text-sm font-semibold text-dark-100">What does this lead to next?</p>
+                                        <p className="text-sm font-semibold text-dark-100">Your next step</p>
                                         <div className="mt-3 space-y-3">
                                             {pathwayGuidance.nextSteps.map((nextStep) => {
                                                 const value = getNextStepValue(nextStep)
@@ -565,11 +411,11 @@ export default function TrackDetail() {
 
                                     {(savedOutcome || outcomeSaved) && (
                                         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
-                                            <p className="font-semibold">Outcome recorded</p>
+                                            <p className="font-semibold">Saved</p>
                                             <p className="mt-2 leading-7 text-emerald-100/90">
                                                 {savedOutcome?.confidenceChange !== null && savedOutcome?.confidenceChange !== undefined
                                                     ? `Confidence change saved: ${savedOutcome.confidenceChange > 0 ? '+' : ''}${savedOutcome.confidenceChange}.`
-                                                    : 'This pathway now has a saved confidence-after and next-step choice.'}
+                                                    : 'Your answers have been saved.'}
                                             </p>
                                         </div>
                                     )}
@@ -585,46 +431,49 @@ export default function TrackDetail() {
                                         disabled={savingOutcome || !nextStepChoice}
                                         className="btn-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-60"
                                     >
-                                        {savingOutcome ? 'Saving progression record...' : 'Save progression outcome'}
+                                        {savingOutcome ? 'Saving…' : 'Save'}
                                         <ArrowRight className="h-4 w-4" />
                                     </button>
                                 </form>
                             )}
 
-                            {progressPercent === null && (
-                                <div className="mt-6 rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4 text-sm leading-7 text-dark-300">
-                                    Your progress is 0%. Open the suggested topic and start a lesson or practice set now. A diagnostic is optional and requires an account because it saves a named placement record.
-                                </div>
-                            )}
                         </div>
                     </div>
                 </div>
 
                 <div id="topic-outline" className="scroll-mt-24">
-                    <div className="mb-6 flex items-end justify-between gap-4">
-                        <div>
-                            <span className="section-eyebrow">
-                                <BookOpenCheck className="h-3.5 w-3.5" />
-                                Pathway outline
-                            </span>
-                            <h2 className="mt-3 text-2xl font-bold text-dark-50">Topics and outcomes</h2>
-                        </div>
-                        <p className="max-w-xl text-sm text-dark-400 text-right">
-                            Each topic includes lessons, question coverage, and mastery tracking so the learning path feels deliberate.
-                        </p>
-                    </div>
-                    <div className="space-y-4">
+                    <h2 className="mb-5 text-2xl font-bold text-dark-50">Topics</h2>
+                    <div className="space-y-3">
                         {track.topics.map((topic, index) => (
                             <TopicCard
                                 key={topic.id}
                                 topic={topic}
                                 index={index}
-                                trackSlug={slug}
                                 progress={progressData?.topics?.find(t => t.id === topic.id)}
                             />
                         ))}
                     </div>
                 </div>
+
+                <section className="mt-10 grid gap-8 text-dark-300 md:grid-cols-2" aria-label="About this course">
+                    <div>
+                        <h2 className="text-xl font-semibold text-dark-50">Who it is for</h2>
+                        <p className="mt-2 leading-7">{pathwayGuidance.audience}</p>
+                        <p className="mt-4 text-sm leading-6 text-dark-400">AdultEdu is independent. This course helps you learn and prepare. It is not a qualification, and no exam board has approved it.</p>
+                    </div>
+                    {nextCourses.length > 0 && (
+                        <div>
+                            <h2 className="text-xl font-semibold text-dark-50">What to do next</h2>
+                            <ul className="mt-2 space-y-1">
+                                {nextCourses.map((nextStep) => (
+                                    <li key={nextStep.title}>
+                                        <Link to={getNextStepHref(nextStep)} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary-300 hover:text-primary-200">{nextStep.title}<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </section>
             </div>
         </div>
     )

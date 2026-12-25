@@ -82,7 +82,7 @@ function StartScreen({ onStart, starting, error }) {
 function Breadcrumb() {
     return (
         <nav className="mb-4 text-sm" aria-label="Breadcrumb">
-            <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Pathways</Link>
+            <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Courses</Link>
             <span className="mx-2 text-dark-600">/</span>
             <Link to="/track/life-in-the-uk-test" className="text-dark-400 hover:text-dark-200">Life in the UK</Link>
             <span className="mx-2 text-dark-600">/</span>
@@ -117,8 +117,12 @@ export default function LifeInUkTest() {
     const chosenCount = questions.filter(({ id }) => selectedAnswers[id] !== undefined).length
     const doneCount = isExam ? chosenCount : Object.keys(results).length
     const correctCount = Object.values(results).filter((entry) => entry.isCorrect).length
-    const passMark = data?.passMark ?? Math.ceil(DEFAULT_LIMIT * 0.75)
-    const hasPassed = correctCount >= passMark
+    // A question withdrawn during the test has no mark, so it does not count.
+    const marked = useMemo(() => (finished ? questions.filter(({ id }) => results[id]) : questions), [finished, questions, results])
+    const withdrawn = questions.length - marked.length
+    const fullPassMark = data?.passMark ?? Math.ceil(DEFAULT_LIMIT * 0.75)
+    const passMark = withdrawn ? Math.ceil((fullPassMark * marked.length) / questions.length) : fullPassMark
+    const hasPassed = marked.length > 0 && correctCount >= passMark
     const isLast = currentIndex === questions.length - 1
     // Time is up or Finish was pressed, but the marks have not arrived yet.
     const locked = timeExpired || marking
@@ -217,7 +221,7 @@ export default function LifeInUkTest() {
 
     const topicBreakdown = useMemo(() => {
         const map = new Map()
-        for (const question of questions) {
+        for (const question of marked) {
             const title = question.topic?.title || 'Mixed topic'
             const entry = map.get(title) || { id: question.topic?.id || null, title, total: 0, correct: 0 }
             entry.total += 1
@@ -225,7 +229,7 @@ export default function LifeInUkTest() {
             map.set(title, entry)
         }
         return [...map.values()].sort((left, right) => (left.correct / left.total) - (right.correct / right.total))
-    }, [questions, results])
+    }, [marked, results])
 
     const handleSelectAnswer = useCallback((index) => {
         if (!currentQuestion || currentResult || locked || finished) return
@@ -295,7 +299,7 @@ export default function LifeInUkTest() {
 
     const minutesLeft = Math.ceil(remainingSeconds / 60)
     const warning = TIME_WARNINGS.find((minutes) => remainingSeconds <= minutes * 60 && remainingSeconds > minutes * 60 - 30)
-    const unanswered = questions.length - chosenCount
+    const unanswered = marked.filter(({ id }) => selectedAnswers[id] === undefined).length
 
     return (
         <div className="py-6 pb-52 sm:py-10 sm:pb-40">
@@ -315,7 +319,8 @@ export default function LifeInUkTest() {
                                 </div>
                                 <div>
                                     <h2 className="text-2xl font-semibold text-dark-50">{hasPassed ? 'You passed this practice test' : 'Not a pass yet'}</h2>
-                                    <p className="mt-2 text-lg text-dark-100">{correctCount} out of {questions.length} right. You need {passMark}.</p>
+                                    <p className="mt-2 text-lg text-dark-100">{correctCount} out of {marked.length} right. You need {passMark}.</p>
+                                    {withdrawn > 0 && <p className="mt-2 text-sm text-dark-300">{withdrawn} {withdrawn === 1 ? 'question was' : 'questions were'} withdrawn during the test, so {withdrawn === 1 ? 'it does' : 'they do'} not count.</p>}
                                     {isExam && unanswered > 0 && (
                                         <p className="mt-2 text-sm text-dark-300">
                                             {timeExpired ? 'Time ran out. ' : ''}{unanswered} {unanswered === 1 ? 'question was' : 'questions were'} not answered.
@@ -357,7 +362,9 @@ export default function LifeInUkTest() {
                             result={currentResult}
                             locked={locked}
                             reportContext={{ surface: 'life-in-uk-mock-test', trackSlug: TRACK_SLUG }}
-                        />
+                        >
+                            {finished && !currentResult && <span className="text-sm text-dark-300">This question has been withdrawn, so it does not count.</span>}
+                        </MockQuestion>
                         <p className="mt-4 hidden text-sm text-dark-400 md:block">Keyboard: 1 to 4 chooses an answer, Enter continues, and the arrow keys change question.</p>
                     </div>
 

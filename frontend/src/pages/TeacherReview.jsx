@@ -49,9 +49,21 @@ function NameForm({ initialName, onSaved, onCancel }) {
     )
 }
 
+function ReadingTextNote({ question }) {
+    if (!question.readingText) return null
+    return (
+        <details open className="mb-5 rounded-xl border border-dark-700 p-4">
+            <summary className="cursor-pointer text-sm font-semibold text-dark-300">Reading text for this question</summary>
+            <p className="mt-3 text-sm leading-6 text-dark-400">Several questions in a mock exam share this text, so it cannot be changed here. If something in it is wrong, pass the question to the admin.</p>
+            <p className="mt-3 max-h-96 overflow-y-auto whitespace-pre-wrap break-words leading-7 text-dark-200">{question.readingText}</p>
+        </details>
+    )
+}
+
 function QuestionView({ question }) {
     return (
         <>
+            <ReadingTextNote question={question} />
             <p className="whitespace-pre-wrap break-words text-xl leading-8 text-dark-50">{question.prompt}</p>
             {question.options && (
                 <ol className="mt-5 space-y-2">
@@ -85,6 +97,7 @@ function QuestionEdit({ question, draft, setDraft }) {
     const set = (changes) => setDraft((current) => ({ ...current, ...changes }))
     return (
         <div className="space-y-5">
+            <ReadingTextNote question={question} />
             <div>
                 <label htmlFor="edit-prompt" className="text-sm font-semibold text-dark-300">Question</label>
                 <textarea id="edit-prompt" rows={4} className="input mt-2" value={draft.prompt} onChange={(event) => set({ prompt: event.target.value })} />

@@ -15,7 +15,7 @@ function LoginProbe() {
 }
 
 describe('BottomNav', () => {
-    it('keeps Learn active on lesson routes and preserves the page when opening login', async () => {
+    it('keeps Courses active on lesson routes and preserves the page when opening login', async () => {
         const user = userEvent.setup()
         render(
             <MemoryRouter initialEntries={['/lesson/lesson-1']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -26,8 +26,8 @@ describe('BottomNav', () => {
             </MemoryRouter>
         )
 
-        expect(screen.getByRole('link', { name: /pathways/i })).toHaveAttribute('aria-current', 'page')
-        expect(screen.getByRole('link', { name: /pathways/i })).toHaveAttribute('href', '/tracks#pathway-finder')
+        expect(screen.getByRole('link', { name: /courses/i })).toHaveAttribute('aria-current', 'page')
+        expect(screen.getByRole('link', { name: /courses/i })).toHaveAttribute('href', '/tracks#pathway-finder')
         await user.click(screen.getByRole('link', { name: /login/i }))
         expect(screen.getByTestId('return-path')).toHaveTextContent('/lesson/lesson-1')
     })

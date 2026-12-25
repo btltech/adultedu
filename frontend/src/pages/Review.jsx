@@ -175,7 +175,7 @@ export default function Review() {
                         </div>
 
                         <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Review principle</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Review principle</p>
                             <h2 className="mt-3 text-2xl font-semibold text-dark-50">Short, regular review beats occasional cramming.</h2>
                             <div className="mt-5 space-y-3 text-sm text-dark-300">
                                 <div className="editorial-subpanel p-4">
@@ -349,7 +349,7 @@ export default function Review() {
                                                 Review this topic
                                             </Link>
                                             <Link to={`/track/${currentQuestion.track.slug}#topic-outline`} className="btn-ghost text-sm">
-                                                Back to pathway
+                                                Back to course
                                             </Link>
                                         </div>
                                     </div>
@@ -382,7 +382,7 @@ export default function Review() {
 
                         <aside className="space-y-4 xl:sticky xl:top-24 xl:self-start">
                             <div className="progress-panel">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Session progress</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Session progress</p>
                                 <div className="mt-4 space-y-4">
                                     <div>
                                         <div className="mb-1 flex items-center justify-between text-sm">
@@ -407,7 +407,7 @@ export default function Review() {
                             </div>
 
                             <div className="progress-panel">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Queue map</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Queue map</p>
                                 <div className="mt-4 grid grid-cols-5 gap-2">
                                     {questionStatuses.map((question) => {
                                         const tone = question.status === 'correct'
@@ -437,7 +437,7 @@ export default function Review() {
                             </div>
 
                             <div className="progress-panel">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Current card</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Current card</p>
                                 <div className="mt-4 space-y-4">
                                     <div className="flex items-start gap-3">
                                         <Layers3 className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-300" />
@@ -464,7 +464,7 @@ export default function Review() {
                             </div>
 
                             <div className="progress-panel">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Shortcuts if useful</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Shortcuts if useful</p>
                                 <div className="mt-4 space-y-3 text-sm text-dark-300">
                                     <div className="flex items-center justify-between gap-3 rounded-2xl border border-dark-800/80 bg-dark-900/60 px-4 py-3">
                                         <span>Select an option</span>
@@ -482,7 +482,7 @@ export default function Review() {
                             </div>
 
                             <div className="progress-panel">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Study reminder</p>
+                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Study reminder</p>
                                 <div className="mt-4 flex items-start gap-3">
                                     <BookOpenCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-300" />
                                     <p className="text-sm leading-7 text-dark-300">Review is most useful when you still read the explanation after a correct answer. That keeps the next interval honest.</p>

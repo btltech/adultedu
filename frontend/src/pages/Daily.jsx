@@ -41,7 +41,7 @@ export default function Daily() {
                             </span>
                             <h1 className="mt-4 text-3xl font-bold text-dark-50 sm:text-4xl lg:text-5xl">Use one short check-in to keep learning moving.</h1>
                             <p className="mt-4 max-w-3xl text-lg leading-8 text-dark-300">
-                                The daily question is meant to stay light. Use it to restart your routine, keep key ideas active, and then return to your main pathway.
+                                The daily question is meant to stay light. Use it to restart your routine, keep key ideas active, and then return to your main course.
                             </p>
                         </div>
 
@@ -84,7 +84,7 @@ export default function Daily() {
                     <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
                         <AchievementBadges />
                         <div className="progress-panel">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Why it matters</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Why it matters</p>
                             <div className="mt-4 space-y-4">
                                 <div className="flex items-start gap-3">
                                     <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-300" />

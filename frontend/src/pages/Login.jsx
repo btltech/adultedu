@@ -56,12 +56,12 @@ export default function Login() {
                         <ShieldCheck className="h-3.5 w-3.5" />
                         Secure learner access
                     </span>
-                    <h1 className="mt-4 text-4xl font-bold text-dark-50">Return to the pathway you were building.</h1>
+                    <h1 className="mt-4 text-4xl font-bold text-dark-50">Return to the course you were building.</h1>
                     <p className="mt-4 max-w-xl text-base leading-8 text-dark-300">
                         Sign in to sync this device with your account, continue on other devices, and use account-only review tools.
                     </p>
                     <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                        <div className="learning-stat"><p className="learning-stat-label">Progress</p><p className="mt-2 text-sm text-dark-300">Saved across pathways</p></div>
+                        <div className="learning-stat"><p className="learning-stat-label">Progress</p><p className="mt-2 text-sm text-dark-300">Saved across courses</p></div>
                         <div className="learning-stat"><p className="learning-stat-label">Review</p><p className="mt-2 text-sm text-dark-300">Spaced recall queue</p></div>
                         <div className="learning-stat"><p className="learning-stat-label">Plan</p><p className="mt-2 text-sm text-dark-300">Starting route kept visible</p></div>
                     </div>
@@ -75,7 +75,7 @@ export default function Login() {
                         </div>
                     </Link>
                     <h1 className="text-2xl sm:text-3xl font-bold text-dark-50 mb-2">Welcome back</h1>
-                    <p className="text-dark-400 text-sm">Log in to continue your pathway or find your starting point</p>
+                    <p className="text-dark-400 text-sm">Log in to continue your course or find your starting point</p>
                 </div>
 
                 {/* Form */}

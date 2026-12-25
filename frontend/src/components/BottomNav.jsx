@@ -14,6 +14,12 @@ const BookIcon = () => (
     </svg>
 )
 
+const TimerIcon = () => (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v5l3 2M9 2h6M12 21a8 8 0 100-16 8 8 0 000 16z" />
+    </svg>
+)
+
 const ChartIcon = () => (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
@@ -37,14 +43,15 @@ export default function BottomNav() {
             || location.pathname.startsWith('/topic/')
             || location.pathname.startsWith('/lesson/')
             || location.pathname.startsWith('/practice/')
+        if (path === '/mock-exams') return location.pathname.startsWith('/mock-exams')
             || location.pathname === '/life-in-the-uk-test'
-            || location.pathname.startsWith('/mock-exams')
         return location.pathname.startsWith(path)
     }
 
     const navItems = [
         { to: '/', icon: HomeIcon, label: 'Home' },
-        { to: '/tracks#pathway-finder', activePath: '/tracks', icon: BookIcon, label: 'Pathways' },
+        { to: '/tracks#pathway-finder', activePath: '/tracks', icon: BookIcon, label: 'Courses' },
+        { to: '/mock-exams', icon: TimerIcon, label: 'Mocks' },
         { to: '/progress', icon: ChartIcon, label: 'Progress' },
         {
             to: isAuthenticated ? '/dashboard' : '/login',

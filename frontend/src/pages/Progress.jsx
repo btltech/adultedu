@@ -54,7 +54,7 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                             <p className="mt-4 max-w-2xl text-base leading-8 text-dark-300">This progress belongs to this browser. You can learn, practise, bookmark and return without creating an account.</p>
                         </div>
                         <div className="editorial-panel grid gap-3 p-5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                            <div><p className="learning-stat-label">Pathways</p><p className="mt-2 text-xl font-semibold text-dark-50">{pathways.length}</p></div>
+                            <div><p className="learning-stat-label">Courses</p><p className="mt-2 text-xl font-semibold text-dark-50">{pathways.length}</p></div>
                             <div><p className="learning-stat-label">Lessons completed</p><p className="mt-2 text-xl font-semibold text-dark-50">{completedLessons}</p></div>
                             <div><p className="learning-stat-label">Questions answered</p><p className="mt-2 text-xl font-semibold text-dark-50">{attempts.length}</p></div>
                         </div>
@@ -77,9 +77,9 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                 ) : pathways.length === 0 ? (
                     <div className="editorial-panel p-12 text-center">
                         <Sparkles className="mx-auto h-8 w-8 text-primary-300" />
-                        <h2 className="mt-5 text-2xl font-semibold text-dark-100">Start with a pathway</h2>
-                        <p className="mx-auto mt-3 max-w-md text-dark-400">Choose any public pathway and start a lesson or practice set. Your place will appear here automatically.</p>
-                        <Link to="/tracks#pathway-finder" className="btn-primary mt-6">Explore pathways</Link>
+                        <h2 className="mt-5 text-2xl font-semibold text-dark-100">Start with a course</h2>
+                        <p className="mx-auto mt-3 max-w-md text-dark-400">Choose any public course and start a lesson or practice set. Your place will appear here automatically.</p>
+                        <Link to="/tracks#pathway-finder" className="btn-primary mt-6">Explore courses</Link>
                     </div>
                 ) : (
                     <div className="space-y-5">
@@ -91,14 +91,14 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                                 <article key={pathway.trackId} className="progress-panel">
                                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                         <div>
-                                            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Pathway progress</p>
-                                            <h2 className="mt-2 text-xl font-semibold text-dark-50">{pathway.trackTitle || 'Learning pathway'}</h2>
+                                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Course progress</p>
+                                            <h2 className="mt-2 text-xl font-semibold text-dark-50">{pathway.trackTitle || 'Learning course'}</h2>
                                             <p className="mt-1 text-sm text-dark-400">{pathway.currentLessonTitle ? `Continue: ${pathway.currentLessonTitle}` : pathway.topicTitle}</p>
                                         </div>
                                         <Link to={pathway.lastRoute || `/track/${pathway.trackSlug}`} className="btn-secondary">Continue</Link>
                                     </div>
                                     <div className="mt-5 flex items-center justify-between text-sm"><span className="text-dark-300">{completed} of {total || '—'} lessons complete</span><span className="font-semibold text-dark-100">{percentage}%</span></div>
-                                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-dark-800" role="progressbar" aria-label={`${pathway.trackTitle || 'Pathway'} completion`} aria-valuenow={percentage} aria-valuemin="0" aria-valuemax="100">
+                                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-dark-800" role="progressbar" aria-label={`${pathway.trackTitle || 'Course'} completion`} aria-valuenow={percentage} aria-valuemin="0" aria-valuemax="100">
                                         <div className="h-full rounded-full bg-gradient-to-r from-primary-500 to-accent-500" style={{ width: `${percentage}%` }} />
                                     </div>
                                     <p className="mt-3 text-sm text-dark-400">{pathway.quizAttemptCount || 0} practice answers saved</p>
@@ -151,14 +151,14 @@ function getTrackStage(completedTopics, totalTopics) {
     if (percentage >= 100) {
         return {
             label: 'Completed',
-            note: 'This pathway is complete. Review or move into your next step when ready.',
+            note: 'This course is complete. Review or move into your next step when ready.',
         }
     }
 
     if (percentage >= 75) {
         return {
             label: 'Nearly there',
-            note: 'A few more topics will finish this pathway.',
+            note: 'A few more topics will finish this course.',
         }
     }
 
@@ -257,13 +257,13 @@ export default function Progress() {
                             </span>
                             <h1 className="mt-4 text-4xl font-bold text-dark-50 sm:text-5xl">See what you have finished, what is moving forward, and what to continue next.</h1>
                             <p className="mt-4 max-w-2xl text-base leading-8 text-dark-300">
-                                This is your learning record. It shows the pathways you have started, how far you have moved through them, and the places where a return visit would keep progress steady.
+                                This is your learning record. It shows the courses you have started, how far you have moved through them, and the places where a return visit would keep progress steady.
                             </p>
                         </div>
 
                         <div className="editorial-panel grid gap-3 p-5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
                             <div>
-                                <p className="learning-stat-label">Pathways started</p>
+                                <p className="learning-stat-label">Courses started</p>
                                 <p className="mt-2 text-xl font-semibold text-dark-50">{enrollments.length}</p>
                             </div>
                             <div>
@@ -271,7 +271,7 @@ export default function Progress() {
                                 <p className="mt-2 text-xl font-semibold text-dark-50">{completedTopics}/{totalTopics}</p>
                             </div>
                             <div>
-                                <p className="learning-stat-label">Pathways completed</p>
+                                <p className="learning-stat-label">Courses completed</p>
                                 <p className="mt-2 text-xl font-semibold text-dark-50">{masteredTracks}</p>
                             </div>
                         </div>
@@ -312,12 +312,12 @@ export default function Progress() {
                         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-500/12 text-primary-300">
                             <Sparkles className="h-7 w-7" />
                         </div>
-                        <h2 className="text-2xl font-semibold text-dark-100 mb-4">Start with a pathway</h2>
+                        <h2 className="text-2xl font-semibold text-dark-100 mb-4">Start with a course</h2>
                         <p className="text-dark-400 mb-6 max-w-md mx-auto">
-                            You have not started a pathway yet. Browse the course list, pick the area that fits you best, and begin with one manageable step.
+                            You have not started a course yet. Browse the course list, pick the area that fits you best, and begin with one manageable step.
                         </p>
                         <Link to="/tracks#pathway-finder" className="btn-primary">
-                            Explore Pathways
+                            Explore Courses
                         </Link>
                     </div>
                 ) : (
@@ -332,7 +332,7 @@ export default function Progress() {
                             <div key={enrollment.id} className="progress-panel">
                                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between mb-4">
                                     <div>
-                                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-dark-500">Pathway progress</p>
+                                        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Course progress</p>
                                         <h3 className="text-xl font-semibold text-dark-50">{enrollment.trackTitle}</h3>
                                         <p className="text-dark-400 text-sm">Suggested level: {enrollment.currentLevel}</p>
                                     </div>
@@ -403,7 +403,7 @@ export default function Progress() {
                                                 <div className="space-y-4">
                                                     <div className="flex flex-wrap items-center gap-3">
                                                         <span className={`badge ${detail.overall.isMastered ? 'badge-primary' : 'badge-neutral'}`}>
-                                                            {detail.overall.isMastered ? 'Pathway complete' : 'In progress'}
+                                                            {detail.overall.isMastered ? 'Course complete' : 'In progress'}
                                                         </span>
                                                         <span className="text-sm text-dark-300">
                                                             {detail.topicsMastered || 0} / {detail.topics.length} topics mastered
