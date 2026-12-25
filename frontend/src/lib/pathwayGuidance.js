@@ -143,6 +143,66 @@ const PATHWAY_OVERRIDES = {
             },
         ],
     },
+    'cyber-security-for-everyone': {
+        audience: 'Anyone who uses a phone, a computer or the internet. No experience needed.',
+        outcomes: [
+            'Protect your accounts, devices, money and privacy.',
+            'Spot scams by practising on realistic messages.',
+            'Know what to do, and who to call, when something goes wrong.',
+        ],
+        nextSteps: [
+            {
+                title: 'Move on to Cyber Security Foundations',
+                description: 'The second course explains how security work is done. Take it if you are thinking about a career in this field.',
+                slug: 'cyber-security-foundations',
+            },
+            {
+                title: 'Add Essential Digital Skills',
+                description: 'More practice with everyday online tasks.',
+                slug: 'essential-digital-skills',
+            },
+        ],
+    },
+    'cyber-security-foundations': {
+        audience: 'Learners who are safe and confident online and want to understand security work. If you are not sure, start with Cyber Security for Everyone.',
+        outcomes: [
+            'Understand networks, Linux, Windows, the web and the cloud from a security point of view.',
+            'Practise with a safe command line that runs on the page.',
+            'Prepare for the topics that entry-level security exams ask about.',
+        ],
+        nextSteps: [
+            {
+                title: 'Move on to Cyber Security Analyst in Practice',
+                description: 'The third course uses this knowledge on logs, alerts and practice incidents.',
+                slug: 'cyber-security-analyst',
+            },
+            {
+                title: 'Add Python Foundations',
+                description: 'Small scripts save a lot of time in security work.',
+                slug: 'python-foundations',
+            },
+        ],
+    },
+    'cyber-security-analyst': {
+        audience: 'Learners who have finished Cyber Security Foundations, or who already know networks and operating systems.',
+        outcomes: [
+            'Investigate logs, network traffic and suspicious emails step by step.',
+            'Respond to a practice incident and write a clear report.',
+            'Prepare for a first job application or an entry-level exam, with an honest view of the job market.',
+        ],
+        nextSteps: [
+            {
+                title: 'Add Python Foundations',
+                description: 'Go further with the scripts from this course.',
+                slug: 'python-foundations',
+            },
+            {
+                title: 'Add AWS Cloud Practitioner',
+                description: 'Many organisations now keep their systems in the cloud.',
+                slug: 'aws-cloud-practitioner',
+            },
+        ],
+    },
     'gcse-maths': {
         audience: 'Adults who want a clearer GCSE maths route with structure, practice, and confidence-building support.',
         outcomes: [
