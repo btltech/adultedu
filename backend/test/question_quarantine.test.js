@@ -63,6 +63,17 @@ describe('question quarantine audit', () => {
         expect(updates[0].data.reviewStatus).to.equal('quarantined')
     })
 
+    it('does not mistake right answers that were typed for a popular wrong choice', async () => {
+        const typed = Array.from({ length: 20 }, (_, n) => ({
+            questionId: 'typed', userId: null, isCorrect: n < 16, userAnswer: n < 16 ? '"typed:50"' : '"typed:49"', timeSpentSec: 30,
+        }))
+        stub(['typed'], typed)
+        const report = await collectQuestionSignals({ quarantine: true, apply: true })
+        expect(report.quarantineCandidates).to.equal(0)
+        expect(updates).to.deep.equal([])
+        expect(JSON.stringify(report)).not.to.contain('miskey_suspected')
+    })
+
     it('does nothing when apply is set without quarantine', async () => {
         stub(['bad'], allWrong('bad'))
         const report = await collectQuestionSignals({ apply: true })
