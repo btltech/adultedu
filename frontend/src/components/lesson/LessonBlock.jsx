@@ -274,6 +274,25 @@ function PracticeFile({ block }) {
     )
 }
 
+// Where a lesson's money, law or immigration facts come from, and when they were last checked.
+// It is not read aloud, so the date can be updated without recording the lesson again.
+function Sources({ block }) {
+    return (
+        <section aria-label="Sources for this lesson" className="mb-6 border-t border-dark-800 pt-5 text-sm leading-6 text-dark-300">
+            <p><span className="font-semibold text-dark-100">Main facts last checked: {block.checked}.</span> {block.note}</p>
+            <ul className="mt-2">
+                {(block.items || []).map((item) => (
+                    <li key={item.url}>
+                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 text-primary-300 underline underline-offset-4 hover:text-primary-200">
+                            {item.title}<span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    )
+}
+
 export default function LessonBlock({ block, index }) {
     switch (block.type) {
         case 'heading':
@@ -335,6 +354,8 @@ export default function LessonBlock({ block, index }) {
             return <Figure block={block} />
         case 'file':
             return <PracticeFile block={block} />
+        case 'sources':
+            return <Sources block={block} />
         case 'interactive': {
             const Widget = getLessonWidget(block.widget)
             // An unrecognised widget name should cost the learner nothing.
