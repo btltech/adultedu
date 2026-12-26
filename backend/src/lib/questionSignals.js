@@ -89,14 +89,15 @@ function analyseQuestion(question, attempts, restAbility, config) {
     })()
 
     // Tally chosen answers so a dominant wrong option becomes visible.
+    // A right answer can be typed in many ways, so all of them count as the key.
+    const keyed = answerKey(question.answer)
     const chosen = new Map()
     for (const attempt of attempts) {
-        const key = answerKey(attempt.userAnswer)
+        const key = attempt.isCorrect ? keyed : answerKey(attempt.userAnswer)
         if (key === null) continue
         chosen.set(key, (chosen.get(key) || 0) + 1)
     }
 
-    const keyed = answerKey(question.answer)
     const distribution = [...chosen.entries()]
         .map(([value, count]) => ({ value, count, share: count / total, isKey: value === keyed }))
         .sort((a, b) => b.count - a.count)

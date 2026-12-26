@@ -1,3 +1,5 @@
+import { markTyped, typedQuestion, TYPED_PREFIX } from './typedAnswers.js'
+
 function safeJsonParse(value) {
     if (value === null || value === undefined) return { ok: true, value: null }
     if (typeof value !== 'string') return { ok: true, value }
@@ -266,7 +268,38 @@ export function isCorrectOptionText({ options, correctAnswer, userAnswer }) {
     return submitted.toLowerCase() === correct.toLowerCase()
 }
 
+/** How to show and mark a question whose answer can be typed, or null. */
+export function typedSpec(question) {
+    const options = parseJsonLoose(question?.options)
+    const stored = parseJsonLoose(question?.answer)
+    const type = String(question?.type || 'mcq')
+    const resolved = type === 'short_answer' ? { ok: true, text: stored } : resolveOptionText({ options, storedAnswer: stored })
+    if (!resolved.ok) return null
+    return typedQuestion({ type, options, answerText: resolved.text, meta: parseSourceMeta(question?.sourceMeta), prompt: question?.prompt })
+}
+
+function scoreTyped({ question, userAnswer }) {
+    if (typeof userAnswer !== 'string') return null
+    const isTyped = userAnswer.startsWith(TYPED_PREFIX)
+    if (!isTyped && question?.type !== 'short_answer') return null
+    const spec = typedSpec(question)
+    if (!spec) return null
+    const typed = isTyped ? userAnswer.slice(TYPED_PREFIX.length) : userAnswer
+    const stored = parseJsonLoose(question.answer)
+    const correctAnswer = question.type === 'short_answer'
+        ? stored
+        : resolveOptionText({ options: parseJsonLoose(question.options), storedAnswer: stored }).text
+    return { ok: true, correctAnswer, ...markTyped(spec, typed) }
+}
+
 export function scoreQuestionAnswer({ question, userAnswer }) {
+    const typed = scoreTyped({ question, userAnswer })
+    if (typed) return typed
+    // The question stopped being a typed one while the learner was answering it.
+    if (typeof userAnswer === 'string' && userAnswer.startsWith(TYPED_PREFIX)) {
+        return { ok: true, retry: true, isCorrect: false, message: 'This question has just been changed. Reload the page and try it again.' }
+    }
+
     const type = String(question?.type || 'mcq')
 
     const options = parseJsonLoose(question?.options)

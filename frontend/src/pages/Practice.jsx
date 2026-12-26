@@ -9,6 +9,7 @@ import OrderingQuestion from '../components/question-types/OrderingQuestion'
 import SliderQuestion from '../components/question-types/SliderQuestion'
 import MultiStepQuestion from '../components/question-types/MultiStepQuestion'
 import ImageLabelQuestion from '../components/question-types/ImageLabelQuestion'
+import TypedAnswer, { isTypedAnswer, TYPED_PREFIX } from '../components/question-types/TypedAnswer'
 import XPAnimation from '../components/gamification/XPAnimation'
 import HintButton from '../components/hints/HintButton'
 import QuestionReportButton from '../components/QuestionReportButton'
@@ -31,11 +32,17 @@ function startingAnswer(submittedAnswer, isMultiChoice, options) {
 
 function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer }) {
     const options = question.options || []
-    const isMultiChoice =
+    // A typed question starts with an empty box. Its choices are there for
+    // anyone who is stuck, and for an answer that was picked before it was typed.
+    const answeredByTyping = isTypedAnswer(submittedAnswer)
+    const [showChoices, setShowChoices] = useState(() => submittedAnswer !== undefined && submittedAnswer !== null && !answeredByTyping)
+    const isTyped = !!question.typed && !(showChoices && options.length > 0)
+    const isMultiChoice = !isTyped && (
         question.type === 'mcq' ||
         question.type === 'true_false' ||
         (question.type === 'scenario' && options.length > 0) ||
         (question.type === 'multi_step' && options.length > 0)
+    )
 
     // The page makes a new card for each question and each retry, so this is
     // only needed once. Setting it later could wipe an answer just given.
@@ -52,7 +59,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
     }
 
     useEffect(() => {
-        if (showResult) return
+        if (showResult || isTyped) return
 
         const handleKeyDown = (event) => {
             if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return
@@ -76,20 +83,29 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [showResult, isMultiChoice, options, selected, textAnswer, onAnswer])
+    }, [showResult, isTyped, isMultiChoice, options, selected, textAnswer, onAnswer])
 
     return (
         <div className="progress-panel">
             <div className="mb-6">
                 <span className="badge badge-neutral mb-3">
-                    {question.type.replace('_', ' ').toUpperCase()} • Level {question.ukLevel}
+                    {isTyped ? 'TYPE THE ANSWER' : question.type.replace('_', ' ').toUpperCase()} • Level {question.ukLevel}
                 </span>
                 <p className="text-xl leading-relaxed text-dark-100 whitespace-pre-wrap break-words">{question.prompt}</p>
             </div>
 
             <QuestionPicture question={question} />
 
-            {isMultiChoice ? (
+            {isTyped ? (
+                <TypedAnswer
+                    question={question}
+                    onAnswer={onAnswer}
+                    onShowChoices={options.length > 0 ? () => setShowChoices(true) : undefined}
+                    showResult={showResult}
+                    result={result}
+                    startingText={submittedAnswer === undefined || submittedAnswer === null ? '' : String(submittedAnswer).replace(TYPED_PREFIX, '')}
+                />
+            ) : isMultiChoice ? (
                 <div className="mb-6 space-y-3" role="group" aria-label="Answer options">
                     {options.map((option, index) => {
                         const isSelected = selected === index
@@ -193,7 +209,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                 </div>
             ) : (
                 <>
-                    <button
+                    {!isTyped && <button
                         type="button"
                         onClick={handleSubmit}
                         disabled={isMultiChoice ? selected === null : !textAnswer.trim()}
@@ -201,9 +217,9 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                     >
                         Check Answer
                         <span className="ml-2 hidden text-xs opacity-70 sm:inline">↵</span>
-                    </button>
+                    </button>}
 
-                    <div className="mt-4 hidden items-center justify-center gap-4 text-xs text-dark-500 sm:flex">
+                    <div className={`mt-4 hidden items-center justify-center gap-4 text-xs text-dark-500 ${isTyped ? '' : 'sm:flex'}`}>
                         <span>Press <kbd className="rounded bg-dark-700 px-1.5 py-0.5">1-4</kbd> to select</span>
                         <span>Press <kbd className="rounded bg-dark-700 px-1.5 py-0.5">Enter</kbd> to submit</span>
                         <span><kbd className="rounded bg-dark-700 px-1.5 py-0.5">←</kbd> <kbd className="rounded bg-dark-700 px-1.5 py-0.5">→</kbd> to navigate</span>
@@ -411,6 +427,8 @@ export default function Practice() {
                 method: 'POST',
                 body: { questionId: question.id, answer, attemptId },
             })
+            // Not counted: the card shows the hint and keeps the box open.
+            if (result.retry) return result.message
 
             await localLearnerProgressStore.saveQuizAttempt({
                 id: result.attemptId || attemptId,

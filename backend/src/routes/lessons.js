@@ -3,7 +3,7 @@ import prisma from '../lib/db.js'
 import { IN_PRACTICE } from '../lib/practiceQuestions.js'
 import { optionalAuth } from '../middleware/auth.js'
 import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
-import { parseSourceMeta, scoreQuestionAnswer } from '../lib/scoring.js'
+import { parseSourceMeta, scoreQuestionAnswer, typedSpec } from '../lib/scoring.js'
 import { questionPicture } from '../lib/questionPicture.js'
 import {
     attachPublishedQuestionCounts,
@@ -44,6 +44,7 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
     }
 
     const levelCode = question.ukLevel?.code || fallbackUkLevel || 'L1'
+    const typed = question.answer === undefined ? null : typedSpec(question)
 
     return {
         id: question.id,
@@ -54,6 +55,8 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
         ...questionPicture(question),
         assets: question.assets,
         options,
+        // Only the words beside the box. The answer itself is never sent.
+        ...(typed && { typed: { before: typed.before, after: typed.after } }),
         ukLevel: levelCode,
         hints: meta.hints || [],
         solutionSteps: meta.solutionSteps || [],
@@ -138,6 +141,7 @@ async function getAdaptivePracticeBatch({ userId, topicId, limit }) {
             tags: true,
             imageUrl: true,
             assets: true,
+            answer: true,
             sourceMeta: true,
             createdAt: true,
             ukLevel: { select: { code: true } },
@@ -270,6 +274,7 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
                         tags: true,
                         imageUrl: true,
                         assets: true,
+                        answer: true,
                         sourceMeta: true,
                         createdAt: true,
                         ukLevel: { select: { code: true } },
@@ -585,6 +590,10 @@ router.post('/practice/submit', optionalAuth, async (req, res, next) => {
         if (!scored.ok) {
             return res.status(500).json({ error: 'Question scoring failed', reason: scored.reason || 'unknown' })
         }
+
+        // Not a number yet, or the right value in the wrong form. It does not
+        // count as an attempt, so nothing is saved and nothing is given away.
+        if (scored.retry) return res.json({ retry: true, isCorrect: false, message: scored.message })
 
         const isCorrect = !!scored.isCorrect
         const correctAnswerForClient = scored.correctAnswer
