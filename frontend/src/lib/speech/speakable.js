@@ -1,5 +1,5 @@
 // Turns lesson content into text a voice can read well. Pure functions, no browser APIs.
-// Used by the browser voice and by scripts/voice, which makes the recordings.
+// Used by scripts/voice, which makes the recordings.
 
 const CALLOUT_LABELS = { tip: 'Tip', warning: 'Watch for this' }
 

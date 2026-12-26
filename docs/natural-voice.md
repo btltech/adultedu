@@ -4,7 +4,8 @@ Every lesson has a **Listen to this lesson** button. It plays a recording made o
 computer, with the Kokoro-82M voice (`bf_emma`, British English). Learners download only the
 sound they play: about 0.3MB a minute.
 
-If there is no recording that matches the lesson, the browser's own voice reads it instead.
+The browser's own voice is never used, because on many devices it sounds robotic. A lesson with no
+matching recording says "Listening is coming soon for this lesson".
 
 ## How it fits together
 
@@ -15,14 +16,14 @@ If there is no recording that matches the lesson, the browser's own voice reads 
 | `scripts/voice/pronounce.mjs` | Spelling fixes for the recorded voice only |
 | `scripts/voice/record.mjs`, `run.sh` | Make the recordings |
 | `functions/audio/[[path]].js` | Serves them from the `adultedu-audio` storage (binding `LESSON_AUDIO`) |
-| `src/lib/speech/readAloud.js` | Plays them, or falls back to the browser's voice |
+| `src/lib/speech/readAloud.js` | Finds and plays them |
 
 Code, interactive activities, and writing and speaking activities are skipped.
 
 ## When a lesson is edited or added
 
 A recording's name comes from the lesson's title, summary and text. Edit the lesson and the name
-changes, so the old recording stops being used at once and the browser's voice reads the lesson.
+changes, so the old recording stops being used at once and the lesson says listening is coming soon.
 To record what is new, from `frontend/`:
 
 1. `python3 scripts/voice/lessons.py lessons.json` saves the live lessons to a file.

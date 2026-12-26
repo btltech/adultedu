@@ -14,7 +14,7 @@ pages_build_output_dir = "./dist"
 API_ORIGIN = "https://backend-production-bec9d.up.railway.app"
 
 # Lesson recordings for the Listen button, served by functions/audio. This storage belongs to
-# AdultEdu only. Without it the Listen button uses the browser's voice. See docs/natural-voice.md.
+# AdultEdu only. Without it no lesson can be listened to. See docs/natural-voice.md.
 [[r2_buckets]]
 binding = "LESSON_AUDIO"
 bucket_name = "adultedu-audio"

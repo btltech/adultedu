@@ -1,6 +1,6 @@
 // Names a lesson's recording after the words in the lesson. When a lesson is edited its name
 // changes, so an out-of-date recording is never played: the Listen button finds nothing and
-// uses the browser's voice until the lesson is recorded again (see docs/natural-voice.md).
+// says listening is coming soon until the lesson is recorded again (see docs/natural-voice.md).
 
 // Raise this to replace every recording, for example after choosing another voice.
 const RECORDING_SET = 1
