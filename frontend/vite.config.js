@@ -23,10 +23,18 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         // The Python worker is loaded on demand, only when a learner asks.
         globIgnores: ['**/python.worker-*.js', 'figures/**'],
-        // A practice file is a download, so never answer it with the home page.
-        navigateFallbackDenylist: [/^\/practice-files\//],
+        // Pages come from the network, so a returning visitor gets the newest site at once.
+        // The saved copy is only for when there is no connection.
+        navigateFallback: null,
+        directoryIndex: '',
+        importScripts: ['refresh-old-pages.js'],
         skipWaiting: true,
         runtimeCaching: [
+          {
+            urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/practice-files/'),
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: '/index.html' } }
+          },
           {
             // Public curriculum may be reused during a temporary outage. The
             // pattern deliberately excludes auth, progress and every personal

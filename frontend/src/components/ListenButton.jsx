@@ -1,26 +1,24 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Headphones, Pause, Play, Square } from 'lucide-react'
 import {
     findRecording,
     getReadAloudState,
     pauseReadAloud,
-    readAloud,
+    playRecording,
     resumeReadAloud,
     seekReadAloud,
     stopReadAloud,
     subscribeReadAloud,
 } from '../lib/speech/readAloud'
-import { lessonToSentences } from '../lib/speech/speakable'
 
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 const inWords = (seconds) => `${Math.floor(seconds / 60)} minutes ${Math.floor(seconds % 60)} seconds`
 
-// "Listen to this lesson": plays the lesson's recording, or reads it with the browser's voice
-// when there is no recording yet.
+// "Listen to this lesson": plays the lesson's recording. The button cannot be pressed until the
+// recording has been found, and a lesson without one says so.
 export default function ListenButton({ lesson, className = 'mt-5' }) {
     const [state, setState] = useState(getReadAloudState())
-    const [recording, setRecording] = useState(null)
-    const sentences = useMemo(() => lessonToSentences(lesson), [lesson])
+    const [recording, setRecording] = useState(undefined) // undefined while looking, null if there is none
 
     useEffect(() => subscribeReadAloud(setState), [])
     // Stop when the learner leaves the lesson.
@@ -28,22 +26,27 @@ export default function ListenButton({ lesson, className = 'mt-5' }) {
     // Looked up before the button is pressed: phones only allow sound that starts with the press.
     useEffect(() => {
         let current = true
-        setRecording(null)
-        if (lesson?.id && sentences.length) findRecording(lesson).then((found) => { if (current) setRecording(found) })
+        setRecording(undefined)
+        if (lesson?.id) findRecording(lesson).then((found) => { if (current) setRecording(found) })
         return () => { current = false }
-    }, [lesson, sentences])
+    }, [lesson])
 
-    if (!sentences.length) return null
-    if (!recording && !('speechSynthesis' in window)) return null
+    if (recording === null || recording?.unreachable) {
+        return (
+            <p className={`${className} text-sm text-dark-400`}>
+                {recording ? 'To listen to this lesson, check your connection and reload the page.' : 'Listening is coming soon for this lesson.'}
+            </p>
+        )
+    }
 
-    const { status, engine, index, total, time, duration, problem } = state
+    const { status, time, duration, problem } = state
     const paused = status === 'paused'
     const minutes = recording?.seconds ? Math.max(1, Math.round(recording.seconds / 60)) : 0
 
     return (
         <div className={`${className} flex flex-wrap items-center gap-3`} role="group" aria-label="Listen to this lesson">
             {status === 'idle' ? (
-                <button type="button" onClick={() => readAloud(sentences, { recording, title: lesson.title })} className="btn-secondary inline-flex items-center gap-2">
+                <button type="button" disabled={!recording} onClick={() => playRecording(recording, lesson.title)} className="btn-secondary inline-flex items-center gap-2">
                     <Headphones className="h-4 w-4" aria-hidden="true" />
                     Listen to this lesson{' '}
                     {minutes > 0 && <span className="font-normal text-dark-300">{`(${minutes} min)`}</span>}
@@ -64,7 +67,7 @@ export default function ListenButton({ lesson, className = 'mt-5' }) {
                         <Square className="h-4 w-4" aria-hidden="true" />
                         Stop
                     </button>
-                    {engine === 'recording' && duration > 0 && (
+                    {duration > 0 && (
                         <span className="flex min-w-0 items-center gap-2 text-sm tabular-nums text-dark-300">
                             <input
                                 type="range"
@@ -82,10 +85,7 @@ export default function ListenButton({ lesson, className = 'mt-5' }) {
                     )}
                 </>
             )}
-            <span className={problem ? 'text-sm text-dark-200' : 'text-sm text-dark-400'} role="status" aria-live="polite">
-                {problem}
-                {engine === 'browser' && `${paused ? 'Paused' : 'Reading'}: ${Math.min(index + 1, total)} of ${total}`}
-            </span>
+            <span className="text-sm text-dark-200" role="status" aria-live="polite">{problem}</span>
         </div>
     )
 }
