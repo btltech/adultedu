@@ -21,6 +21,20 @@ describe('pictures', () => {
         expect(screen.getByRole('img', { name: figure.alt }).className).not.toContain('max-w-none')
     })
 
+    it('enlarges the part that was tapped', () => {
+        render(<LessonBlock block={figure} index={0} />)
+        const picture = screen.getByRole('img', { name: figure.alt })
+        const frame = picture.parentElement
+        Object.defineProperty(frame, 'scrollWidth', { value: 700 })
+        Object.defineProperty(frame, 'clientWidth', { value: 350 })
+        picture.getBoundingClientRect = () => ({ left: 0, width: 350 })
+        fireEvent.click(picture, { clientX: 210 })
+        expect(picture.className).toContain('max-w-none')
+        expect(frame.scrollLeft).toBe(245)
+        fireEvent.click(picture)
+        expect(picture.className).not.toContain('max-w-none')
+    })
+
     it('reads a diagram’s description aloud', () => {
         expect(lessonToSentences({ title: 'Angles', contentBlocks: [figure] })).toContain('Picture: A triangle with angles 50 degrees and 60 degrees.')
     })
