@@ -110,11 +110,28 @@ export const ROUTE_META = [
         robots: 'noindex, nofollow',
     },
     {
-        pattern: /^\/(login|signup|forgot-password|reset-password|dashboard|progress|review|teacher-review|daily|start|admin.*)\/?$/,
-        title: 'AdultEdu Account',
-        description: DEFAULT_DESCRIPTION,
+        pattern: /^\/start\/?$/,
+        title: 'Find the right course for you - AdultEdu',
+        description: 'Answer a few questions and we will suggest a course to start with. No account needed.',
         robots: 'noindex, nofollow',
     },
+    ...[
+        ['login', 'Log in'],
+        ['signup', 'Create an account'],
+        ['forgot-password', 'Reset your password'],
+        ['reset-password', 'Choose a new password'],
+        ['dashboard', 'Your dashboard'],
+        ['progress', 'Your progress'],
+        ['review', 'Review your mistakes'],
+        ['daily', 'Daily challenge'],
+        ['teacher-review', 'Teacher review'],
+        ['admin.*', 'Admin'],
+    ].map(([path, name]) => ({
+        pattern: new RegExp(`^/${path}/?$`),
+        title: `${name} - AdultEdu`,
+        description: DEFAULT_DESCRIPTION,
+        robots: 'noindex, nofollow',
+    })),
 ]
 
 /**

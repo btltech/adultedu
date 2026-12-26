@@ -226,11 +226,12 @@ function SpeakingActivity({ block, activityId }) {
 }
 
 // Diagrams are drawn in dark ink on white, so they keep their white background on the dark page.
+// On a phone they run edge to edge, to make the labels as big as possible.
 function Figure({ block }) {
     return (
-        <figure className="mb-6 rounded-[1.5rem] border border-dark-800/80 bg-white p-3 sm:p-4">
+        <figure className="-mx-4 mb-6 border-y border-dark-800/80 bg-white px-1 py-3 sm:mx-0 sm:rounded-[1.5rem] sm:border sm:p-4">
             <ZoomPicture src={block.src} alt={block.alt || ''} width={block.width} height={block.height} lazy maxHeight="sm:max-h-[30rem]" />
-            {block.caption && <figcaption className="mt-2 text-center text-sm leading-6 text-slate-700">{block.caption}</figcaption>}
+            {block.caption && <figcaption className="mt-2 px-3 text-center text-sm leading-6 text-slate-700">{block.caption}</figcaption>}
         </figure>
     )
 }

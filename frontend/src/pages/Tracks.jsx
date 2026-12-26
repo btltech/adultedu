@@ -203,7 +203,7 @@ export default function Tracks() {
                 <header className="mb-4 sm:mb-8">
                     <h1 className="text-3xl font-bold text-dark-50 sm:text-5xl">Choose a course</h1>
                     <p className="mt-2 max-w-2xl text-dark-300 sm:mt-3 sm:text-lg sm:leading-8">
-                        Every course is free, with no account needed. Not sure where to begin? <Link to="/start" className="text-primary-300 underline underline-offset-4">Answer a few questions</Link> and we will suggest one.
+                        Every course is free, with no account needed.
                     </p>
                 </header>
 
@@ -211,6 +211,10 @@ export default function Tracks() {
                     "0 pathways shown" next to the error panel. */}
                 {!failed && (
                 <section id="pathway-finder" className="editorial-panel mb-4 scroll-mt-4 p-4 sm:mb-6 sm:p-6">
+                    {/* Links to this page land on this panel, so the offer of help has to be inside it. */}
+                    <p className="mb-3 text-sm leading-6 text-dark-200 sm:mb-4 sm:text-base">
+                        Not sure where to begin? <Link to="/start" className="font-medium text-primary-300 underline underline-offset-4">Answer a few questions</Link> and we will suggest a course.
+                    </p>
                     <div className="grid gap-3 lg:grid-cols-[minmax(0,1.1fr)_repeat(3,minmax(160px,0.55fr))] lg:items-end">
                         <label className="block">
                             <span className="sr-only">Search</span>

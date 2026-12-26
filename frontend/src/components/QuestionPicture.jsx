@@ -4,7 +4,7 @@ import ZoomPicture from './ZoomPicture'
 export default function QuestionPicture({ question, className = 'mb-6' }) {
     if (!question?.imageUrl) return null
     return (
-        <div className={`${className} overflow-hidden rounded-xl border border-dark-700 bg-white p-3`}>
+        <div className={`${className} overflow-hidden rounded-xl border border-dark-700 bg-white px-1 py-3 sm:p-3`}>
             <ZoomPicture key={question.imageUrl} src={question.imageUrl} alt={question.imageAlt || `Picture for: ${question.prompt}`} />
         </div>
     )

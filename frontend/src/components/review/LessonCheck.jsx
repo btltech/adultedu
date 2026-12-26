@@ -270,7 +270,7 @@ function LessonEditor({ lessonId, courseId, onOpen, onList, onChecked }) {
                     const partChanged = part.from === null || !same(part.block, lesson.blocks[part.from])
                     return (
                         <div key={part.key} className={`flex items-start gap-2 ${partChanged ? 'border-l-2 border-primary-400 pl-3' : ''}`}>
-                            <div className="min-w-0 flex-1"><LessonBlock block={part.block} index={index} /></div>
+                            <div className="min-w-0 flex-1 [&_figure]:mx-0"><LessonBlock block={part.block} index={index} /></div>
                             {fields.length > 0 && (
                                 <button type="button" onClick={() => setEditing(part.key)} aria-label={`Edit part ${index + 1}`} title="Edit this part" className="shrink-0 rounded-lg p-2 text-dark-400 hover:bg-dark-700 hover:text-dark-50">
                                     <Pencil className="h-4 w-4" aria-hidden="true" />
