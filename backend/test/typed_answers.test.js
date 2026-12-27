@@ -77,6 +77,20 @@ describe('Typed answers', () => {
         expect(mark(ask(['2.25', '2.5'], 0), '2.3')).to.equal('again')
     })
 
+    it('accepts a longer science answer when nobody said how to round', () => {
+        const science = (options, answer, prompt, close = true) => ask(options, answer, prompt, { sourceMeta: JSON.stringify({ typed: { close } }) })
+        const amps = science(['6.5 A', '0.65 A', '345 A', '1.5 A'], 0)
+        expect(markAll(amps, ['6.5', '6.52', '6.5217', '6.50', '7', '6.4', '6.6', '0.65'])).to.deep.equal([true, true, true, true, 'again', false, false, false])
+        expect(mark(ask(['6.5 A', '0.65 A'], 0), '6.52')).to.equal(false)
+        expect(mark(science(['0.3 J', '3 J'], 0), '0.34')).to.equal(false)
+        expect(mark(science(['1.45 m/s²', '9.8 m/s²'], 0), '1')).to.equal(false)
+        const watts = ['About 130 W', 'About 14 W', 'About 2,600 W']
+        expect(markAll(science(watts, 0, 'Q', 2), ['132.3', '130', '126', '140'])).to.deep.equal([true, true, false, false])
+        expect(mark(science(watts, 0), '132.3')).to.equal(false)
+        expect(mark(science(['2.1 g', '1.5 g'], 0, 'Find the mass, to 2 significant figures.'), '2.0768')).to.equal('again')
+        expect(mark(science(['20.0 cm³', '40.0 cm³'], 0), '20')).to.equal(true)
+    })
+
     it('does not count something that is not a number', () => {
         const question = ask(['50 m', '35 m'], 0)
         for (const typed of ['', '  ', 'fifty', '1/0', '5 cm', '50%', '5+5', '2,5', '1.2.3', '9'.repeat(40)]) expect(mark(question, typed), typed).to.equal('again')
