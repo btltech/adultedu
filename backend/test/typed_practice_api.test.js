@@ -135,6 +135,12 @@ describe('typed answers over the API', () => {
             expect((await submit('typed:8.1')).body.marks).to.include({ got: 2, outOf: 2 })
             expect((await submit('typed:abc', [csrfCookie], '65')).body).to.not.have.property('marks')
             expect((await submit('1')).body).to.not.have.property('marks')
+
+            await prisma.question.update({
+                where: { id: question.id },
+                data: { explanation: 'Resultant force = 13,500 − 11,760 = 1,740 N.', sourceMeta: JSON.stringify({ typed: { close: true, steps: ['13,500 − 11,760 = 1,740'] } }) },
+            })
+            expect((await submit('typed:9.9', [csrfCookie], 'F = 13500 N - 11760 N')).body.marks).to.include({ got: 1, outOf: 2 })
         } finally {
             await prisma.question.update({ where: { id: question.id }, data: { explanation, sourceMeta } })
         }

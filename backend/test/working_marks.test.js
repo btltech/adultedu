@@ -56,6 +56,25 @@ describe('marks for working', () => {
         expect(readStep('12 × 15 = 170')).to.equal(null)
     })
 
+    it('reads a rounded percentage', () => {
+        expect(mark('16 / 26 x 100 = 62%').slips).to.deep.equal([])
+        expect(mark('16 / 26 x 100 = 72%').slips).to.deep.equal([{ sum: '16 ÷ 26 × 100', is: 61.5385, not: '72%' }])
+    })
+
+    it('reads science units and standard form, but only in science', () => {
+        const science = (text, shown, working) => markWorking({ steps: workingSteps({ typed: { close: true, steps: shown } }, text), working, isCorrect: false, prompt: '', science: true })
+        const lift = 'Weight = 1200 × 9.8 = 11,760 N. Resultant force = 13,500 − 11,760 = 1,740 N upwards.'
+        const force = (working) => science(lift, ['1200 × 9.8 = 11,760', '13,500 − 11,760 = 1,740'], working)
+        expect(force('W = mg = 1200 kg x 9.8 N/kg = 11760 N\nF = 13500 N - 11760 N = 1740 N')).to.include({ got: 2, outOf: 3 })
+        expect(force('1200 kg × 9.8 m/s² = 11,800 N').slips).to.deep.equal([])
+        expect(force('13500N - 11760N = 1940N').slips).to.deep.equal([{ sum: '13500 − 11760', is: 1740, not: 1940 }])
+        const charge = 'Charge = 1.2 × 10⁻³ ÷ 8,000 = 1.5 × 10⁻⁷ C.'
+        for (const working of ['1.2 × 10⁻³ J ÷ 8000 V', 'Q = 1.2 x 10^-3 / (8 x 10^3)', '1.2x10^-3 / 8x10^3 = 1.5x10^-7 C']) {
+            expect(science(charge, ['1.2 × 10⁻³ ÷ 8,000 = 1.5 × 10⁻⁷'], working).got, working).to.equal(1)
+        }
+        for (const working of ['3n + 1 = 22', '2a + 5 = 13', '5t − 3 = 12', '2w + 6v = 20']) expect(mark(working).slips, working).to.deep.equal([])
+    })
+
     it('drops a step that is no longer in the explanation', () => {
         expect(workingSteps({ typed }, 'Adult tickets raise 12 × £15 = £180.')).to.have.length(1)
         expect(markWorking({ steps: [], working: '1 + 1', isCorrect: false })).to.equal(null)
