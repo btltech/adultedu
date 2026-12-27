@@ -9,6 +9,7 @@ export default [
             'dist/**', 'test-results/**', 'node_modules/**', '.wrangler/**', 'scripts/**',
             // Vendor files copied from node_modules by predev and prebuild.
             'public/python/**',
+            'public/cpp/**',
         ],
     },
     js.configs.recommended,

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { ArrowRight, Lock, PlayCircle } from 'lucide-react'
 import { api, getUserMessage } from '../lib/api'
+import { levelName, topicLevels } from '../lib/levels'
 import NotFound from './NotFound'
 import { usePageSeo } from '../components/SEO'
 import { topicSeoTags } from '../lib/seo/meta'
@@ -73,7 +74,7 @@ export default function Topic() {
         `${lessons.length} lesson${lessons.length === 1 ? '' : 's'}`,
         totalMinutes > 0 && `${totalMinutes} minutes`,
         topic.questionCount > 0 && `${topic.questionCount} practice questions`,
-        topic.ukLevel,
+        topicLevels(topic),
     ].filter(Boolean).join(' · ')
 
     return (
@@ -103,12 +104,12 @@ export default function Topic() {
                                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
                             </Link>
                         )}
-                        {topic.questionCount > 0 && (
-                            <Link to={`/practice/${id}`} className="btn-secondary min-h-12 justify-center">
-                                Start practice
+                        {topic.questionCount > 0 && (topic.levels?.length > 1 ? topic.levels : ['']).map((level) => (
+                            <Link key={level} to={`/practice/${id}${level && `?level=${level}`}`} className="btn-secondary min-h-12 justify-center">
+                                {level ? `Practise ${levelName(level)}` : 'Start practice'}
                                 <PlayCircle className="h-4 w-4" aria-hidden="true" />
                             </Link>
-                        )}
+                        ))}
                         {topic.trackSlug === 'life-in-the-uk-test' && (
                             <Link to="/life-in-the-uk-test" className="btn-secondary min-h-12 justify-center">Take full free mock test</Link>
                         )}

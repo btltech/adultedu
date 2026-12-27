@@ -7,9 +7,11 @@ import DigitalSkills from '../pages/DigitalSkills'
 import { SKILL_GROUPS } from '../lib/digitalSkills'
 import { checkWriting, readWordGuide } from '../lib/writingChecks'
 import { measureSpeech, readTimingGuide, speechNotes } from '../lib/speakingChecks'
+import { runCpp } from '../lib/cpp/cppClient'
 import { runPython } from '../lib/python/pythonClient'
 
 vi.mock('../lib/python/pythonClient', () => ({ runPython: vi.fn(), stopPython: vi.fn(), canRunPython: () => true }))
+vi.mock('../lib/cpp/cppClient', () => ({ runCpp: vi.fn(), stopCpp: vi.fn(), canRunCpp: () => true }))
 
 const show = (block, lessonId) => render(<MemoryRouter><LessonBlock block={block} index={3} lessonId={lessonId} /></MemoryRouter>)
 
@@ -49,6 +51,20 @@ describe('Python exercises', () => {
         await user.click(screen.getByRole('button', { name: 'Show an answer' }))
         expect(screen.getByText(/return n \* 2/)).toBeVisible()
     })
+
+    it('checks C++ with the C++ compiler and explains what went wrong', async () => {
+        const user = userEvent.setup()
+        const checks = [{ say: 'area(3) gives 9', expr: 'area(3)', value: '9' }, { say: 'log.txt is right', file: 'log.txt', prints: 'a' }, { say: 'area(1) gives 1', expr: 'area(1)', value: '1' }]
+        runCpp.mockResolvedValueOnce([{ ok: false, why: 'no-match' }, { ok: true }, { ok: true }]).mockResolvedValueOnce([{ ok: true }, { ok: false, why: 'no-file', got: 'log.txt' }, { ok: true }])
+        show({ ...block, language: 'cpp', checks })
+        await user.click(screen.getByRole('button', { name: 'Check my code' }))
+        const results = await screen.findByRole('status', { name: 'Results of the check' })
+        expect(results).toHaveTextContent('2 of 3 checks passed.')
+        expect(results).toHaveTextContent('Check the function’s name')
+        await user.click(screen.getByRole('button', { name: 'Check my code' }))
+        await waitFor(() => expect(screen.getByRole('status', { name: 'Results of the check' })).toHaveTextContent('did not make a file called log.txt'))
+        expect(runPython).not.toHaveBeenCalled()
+    })
 })
 
 describe('digital tasks', () => {
@@ -73,7 +89,43 @@ describe('digital tasks', () => {
         expect(screen.getByText('Leave out please.')).toBeVisible()
         await user.clear(box)
         await user.type(box, 'tip Leeds{Enter}')
-        expect(screen.getByText(/Practice finished/)).toBeVisible()
+        expect(screen.getByText(/Practice finished\./)).toBeVisible()
+    })
+
+    it('adds finished work to a dated record that the learner can print and clear', async () => {
+        const user = userEvent.setup()
+        const view = show({ ...block, practice: [block.practice[0]] }, 'lesson-9')
+        expect(screen.queryByText('In your record of work')).toBeNull()
+        await user.click(screen.getByRole('button', { name: 'Delete it' }))
+        expect(screen.getByText(/^Practice finished on \d/)).toBeVisible()
+        expect(screen.queryByLabelText(/What did you do/)).toBeNull()
+        await user.click(screen.getByLabelText('Do it for real'))
+        await user.type(screen.getByLabelText(/What did you do/), 'I deleted a text.')
+        view.unmount()
+
+        window.print = vi.fn()
+        window.confirm = vi.fn(() => true)
+        render(<MemoryRouter><DigitalSkills /></MemoryRouter>)
+        const record = screen.getByRole('region', { name: 'My record of work' })
+        expect(record).toHaveTextContent('Stay safe')
+        expect(record).toHaveTextContent('Checked practice finished:')
+        expect(record).toHaveTextContent('My note: I deleted a text.')
+        expect(screen.getByText('Done on my own device')).toBeVisible()
+        await user.click(screen.getByRole('button', { name: /Print or save/ }))
+        expect(window.print).toHaveBeenCalled()
+        await user.click(screen.getByRole('button', { name: 'Clear my record' }))
+        expect(window.localStorage.getItem('adultedu:digital-work')).toBeNull()
+        expect(screen.getByText(/Nothing here yet/)).toBeVisible()
+    })
+
+    it('takes the date away again when a step is unticked', async () => {
+        const user = userEvent.setup()
+        show({ ...block, practice: [] }, 'lesson-9')
+        await user.click(screen.getByLabelText('Do it for real'))
+        expect(screen.getByText(/^Done on your own device on/)).toBeVisible()
+        await user.click(screen.getByLabelText('Do it for real'))
+        expect(screen.queryByText(/^Done on your own device on/)).toBeNull()
+        expect(window.localStorage.getItem('adultedu:digital-work')).toBeNull()
     })
 
     it('keeps a ticked skill for the checklist page, which can clear it', async () => {

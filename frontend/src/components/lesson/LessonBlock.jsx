@@ -5,10 +5,33 @@ import { getLessonWidget } from './widgets'
 import CodeExercise from './CodeExercise'
 import ConversationActivity from './ConversationActivity'
 import DigitalTask from './DigitalTask'
-import PythonProgram from './PythonProgram'
+import Program from './Program'
 import SpeakingActivity from './SpeakingActivity'
 import WritingActivity from './WritingActivity'
-import { canRunPython } from '../../lib/python/pythonClient'
+import WrittenAnswer from './WrittenAnswer'
+import { languageOf } from '../../lib/languages'
+import { levelName } from '../../lib/levels'
+
+/** What a lesson that serves two levels asks of each. */
+function LevelGuide({ block }) {
+    return (
+        <section className="mb-8 rounded-[1.5rem] border border-primary-500/30 bg-primary-500/5 p-5" aria-label="What each level needs">
+            <h2 className="text-base font-semibold text-dark-50">What each level needs</h2>
+            <dl className="mt-3 space-y-3">
+                {Object.entries(block.text || {}).map(([level, text]) => (
+                    <div key={level} className="sm:flex sm:gap-4">
+                        <dt className="w-20 shrink-0 font-semibold text-primary-300">{levelName(level)}</dt>
+                        <dd className="leading-7 text-dark-200">{text}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    )
+}
+
+function LevelBadge({ level }) {
+    return level ? <span className="ml-3 inline-block whitespace-nowrap rounded-full border border-primary-500/40 px-3 py-0.5 align-middle text-xs font-semibold text-primary-300">{levelName(level)}</span> : null
+}
 
 function ImageInferenceActivity({ block, activityId }) {
     const [selected, setSelected] = useState(null)
@@ -150,9 +173,11 @@ function QuoteSources({ block }) {
 export default function LessonBlock({ block, index, lessonId }) {
     switch (block.type) {
         case 'heading':
-            return <h2 className="lesson-block-heading">{block.content}</h2>
+            return <h2 className="lesson-block-heading">{block.content}<LevelBadge level={block.level} /></h2>
+        case 'levels':
+            return <LevelGuide block={block} />
         case 'subheading':
-            return <h3 className="lesson-block-subheading">{block.content}</h3>
+            return <h3 className="lesson-block-subheading">{block.content}<LevelBadge level={block.level} /></h3>
         case 'paragraph':
             return <p className="mb-5 text-base leading-8 text-dark-300">{block.content}</p>
         case 'list':
@@ -167,7 +192,7 @@ export default function LessonBlock({ block, index, lessonId }) {
                 </ul>
             )
         case 'code':
-            if (block.run && canRunPython()) return <PythonProgram key={block.content} code={block.content} />
+            if (block.run && languageOf(block.language).canRun()) return <Program key={block.content} code={block.content} language={block.language} />
             if (block.wrap) return <Passage content={block.content} />
             return (
                 <pre className="mb-6 overflow-x-auto rounded-[1.5rem] border border-dark-800/80 bg-dark-950/95 p-5 text-sm shadow-lg">
@@ -220,7 +245,9 @@ export default function LessonBlock({ block, index, lessonId }) {
         case 'code_exercise':
             return <CodeExercise block={block} />
         case 'digital_task':
-            return <DigitalTask block={block} taskId={index} />
+            return <DigitalTask block={block} taskId={index} lessonId={lessonId} />
+        case 'written_answer':
+            return <WrittenAnswer block={block} activityId={block.key || index} lessonId={lessonId} />
         case 'writing_activity':
             return <WritingActivity block={block} activityId={block.key || index} lessonId={lessonId} />
         case 'image_inference_activity':

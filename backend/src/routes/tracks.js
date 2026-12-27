@@ -3,6 +3,7 @@ import prisma from '../lib/db.js'
 import {
     attachPublishedQuestionCounts,
     getPublishedQuestionCountMap,
+    getTopicLevelMap,
 } from '../lib/publishedQuestionCounts.js'
 import { cache } from '../lib/cache.js'
 import {
@@ -249,7 +250,8 @@ router.get('/tracks/:slug', optionalAuth, async (req, res, next) => {
             return res.status(404).json({ error: 'Track not found' })
         }
 
-        const questionCountMap = await getPublishedQuestionCountMap(track.topics.map((topic) => topic.id))
+        const topicIds = track.topics.map((topic) => topic.id)
+        const [questionCountMap, levelMap] = await Promise.all([getPublishedQuestionCountMap(topicIds), getTopicLevelMap(topicIds)])
         const topicsWithCounts = attachPublishedQuestionCounts(track.topics, questionCountMap)
         const hydratedTrack = {
             ...track,
@@ -285,6 +287,7 @@ router.get('/tracks/:slug', optionalAuth, async (req, res, next) => {
                     code: topic.ukLevel.code,
                     title: topic.ukLevel.title,
                 },
+                levels: levelMap.get(topic.id),
                 outcomes: topic.topicOutcomes.map(to => ({
                     code: to.outcome.code,
                     description: to.outcome.description

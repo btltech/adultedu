@@ -1,3 +1,4 @@
+import CloudLab from './CloudLab'
 import DecisionLab from './DecisionLab'
 import FractionLab from './FractionLab'
 import GradientExplorer from './GradientExplorer'
@@ -21,6 +22,7 @@ export const LESSON_WIDGETS = {
     'gradient-explorer': GradientExplorer,
     'history-timeline': TimelineBuilder,
     'decision-lab': DecisionLab,
+    'cloud-lab': CloudLab,
     'terminal-lab': TerminalLab,
 }
 

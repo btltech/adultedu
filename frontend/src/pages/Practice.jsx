@@ -1,5 +1,6 @@
 import { useCallback, useState, useEffect, useRef } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useSearchParams } from 'react-router-dom'
+import { levelName, savedLevel, saveLevel } from '../lib/levels'
 import toast from 'react-hot-toast'
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, CircleX, ClipboardCheck, PlayCircle, RotateCcw } from 'lucide-react'
 import { api } from '../lib/api'
@@ -11,6 +12,8 @@ import SliderQuestion from '../components/question-types/SliderQuestion'
 import MultiStepQuestion from '../components/question-types/MultiStepQuestion'
 import ImageLabelQuestion from '../components/question-types/ImageLabelQuestion'
 import TypedAnswer from '../components/question-types/TypedAnswer'
+import ChooseSeveral from '../components/question-types/ChooseSeveral'
+import { isAnswered, takesSeveral, toggleOne } from '../lib/severalAnswers'
 import { isTypedAnswer, TYPED_PREFIX } from '../lib/typedAnswers'
 import XPAnimation from '../components/gamification/XPAnimation'
 import HintButton from '../components/hints/HintButton'
@@ -46,16 +49,20 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
         (question.type === 'multi_step' && options.length > 0)
     )
 
+    const isSeveral = !isTyped && takesSeveral(question)
+
     // The page makes a new card for each question and each retry, so this is
     // only needed once. Setting it later could wipe an answer just given.
     const [starting] = useState(() => startingAnswer(submittedAnswer, isMultiChoice, options))
     const [selected, setSelected] = useState(starting.selected)
     const [textAnswer, setTextAnswer] = useState(starting.text)
 
+    const canSubmit = isMultiChoice ? selected !== null : isSeveral ? isAnswered(question, textAnswer) : !!textAnswer.trim()
+
     const handleSubmit = () => {
         if (isMultiChoice && selected !== null) {
             onAnswer(String(selected))
-        } else if (!isMultiChoice && textAnswer.trim()) {
+        } else if (!isMultiChoice && canSubmit) {
             onAnswer(textAnswer.trim())
         }
     }
@@ -73,11 +80,15 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                 }
             }
 
+            if (isSeveral && ['1', '2', '3', '4', '5'].includes(event.key) && Number(event.key) <= options.length) {
+                setTextAnswer(toggleOne(question, textAnswer, Number(event.key) - 1))
+            }
+
             if (event.key === 'Enter' && enterShouldSubmit(event)) {
                 event.preventDefault()
                 if (isMultiChoice && selected !== null) {
                     onAnswer(String(selected))
-                } else if (!isMultiChoice && textAnswer.trim()) {
+                } else if (!isMultiChoice && canSubmit) {
                     onAnswer(textAnswer.trim())
                 }
             }
@@ -85,13 +96,13 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [showResult, isTyped, isMultiChoice, options, selected, textAnswer, onAnswer])
+    }, [showResult, isTyped, isMultiChoice, isSeveral, canSubmit, question, options, selected, textAnswer, onAnswer])
 
     return (
         <div className="progress-panel">
             <div className="mb-6">
                 <span className="badge badge-neutral mb-3">
-                    {isTyped ? 'TYPE THE ANSWER' : question.type.replace('_', ' ').toUpperCase()} • Level {question.ukLevel}
+                    {isTyped ? 'TYPE THE ANSWER' : isSeveral ? 'MORE THAN ONE ANSWER' : question.type.replace('_', ' ').toUpperCase()} • {levelName(question.ukLevel) || 'Level 1'}
                 </span>
                 <p className="text-xl leading-relaxed text-dark-100 whitespace-pre-wrap break-words">{question.prompt}</p>
             </div>
@@ -107,6 +118,10 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                     result={result}
                     startingText={submittedAnswer === undefined || submittedAnswer === null ? '' : String(submittedAnswer).replace(TYPED_PREFIX, '')}
                 />
+            ) : isSeveral ? (
+                <div className="mb-6">
+                    <ChooseSeveral question={question} value={textAnswer} onChange={setTextAnswer} showResult={showResult} result={result} />
+                </div>
             ) : isMultiChoice ? (
                 <div className="mb-6 space-y-3" role="group" aria-label="Answer options">
                     {options.map((option, index) => {
@@ -214,7 +229,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                     {!isTyped && <button
                         type="button"
                         onClick={handleSubmit}
-                        disabled={isMultiChoice ? selected === null : !textAnswer.trim()}
+                        disabled={!canSubmit}
                         className="btn-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         Check Answer
@@ -281,7 +296,7 @@ function QuestionRenderer({ question, onAnswer, showResult, result, submittedAns
 const SET_SIZE = 10
 
 /** Guests work through a topic in fixed sets, so a refresh brings back the same one. */
-async function loadGuestSet(topicId) {
+async function loadGuestSet(topicId, level) {
     const latest = new Map()
     const attempts = await localLearnerProgressStore.getQuizAttempts(topicId)
     attempts.forEach((attempt) => {
@@ -291,7 +306,7 @@ async function loadGuestSet(topicId) {
         }
     })
 
-    const fetchSet = (set) => api(`/practice/${topicId}?limit=${SET_SIZE}&set=${set}`)
+    const fetchSet = (set) => api(`/practice/${topicId}?limit=${SET_SIZE}&set=${set}${level}`)
     let set = Math.floor(latest.size / SET_SIZE)
     let response = await fetchSet(set)
 
@@ -323,6 +338,10 @@ export default function Practice() {
     const { topicId } = useParams()
     const { isAuthenticated, loading: authLoading } = useAuth()
     useHoldRefresh()
+
+    const [searchParams, setSearchParams] = useSearchParams()
+    const wantedLevel = searchParams.get('level') ?? savedLevel()
+    const levelQuery = /^[EL]\d$/.test(wantedLevel) ? `&level=${wantedLevel}` : ''
 
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -373,8 +392,8 @@ export default function Practice() {
                 // The server chooses for members, and brings back what they got
                 // wrong. Those must open unanswered, or nobody could try again.
                 const next = isAuthenticated
-                    ? { response: await api(`/practice/${topicId}?limit=${SET_SIZE}`), set: 0 }
-                    : await loadGuestSet(topicId)
+                    ? { response: await api(`/practice/${topicId}?limit=${SET_SIZE}${levelQuery}`), set: 0 }
+                    : await loadGuestSet(topicId, levelQuery)
                 if (!cancelled) showSet(next.response, next.set, next.restored)
             } catch (err) {
                 if (cancelled) return
@@ -386,7 +405,12 @@ export default function Practice() {
         }
         fetchPractice()
         return () => { cancelled = true }
-    }, [topicId, authLoading, isAuthenticated, showSet])
+    }, [topicId, levelQuery, authLoading, isAuthenticated, showSet])
+
+    const chooseLevel = (level) => {
+        saveLevel(level)
+        setSearchParams({ level }, { replace: true })
+    }
 
     const goToQuestions = () => {
         window.requestAnimationFrame(() => {
@@ -400,7 +424,7 @@ export default function Practice() {
         setLoadingNext(true)
         try {
             const set = isAuthenticated ? 0 : (setNumber + 1) % (data.setCount || 1)
-            showSet(await api(`/practice/${topicId}?limit=${SET_SIZE}${isAuthenticated ? '' : `&set=${set}`}`), set)
+            showSet(await api(`/practice/${topicId}?limit=${SET_SIZE}${isAuthenticated ? '' : `&set=${set}`}${levelQuery}`), set)
             goToQuestions()
         } catch (err) {
             toast.error(err.message || 'Failed to load questions')
@@ -594,7 +618,22 @@ export default function Practice() {
 
                 <header className="mb-4">
                     <h1 className="text-2xl font-bold text-dark-50 sm:text-3xl">{data.topic.title} practice</h1>
-                    <p className="mt-1 text-sm text-dark-300">Question {currentIndex + 1} of {data.questions.length} · {correctCount} correct so far</p>
+                    {data.topic.levels?.length > 1 && (
+                        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Which level to practise">
+                            {[...data.topic.levels, ''].map((level) => (
+                                <button
+                                    key={level || 'all'}
+                                    type="button"
+                                    onClick={() => chooseLevel(level)}
+                                    aria-pressed={(data.level || '') === level}
+                                    className={`min-h-11 rounded-full border px-4 text-sm font-semibold ${(data.level || '') === level ? 'border-primary-400 bg-primary-500/20 text-dark-50' : 'border-dark-700 text-dark-300 hover:border-dark-500'}`}
+                                >
+                                    {level ? levelName(level) : 'All levels'}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    <p className="mt-2 text-sm text-dark-300">Question {currentIndex + 1} of {data.questions.length} · {correctCount} correct so far</p>
                     <div className="mt-3 h-2 overflow-hidden rounded-full bg-dark-800" role="progressbar" aria-label="Questions answered" aria-valuemin={0} aria-valuemax={data.questions.length} aria-valuenow={answeredCount}>
                         <div className="h-full rounded-full bg-gradient-to-r from-primary-500 to-accent-500 transition-all" style={{ width: `${(answeredCount / data.questions.length) * 100}%` }} />
                     </div>

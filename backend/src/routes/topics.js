@@ -3,6 +3,7 @@ import prisma from '../lib/db.js'
 import { hasPublishedTopicContent } from '../lib/curriculumVisibility.js'
 import { optionalAuth } from '../middleware/auth.js'
 import { IN_PRACTICE } from '../lib/practiceQuestions.js'
+import { getTopicLevelMap } from '../lib/publishedQuestionCounts.js'
 
 const router = Router()
 
@@ -47,11 +48,13 @@ router.get('/topics/:id', optionalAuth, async (req, res, next) => {
             return res.status(404).json({ error: 'Topic not found' })
         }
 
+        const levels = (await getTopicLevelMap([topic.id])).get(topic.id)
         res.json({
             id: topic.id,
             title: topic.title,
             description: topic.description,
             ukLevel: topic.ukLevel.code,
+            levels,
             trackId: topic.track.id,
             trackSlug: topic.track.slug,
             trackTitle: topic.track.title,

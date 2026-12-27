@@ -1,6 +1,8 @@
 // A tiny pretend command line for lessons. It only reads the made-up files that a
 // lesson gives it: nothing here touches the learner's device or the network.
 
+import { createAws } from './aws'
+
 const MAX_LINES = 400
 
 function split(line) {
@@ -46,7 +48,7 @@ export function resolvePath(cwd, path = '', home = '/') {
 const under = (dir) => (dir === '/' ? '/' : `${dir}/`)
 const lines = (text) => (text === '' ? [] : text.replace(/\n$/, '').split('\n'))
 
-export function createShell({ files = {}, modes = {}, home = '/home/ada', user = 'ada' }) {
+export function createShell({ files = {}, modes = {}, home = '/home/ada', user = 'ada', cloud = null }) {
     const isDir = (path) => path === '/' || path === home || Object.keys(files).some((name) => name.startsWith(under(path)))
     const has = (path) => Object.prototype.hasOwnProperty.call(files, path)
 
@@ -99,7 +101,8 @@ export function createShell({ files = {}, modes = {}, home = '/home/ada', user =
     }
 
     const commands = {
-        help: () => 'Commands you can use here:\npwd  ls  cd  cat  head  tail  grep  wc  sort  uniq  cut  find  whoami  echo  clear\nJoin commands with |',
+        help: () => `Commands you can use here:\n${cloud ? 'aws  ' : ''}pwd  ls  cd  cat  head  tail  grep  wc  sort  uniq  cut  find  whoami  echo  clear\nJoin commands with |`,
+        ...(cloud && { aws: createAws(cloud, { readFile: (cwd, name) => read(cwd, [name], null, 'aws')[0].text, nameOf: (cwd, name) => resolvePath(cwd, name, home).split('/').at(-1) }) }),
         pwd: (args, state) => state.cwd,
         whoami: () => user,
         echo: (args) => args.join(' '),

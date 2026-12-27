@@ -8,7 +8,7 @@ const curriculumCacheVersion = process.env.VITE_CURRICULUM_CACHE_VERSION
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  // The Python worker is an ES module with dynamic imports.
+  // The Python and C++ workers are ES modules with dynamic imports.
   worker: { format: 'es' },
   plugins: [
     react(),
@@ -21,8 +21,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        // The Python worker is loaded on demand, only when a learner asks.
-        globIgnores: ['**/python.worker-*.js', 'figures/**'],
+        // The Python and C++ workers are loaded on demand, only when a learner asks.
+        globIgnores: ['**/*.worker-*.js', 'cpp/**', 'figures/**'],
         // Pages come from the network, so a returning visitor gets the newest site at once.
         // The saved copy is only for when there is no connection.
         navigateFallback: null,

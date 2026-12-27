@@ -35,6 +35,10 @@ function describeFixedAnswer(question) {
     const assets = parseJson(question.assets)
 
     if (Array.isArray(assets?.steps)) return assets.steps.map((step) => `${step.prompt} → ${step.answer}`)
+    // Every option, so that a teacher can check the wrong ones as well.
+    if (question.type === 'multi_select' && Array.isArray(options) && Array.isArray(answer)) {
+        return options.map((option, index) => `${answer.includes(index) ? 'Right' : 'Wrong'}: ${option}`)
+    }
     if (Array.isArray(answer)) {
         return answer.map((item) => String(Number.isInteger(item) && Array.isArray(options) ? options[item] ?? item : item))
     }

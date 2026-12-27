@@ -9,7 +9,7 @@ const tidy = (text) => String(text).trim().toLowerCase().replace(/\s+/g, ' ')
  */
 export default function TerminalLab({ block = {} }) {
     const tasks = Array.isArray(block.tasks) ? block.tasks : []
-    const shell = useMemo(() => createShell({ files: block.files, modes: block.modes, home: block.home, user: block.user }), [block])
+    const shell = useMemo(() => createShell({ files: block.files, modes: block.modes, home: block.home, user: block.user, cloud: block.cloud }), [block])
     const [cwd, setCwd] = useState(block.start || shell.home)
     const [history, setHistory] = useState([])
     const [line, setLine] = useState('')

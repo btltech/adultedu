@@ -741,3 +741,10 @@ h1, h2, h3, h4, h5, h6 {
 p {
   text-wrap: pretty;
 }
+
+/* Printing the record of digital work: only the record, in black on white. */
+@media print {
+    body:has(.print-sheet) :not(:has(.print-sheet), .print-sheet, .print-sheet *) { display: none !important; }
+    html:has(.print-sheet), body:has(.print-sheet), :has(> .print-sheet), .print-sheet, .print-sheet * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
+    body:has(.print-sheet) :has(.print-sheet), .print-sheet { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+}

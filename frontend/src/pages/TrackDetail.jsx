@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight, Award, CheckCircle2, Lock, Target } from 'lucide-react'
 import { getTrack, getProgressDetail, recordOnboardingOutcome, getUserMessage } from '../lib/api'
+import { topicLevels } from '../lib/levels'
 import NotFound from './NotFound'
 import { formatLessonTime } from '../lib/studyTime'
 import { useAuth } from '../context/AuthContext'
@@ -38,7 +39,7 @@ function TopicCard({ topic, index, progress }) {
     const questionCount = topic.questionCount || 0
     const hasContent = lessonsCount > 0 || questionCount > 0
     const outcomes = Array.isArray(topic.outcomes) ? topic.outcomes.slice(0, 2) : []
-    const level = topic.ukLevel?.code || (typeof topic.ukLevel === 'string' ? topic.ukLevel : null)
+    const level = topicLevels(topic)
 
     const CardWrapper = hasContent ? Link : 'div'
     const cardProps = hasContent ? { to: `/topic/${topic.id}` } : {}
@@ -66,7 +67,7 @@ function TopicCard({ topic, index, progress }) {
                     </ul>
                 )}
                 <p className="mt-2 text-sm text-dark-400">
-                    {[`${lessonsCount} lesson${lessonsCount === 1 ? '' : 's'}`, `${questionCount} question${questionCount === 1 ? '' : 's'}`, level && String(level).replace(/^E(?=\d)/, 'Entry Level ').replace(/^L(?=\d)/, 'Level ')].filter(Boolean).join(' · ')}
+                    {[`${lessonsCount} lesson${lessonsCount === 1 ? '' : 's'}`, `${questionCount} question${questionCount === 1 ? '' : 's'}`, level].filter(Boolean).join(' · ')}
                 </p>
 
                 {progress && (

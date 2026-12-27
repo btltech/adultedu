@@ -54,7 +54,7 @@ const questionBaseSchema = z.object({
     // so content identifiers must accept either form.
     topicId: z.string().min(1, 'Topic is required'),
     ukLevelId: z.string().min(1, 'UK level is required'),
-    type: z.enum(['mcq', 'true_false', 'short_answer', 'multi_step', 'scenario', 'ordering', 'slider', 'image_label']).default('mcq'),
+    type: z.enum(['mcq', 'multi_select', 'true_false', 'short_answer', 'multi_step', 'scenario', 'ordering', 'slider', 'image_label']).default('mcq'),
     prompt: z.string().min(5, 'Prompt is required'),
     options: z.any().optional(),
     answer: z.any().optional(),
@@ -126,6 +126,15 @@ const validateQuestionFields = (val, ctx, { requireAnswer = false, requireOption
 
     if (type === 'ordering' && !hasOptions) {
         ctx.addIssue({ code: 'custom', message: 'Options are required for ordering questions' })
+    }
+
+    if (type === 'multi_select') {
+        const right = val.answer
+        if (!hasOptions) ctx.addIssue({ code: 'custom', message: 'Options are required for questions with more than one answer' })
+        else if (right !== undefined && !(Array.isArray(right) && right.length > 1 && right.length < val.options.length && new Set(right).size === right.length
+            && right.every((index) => Number.isInteger(index) && index >= 0 && index < val.options.length))) {
+            ctx.addIssue({ code: 'custom', message: 'Give the positions of two or more right answers, and leave at least one wrong answer' })
+        }
     }
 
     if (type === 'image_label' && !hasOptions && !val.assets) {

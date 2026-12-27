@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { CheckCircle2, CircleX } from 'lucide-react'
 import QuestionPicture from '../QuestionPicture'
 import QuestionReportButton from '../QuestionReportButton'
+import ChooseSeveral from '../question-types/ChooseSeveral'
 import TypedBox from '../question-types/TypedBox'
+import { takesSeveral } from '../../lib/severalAnswers'
 import { TYPED_PREFIX, typedProblem, typedText } from '../../lib/typedAnswers'
 
 /** The answer is kept as it is typed, so nothing is lost when the time runs out. */
@@ -58,6 +60,8 @@ export default function MockQuestion({
 
             {question.typed ? (
                 <TypedMockAnswer question={question} answer={selectedIndex} onSelect={onSelect} result={showResult ? result : null} locked={locked} />
+            ) : takesSeveral(question) ? (
+                <ChooseSeveral question={question} value={selectedIndex} onChange={(next) => !showResult && !locked && onSelect(next || null)} showResult={showResult} result={result} locked={locked} />
             ) : <div className="space-y-3">
                 {(question.options || []).map((option, index) => {
                     const isSelected = selectedIndex === index

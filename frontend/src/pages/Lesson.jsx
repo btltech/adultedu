@@ -6,7 +6,7 @@ import ListenButton from '../components/ListenButton'
 import NotFound from './NotFound'
 import LessonBlock from '../components/lesson/LessonBlock'
 import { withAnswerSections } from '../lib/answerSections'
-import { canRunPython } from '../lib/python/pythonClient'
+import { languageOf } from '../lib/languages'
 import { recordUse } from '../lib/usage'
 import { usePageSeo } from '../components/SEO'
 import { lessonSeoTags } from '../lib/seo/meta'
@@ -165,13 +165,15 @@ export default function Lesson() {
     }
 
     const contentBlocks = lesson.contentBlocks || []
+    const runnable = contentBlocks.find((block) => block.type === 'code' && block.run)
     const topicLessons = lesson.topic.lessons || []
     const position = topicLessons.findIndex((entry) => entry.id === lesson.id)
     const { previousLesson, nextLesson } = lesson.topic
     const details = [
         position >= 0 && `Lesson ${position + 1} of ${topicLessons.length}`,
         `${lesson.estMinutes || 0} minute read`,
-        lesson.topic.ukLevel,
+        // A lesson that says what each level needs has its own box for it.
+        !contentBlocks.some((block) => block.type === 'levels') && lesson.topic.ukLevel,
     ].filter(Boolean).join(' · ')
 
     // One column, teaching first: everything the learner does afterwards sits
@@ -204,12 +206,12 @@ export default function Lesson() {
                 {/* min-w-0 stops wide content, such as a table or a program,
                     pushing lesson text past the edge of a narrow phone. */}
                 <section className="lesson-content-shell min-w-0">
-                    {contentBlocks.some((block) => block.type === 'code' && block.run) && canRunPython() && (
+                    {runnable && languageOf(runnable.language).canRun() && (
                         <div className="lesson-callout border-accent-500/30 bg-accent-500/10">
                             <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-dark-100">
                                 <Play className="h-4 w-4 text-accent-300" aria-hidden="true" /> You can run the programs in this lesson
                             </div>
-                            <p className="leading-7 text-dark-200">Press Run under a program to see what it prints, or change it first and try your own ideas. The first run downloads about 6 MB. Nothing you type here is saved or sent anywhere.</p>
+                            <p className="leading-7 text-dark-200">Press Run under a program to see what it prints, or change it first and try your own ideas. {languageOf(runnable.language).firstRun} Nothing you type here is saved or sent anywhere.</p>
                         </div>
                     )}
                     {contentBlocks.length > 0 ? (

@@ -2,7 +2,7 @@
 // can keep each one closed until the learner asks for it.
 
 const ANSWERS = /^(worked )?answers?( to check yourself| to the questions| to the practice paper| with working)?:?$/i
-const ENDS = new Set(['heading', 'writing_activity', 'speaking_activity', 'conversation_activity', 'code_exercise', 'digital_task', 'image_inference_activity', 'interactive', 'sources', 'quote_sources'])
+const ENDS = new Set(['heading', 'writing_activity', 'written_answer', 'speaking_activity', 'conversation_activity', 'code_exercise', 'digital_task', 'image_inference_activity', 'interactive', 'sources', 'quote_sources'])
 
 /** [{ block, index }] with each answers section as { answers: [{ block, index }], block, index }. */
 export function withAnswerSections(blocks) {

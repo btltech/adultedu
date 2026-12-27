@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../../lib/api'
+import { chosenOnes } from '../../lib/severalAnswers'
 import { Save, ArrowLeft, Check, AlertCircle } from 'lucide-react'
 
 export default function QuestionEditor() {
@@ -279,6 +280,14 @@ export default function QuestionEditor() {
             if (type === 'mcq' || type === 'scenario') {
                 optionsPayload = formData.options
                 answerPayload = Number.isInteger(parsedIndex) ? parsedIndex : 0
+            } else if (type === 'multi_select') {
+                optionsPayload = formData.options
+                answerPayload = chosenOnes(formData.answer)
+                try {
+                    sourceMetaPayload = { ...(formData.sourceMetaText ? JSON.parse(formData.sourceMetaText) : {}), pick: answerPayload.length }
+                } catch {
+                    sourceMetaPayload = { pick: answerPayload.length }
+                }
             } else if (type === 'true_false') {
                 optionsPayload = ['True', 'False']
                 answerPayload = Number.isInteger(parsedIndex) ? parsedIndex : 0
@@ -532,6 +541,13 @@ export default function QuestionEditor() {
                                             next.answer = Number.isInteger(idx) && idx >= 0 && idx < 4 ? String(idx) : '0'
                                         }
 
+                                        if (nextType === 'multi_select') {
+                                            const opts = Array.isArray(prev.options) ? [...prev.options] : []
+                                            while (opts.length < 4) opts.push('')
+                                            next.options = opts
+                                            next.answer = ''
+                                        }
+
                                         if (nextType === 'short_answer') {
                                             next.answer = ''
                                         }
@@ -586,6 +602,7 @@ export default function QuestionEditor() {
                                 }}
                             >
                                 <option value="mcq">Multiple Choice</option>
+                                <option value="multi_select">More than one answer</option>
                                 <option value="scenario">Scenario (MCQ)</option>
                                 <option value="true_false">True / False</option>
                                 <option value="short_answer">Short Answer</option>
@@ -820,6 +837,34 @@ export default function QuestionEditor() {
                                 </div>
                             ))}
                         </div>
+                    )}
+
+                    {formData.type === 'multi_select' && (
+                        <fieldset className="space-y-4 mt-4 bg-dark-900/30 p-4 rounded-lg border border-dark-700">
+                            <legend className="text-sm font-medium text-dark-300">Answer options. Tick every right answer.</legend>
+                            {formData.options.map((opt, i) => {
+                                const right = chosenOnes(formData.answer)
+                                return (
+                                    <div key={i} className="flex gap-3 items-center">
+                                        <input
+                                            type="checkbox"
+                                            aria-label={`Option ${i + 1} is right`}
+                                            checked={right.includes(i)}
+                                            onChange={() => setFormData({ ...formData, answer: (right.includes(i) ? right.filter((one) => one !== i) : [...right, i].sort((a, b) => a - b)).join(',') })}
+                                            className="w-4 h-4 text-primary-500 focus:ring-primary-500 bg-dark-800 border-dark-600"
+                                        />
+                                        <input
+                                            type="text"
+                                            aria-label={`Answer option ${i + 1}`}
+                                            className="input w-full"
+                                            value={opt}
+                                            onChange={(event) => setFormData({ ...formData, options: formData.options.map((one, at) => (at === i ? event.target.value : one)) })}
+                                            required
+                                        />
+                                    </div>
+                                )
+                            })}
+                        </fieldset>
                     )}
 
                     {/* True/False Options */}

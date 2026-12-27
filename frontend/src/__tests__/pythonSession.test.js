@@ -87,6 +87,25 @@ describe('running a learner\'s program', () => {
         expect(session.check('for x in range(0): pass', checks)[3]).toEqual({ ok: true })
     })
 
+    it('runs a program again with other data, so a printed answer is not enough', () => {
+        const checks = [{ prints: '4 plants cost £10.00', swap: [[3, 4]] }]
+        const one = (code, list = checks) => session.check(code, list)[0]
+        expect(one('n = 3\nprint(f"{n} plants cost £{n * 2.5:.2f}")').ok).toBe(true)
+        expect(one('n = 3\nprint("3 plants cost £7.50")')).toMatchObject({ ok: false, got: '3 plants cost £7.50' })
+        expect(one('n = 1 + 2\nprint(n)')).toMatchObject({ ok: false, why: 'no-value' })
+        expect(one('days = 13\nprint(days)', [{ prints: '13', swap: [[3, 4]] }])).toMatchObject({ why: 'no-value' })
+        expect(one('name = "toaster"\nprint("Item:", name)', [{ prints: 'Item: kettle', swap: [['toaster', 'kettle']] }]).ok).toBe(true)
+        expect(one('t = 5\nif t > 9:\n    print("Hot")', [{ prints: '', swap: [[5, 3]] }]).ok).toBe(true)
+    })
+
+    it('fails a program that also prints an answer it should not', () => {
+        const checks = [{ inputs: ['4'], shows: ['Cost: £6'], hides: ['Cost: £3', 'Cost: £60'] }]
+        expect(session.check('kg = float(input())\nprint("Cost: £6")', checks)[0].ok).toBe(true)
+        expect(session.check('input()\nprint("Cost: £3")\nprint("Cost: £6")', checks)[0]).toMatchObject({ ok: false, why: 'extra', extra: ['Cost: £3'] })
+        // £60 is not £6 with something after it.
+        expect(session.check('input()\nprint("Cost: £60")', checks)[0].ok).toBe(false)
+    })
+
     it('says why an exercise could not be checked', () => {
         const [stopped, asks, close, flag] = [
             session.check('print(town)', [{ prints: 'Leeds' }]),

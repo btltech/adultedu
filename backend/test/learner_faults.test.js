@@ -131,6 +131,39 @@ describe('Learner faults found in the December audit', () => {
         expect(again.body.questions.map(({ id }) => id)).to.deep.equal(sets[0].body.questions.map(({ id }) => id))
     })
 
+    it('lets a learner practise one level of a topic that has two', async () => {
+        const [low, high] = levels
+        const topic = topics[1]
+        // The four that would come last if the level made no difference.
+        const moved = (await get(`/practice/${topic.id}?limit=30&set=0`)).body.order.slice(-4)
+        await prisma.question.updateMany({ where: { id: { in: moved } }, data: { ukLevelId: low.id } })
+        const newcomer = await prisma.user.create({
+            data: { email: `new-${stamp}@example.com`, passwordHash: 'x', sessions: { create: { token: `new-${stamp}`, expiresAt: new Date(Date.now() + 3600000) } } },
+        })
+        const ask = (query, signedIn) => get(`/practice/${topic.id}?limit=30${query}`, signedIn)
+        const [all, one, other_, member, unknown, page, single, fresh] = await Promise.all([
+            ask('&set=0'), ask(`&set=0&level=${low.code}`), ask(`&set=0&level=${high.code}`), ask(`&level=${low.code}`, true), ask('&set=0&level=L8'),
+            get(`/topics/${topic.id}`), get(`/practice/${topics[0].id}?limit=30&set=0&level=L1`), request(app).get(`${API}/practice/${topic.id}?limit=30`).set('Cookie', [`session=new-${stamp}`]),
+        ])
+        expect(all.body.topic.levels).to.deep.equal([low.code, high.code])
+        expect(all.body).to.include({ available: 25, level: null })
+        // Together, the easier level comes first, for guests and for someone new with an account.
+        expect(all.body.questions.slice(0, 4).map(({ id }) => id)).to.have.members(moved)
+        expect(fresh.body.adaptive.samples).to.equal(0)
+        expect(fresh.body.questions.slice(0, 4).map(({ id }) => id)).to.have.members(moved)
+        expect(one.body).to.include({ available: 4, level: low.code })
+        expect(one.body.order).to.have.members(moved)
+        expect(one.body.questions.every(({ ukLevel }) => ukLevel === low.code)).to.equal(true)
+        expect(other_.body.available).to.equal(21)
+        expect(member.body.questions.map(({ id }) => id)).to.have.members(moved)
+        // A level the topic does not have, or a topic with one level, gives everything.
+        expect(unknown.body.available).to.equal(25)
+        expect(single.body).to.include({ available: 25, level: null })
+        expect(page.body.levels).to.deep.equal([low.code, high.code])
+        await prisma.question.updateMany({ where: { id: { in: moved } }, data: { ukLevelId: high.id } })
+        await prisma.user.delete({ where: { id: newcomer.id } })
+    })
+
     it('marks a whole mock test at once', async () => {
         const [first, second, third] = topics[0].questions
         const { status, body } = await post(`/public/practice/tracks/${slug}/mark`, {

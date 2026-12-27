@@ -2,9 +2,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import LessonBlock from '../components/lesson/LessonBlock'
+import { runCpp } from '../lib/cpp/cppClient'
 import { runPython, stopPython } from '../lib/python/pythonClient'
 
 vi.mock('../lib/python/pythonClient', () => ({ runPython: vi.fn(), stopPython: vi.fn(), canRunPython: () => true }))
+vi.mock('../lib/cpp/cppClient', () => ({ runCpp: vi.fn(), stopCpp: vi.fn(), canRunCpp: () => true }))
 
 const program = { type: 'code', run: true, content: 'name = input("Name: ")\nprint(name)' }
 const answers = (output, result) => async ({ onStart, onOutput }) => { onStart(); onOutput(output); return result }
@@ -69,5 +71,32 @@ describe('programs in a lesson', () => {
         expect(stopPython).toHaveBeenCalledTimes(1)
         unmount()
         expect(stopPython).toHaveBeenCalledTimes(2)
+    })
+
+    it('builds C++, says what it is doing, and lets the learner end the input', async () => {
+        const user = userEvent.setup()
+        let build
+        runCpp.mockImplementationOnce(({ onProgress, onBuild }) => new Promise((resolve) => { onProgress(30); build = () => { onBuild(); return resolve } }))
+            .mockImplementationOnce(answers('6\n', 'done'))
+        render(<LessonBlock block={{ type: 'code', run: true, language: 'cpp', content: 'int main() {' }} />)
+        await user.click(screen.getByRole('button', { name: 'Run' }))
+        expect(screen.getByRole('status')).toHaveTextContent('30%')
+        const resolve = build()
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Building your program…'))
+        resolve('asking')
+        await user.click(await screen.findByRole('button', { name: 'No more to type' }))
+        expect(runCpp.mock.calls[1][0]).toMatchObject({ answers: [], ended: true })
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Finished.'))
+        expect(runPython).not.toHaveBeenCalled()
+    })
+
+    it('shows a C++ mistake and what the compiler noticed', async () => {
+        const user = userEvent.setup()
+        runCpp.mockResolvedValueOnce('mistake').mockImplementationOnce(async ({ onNote }) => { onNote('Line 2: a warning'); return 'done' })
+        render(<LessonBlock block={{ type: 'code', run: true, language: 'cpp', content: 'int main() {' }} />)
+        await user.click(screen.getByRole('button', { name: 'Run' }))
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('The program was not built.'))
+        await user.click(screen.getByRole('button', { name: 'Run' }))
+        expect(await screen.findByRole('region', { name: 'The compiler also noticed' })).toHaveTextContent('Line 2: a warning')
     })
 })

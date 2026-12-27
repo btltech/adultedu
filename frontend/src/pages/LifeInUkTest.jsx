@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { api, getUserMessage } from '../lib/api'
 import { enterShouldSubmit } from '../lib/keyboard'
+import { isAnswered, takesSeveral, toggleOne } from '../lib/severalAnswers'
 import { formatRemainingTime } from '../lib/mockExams'
 import { useHoldRefresh } from '../lib/pageRefresh'
 import { createPracticeCounter } from '../lib/usage'
@@ -39,7 +40,7 @@ function StartScreen({ onStart, starting, error }) {
                 <Breadcrumb />
                 <section className="marketing-shell px-5 py-6 sm:px-8 sm:py-8">
                     <h1 className="text-2xl font-bold text-dark-50 sm:text-4xl">Free Life in the UK mock test</h1>
-                    <p className="mt-3 text-dark-300">{DEFAULT_LIMIT} questions. Get {Math.ceil(DEFAULT_LIMIT * 0.75)} right to pass. No account needed.</p>
+                    <p className="mt-3 text-dark-300">{DEFAULT_LIMIT} questions. Get {Math.ceil(DEFAULT_LIMIT * 0.75)} right to pass. When a question has two right answers, you need both. No account needed.</p>
 
                     <fieldset className="mt-5">
                         <legend className="sr-only">Choose how to take the test</legend>
@@ -116,7 +117,9 @@ export default function LifeInUkTest() {
     const currentQuestion = questions[currentIndex] || null
     const currentResult = currentQuestion ? results[currentQuestion.id] : null
     const currentSelection = currentQuestion ? selectedAnswers[currentQuestion.id] ?? null : null
-    const chosenCount = questions.filter(({ id }) => selectedAnswers[id] !== undefined).length
+    // One of two answers chosen is not a full answer yet.
+    const answered = useMemo(() => Object.fromEntries(questions.filter((question) => isAnswered(question, selectedAnswers[question.id])).map(({ id }) => [id, selectedAnswers[id]])), [questions, selectedAnswers])
+    const chosenCount = Object.keys(answered).length
     const doneCount = isExam ? chosenCount : Object.keys(results).length
     const correctCount = Object.values(results).filter((entry) => entry.isCorrect).length
     // A question withdrawn during the test has no mark, so it does not count.
@@ -235,12 +238,16 @@ export default function LifeInUkTest() {
 
     const handleSelectAnswer = useCallback((index) => {
         if (!currentQuestion || currentResult || locked || finished) return
-        setSelectedAnswers((previous) => ({ ...previous, [currentQuestion.id]: index }))
+        setSelectedAnswers((previous) => {
+            const next = { ...previous, [currentQuestion.id]: index }
+            if (index === null) delete next[currentQuestion.id]
+            return next
+        })
         if (isExam) practiceCounter.current?.(false)
     }, [currentQuestion, currentResult, locked, finished, isExam])
 
     const checkAnswer = async () => {
-        if (!currentQuestion || currentResult || currentSelection === null || marking) return
+        if (!currentQuestion || currentResult || !isAnswered(currentQuestion, currentSelection) || marking) return
         setMarking(true)
         try {
             const result = await api(`/public/practice/tracks/${TRACK_SLUG}/submit`, {
@@ -256,7 +263,7 @@ export default function LifeInUkTest() {
         }
     }
 
-    const firstOpen = questions.findIndex(({ id }) => (isExam ? selectedAnswers[id] === undefined : !results[id]))
+    const firstOpen = questions.findIndex(({ id }) => (isExam ? answered[id] === undefined : !results[id]))
     const askToFinish = () => (firstOpen >= 0 ? setConfirmFinish(true) : finishTest())
 
     let primary
@@ -268,7 +275,7 @@ export default function LifeInUkTest() {
         if (timeExpired || marking) primary = { label: marking ? 'Marking…' : 'Mark my test', run: finishTest, disabled: marking }
         else primary = isLast ? { label: 'Finish test', run: askToFinish } : { label: 'Next question', run: () => showQuestion(currentIndex + 1) }
     } else if (!currentResult) {
-        primary = { label: 'Check answer', run: checkAnswer, disabled: currentSelection === null || marking }
+        primary = { label: 'Check answer', run: checkAnswer, disabled: !isAnswered(currentQuestion, currentSelection) || marking }
     } else if (firstOpen < 0) {
         primary = { label: 'See your result', run: () => { setCurrentIndex(0); setFinished(true) } }
     } else {
@@ -283,7 +290,7 @@ export default function LifeInUkTest() {
 
             if (['1', '2', '3', '4'].includes(event.key)) {
                 const index = Number.parseInt(event.key, 10) - 1
-                if (index < (currentQuestion?.options?.length || 0)) handleSelectAnswer(index)
+                if (index < (currentQuestion?.options?.length || 0)) handleSelectAnswer(takesSeveral(currentQuestion) ? toggleOne(currentQuestion, currentSelection, index) || null : index)
             } else if (event.key === 'Enter' && !event.repeat && !primary.disabled && enterShouldSubmit(event)) {
                 event.preventDefault()
                 primary.run()
@@ -301,7 +308,7 @@ export default function LifeInUkTest() {
 
     const minutesLeft = Math.ceil(remainingSeconds / 60)
     const warning = TIME_WARNINGS.find((minutes) => remainingSeconds <= minutes * 60 && remainingSeconds > minutes * 60 - 30)
-    const unanswered = marked.filter(({ id }) => selectedAnswers[id] === undefined).length
+    const unanswered = marked.filter(({ id }) => answered[id] === undefined).length
 
     return (
         <div className="py-6 pb-52 sm:py-10 sm:pb-40">
@@ -375,7 +382,7 @@ export default function LifeInUkTest() {
                             questions={questions}
                             currentIndex={currentIndex}
                             results={results}
-                            selectedAnswers={selectedAnswers}
+                            selectedAnswers={answered}
                             onJump={showQuestion}
                         />
                         {!finished && !timeExpired && (isExam || doneCount > 0) && (

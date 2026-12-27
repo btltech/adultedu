@@ -82,6 +82,18 @@ describe('Interactive scoring', () => {
         expect(res.isCorrect).to.equal(true)
     })
 
+    it('gives the mark for all the right answers and nothing else', () => {
+        const question = { type: 'multi_select', options: JSON.stringify(['A', 'B', 'C', 'D']), answer: '[0,2]' }
+        const right = (userAnswer) => scoreQuestionAnswer({ question, userAnswer }).isCorrect
+        expect(right('0,2')).to.equal(true)
+        expect(right('2,0')).to.equal(true)
+        for (const wrong of ['0', '0,1', '0,1,2', '0,1,2,3', '', '1,3', 'A,C']) expect(right(wrong), wrong).to.equal(false)
+        expect(scoreQuestionAnswer({ question, userAnswer: '' }).correctAnswer).to.deep.equal(['A', 'C'])
+        for (const answer of ['[0]', '[0,4]', '[1,1]', '0']) {
+            expect(scoreQuestionAnswer({ question: { ...question, answer }, userAnswer: '0' }).ok, answer).to.equal(false)
+        }
+    })
+
     it('scores multi_step MCQ-style questions', () => {
         const question = {
             type: 'multi_step',
