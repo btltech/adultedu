@@ -84,4 +84,28 @@ describe('Typed answers in practice', () => {
         if (label) expect(screen.getByLabelText(label)).toHaveValue(value)
         else expect(screen.getByRole('button', { name: /35 m/ })).toHaveAttribute('aria-pressed', 'true')
     })
+
+    it('sends the working and shows the marks for each step', async () => {
+        mocks.api.mockImplementation(async (path) => (path === '/practice/submit' ? reply
+            : { topic: { title: 'Topic' }, track: { id: 'tr', slug: 'tr', title: 'Course' }, available: 1, setCount: 1, questions: [{ ...question, typed: { ...question.typed, marks: 3 } }] }))
+        reply = {
+            isCorrect: false, correctAnswer: '50 m', explanation: 'Use Pythagoras.',
+            marks: { got: 1, outOf: 3, shown: true, steps: [{ show: '30² = 900', seen: true }, { show: '40² = 1600', seen: false }], slips: [{ sum: '40 × 40', is: 1600, not: 160 }] },
+        }
+        open()
+        fireEvent.change(await screen.findByLabelText('Your working (optional)'), { target: { value: '30 x 30 = 900 ' } })
+        const box = screen.getByLabelText('Type your answer')
+        fireEvent.change(box, { target: { value: '49' } })
+        fireEvent.submit(box.closest('form'))
+        expect(await screen.findByText('1 out of 3 marks')).toBeInTheDocument()
+        expect(screen.getByText(/40 × 40 is 1600, not 160/)).toBeInTheDocument()
+        expect(screen.getByLabelText('Your working')).toBeDisabled()
+        expect(mocks.api.mock.calls.find(([path]) => path === '/practice/submit')[1].body.working).toBe('30 x 30 = 900')
+    })
+
+    it('has no box for working when a question has no marks for it', async () => {
+        open()
+        await screen.findByLabelText('Type your answer')
+        expect(screen.queryByLabelText(/working/i)).toBeNull()
+    })
 })

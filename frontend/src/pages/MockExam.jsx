@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, Calculator, ClipboardCheck, Flag, RotateCcw, Timer } from 'lucide-react'
 import { api, getUserMessage } from '../lib/api'
 import { enterShouldSubmit } from '../lib/keyboard'
+import { useHoldRefresh } from '../lib/pageRefresh'
 import { createPracticeCounter } from '../lib/usage'
 import { usePageSeo } from '../components/SEO'
 import { EXTRA_TIME, clearSavedMock, formatMinutes, formatRemainingTime, loadSavedMock, mockSize, saveMock, withExtra } from '../lib/mockExams'
@@ -238,6 +239,7 @@ function useWideScreen() {
 /** A mock that has been started: its sections, the clock, and the result. */
 function Sitting({ initial, onLeave }) {
     const { mock, extra, startedAt } = initial
+    useHoldRefresh()
     const [sectionIndex, setSectionIndex] = useState(initial.sectionIndex)
     const [between, setBetween] = useState(initial.between)
     const [deadline, setDeadline] = useState(initial.deadline)

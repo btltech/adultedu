@@ -14,11 +14,11 @@ describe('typed answers over the API', () => {
     let wasLive
     const email = `typed_${Date.now()}@example.com`
 
-    const submit = (answer, cookies = [csrfCookie]) => request(app)
+    const submit = (answer, cookies = [csrfCookie], working = undefined) => request(app)
         .post(`${API_PREFIX}/practice/submit`)
         .set('Cookie', cookies)
         .set('X-CSRF-Token', csrfToken)
-        .send({ questionId: question.id, answer })
+        .send({ questionId: question.id, answer, working })
 
     before(async () => {
         const health = await request(app).get(`${API_PREFIX}/health`)
@@ -115,5 +115,28 @@ describe('typed answers over the API', () => {
     it('still marks a picked choice', async () => {
         expect((await submit('0')).body.isCorrect).to.equal(true)
         expect((await submit('1')).body.isCorrect).to.equal(false)
+    })
+
+    it('marks the working without giving the steps away first', async () => {
+        const { sourceMeta, explanation } = question
+        await prisma.question.update({
+            where: { id: question.id },
+            data: { explanation: '4² + 7² = 65, and the root of 65 is 8.1.', sourceMeta: JSON.stringify({ typed: { steps: ['4² + 7² = 65'] } }) },
+        })
+        try {
+            const list = await request(app).get(`${API_PREFIX}/practice/${question.topicId}`)
+            const shown = list.body.questions.find(({ id }) => id === question.id)
+            expect(shown.typed).to.deep.equal({ before: '', after: 'cm', marks: 2 })
+            expect(JSON.stringify(list.body)).to.not.include('7² = 65')
+
+            const wrong = await submit('typed:9.9', [csrfCookie], '4^2 + 7^2 = 65')
+            expect(wrong.body.isCorrect).to.equal(false)
+            expect(wrong.body.marks).to.include({ got: 1, outOf: 2, shown: true })
+            expect((await submit('typed:8.1')).body.marks).to.include({ got: 2, outOf: 2 })
+            expect((await submit('typed:abc', [csrfCookie], '65')).body).to.not.have.property('marks')
+            expect((await submit('1')).body).to.not.have.property('marks')
+        } finally {
+            await prisma.question.update({ where: { id: question.id }, data: { explanation, sourceMeta } })
+        }
     })
 })

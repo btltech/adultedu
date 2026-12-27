@@ -14,6 +14,7 @@ import {
 import { api, getUserMessage } from '../lib/api'
 import { enterShouldSubmit } from '../lib/keyboard'
 import { formatRemainingTime } from '../lib/mockExams'
+import { useHoldRefresh } from '../lib/pageRefresh'
 import { createPracticeCounter } from '../lib/usage'
 import MockQuestion from '../components/mock/MockQuestion'
 import QuestionIndexPanel from '../components/mock/QuestionIndexPanel'
@@ -108,6 +109,7 @@ export default function LifeInUkTest() {
     const summaryRef = useRef(null)
     const questionRef = useRef(null)
     const practiceCounter = useRef(null)
+    useHoldRefresh(!!data)
 
     const isExam = mode === 'exam'
     const questions = useMemo(() => data?.questions || [], [data])

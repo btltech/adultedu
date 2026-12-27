@@ -4,6 +4,8 @@ import { IN_PRACTICE } from '../lib/practiceQuestions.js'
 import { optionalAuth } from '../middleware/auth.js'
 import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { parseSourceMeta, scoreQuestionAnswer, typedSpec } from '../lib/scoring.js'
+import { TYPED_PREFIX } from '../lib/typedAnswers.js'
+import { markWorking, workingSteps } from '../lib/workingMarks.js'
 import { questionPicture } from '../lib/questionPicture.js'
 import {
     attachPublishedQuestionCounts,
@@ -45,6 +47,7 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
 
     const levelCode = question.ukLevel?.code || fallbackUkLevel || 'L1'
     const typed = question.answer === undefined ? null : typedSpec(question)
+    const steps = typed ? workingSteps(meta, question.explanation).length : 0
 
     return {
         id: question.id,
@@ -56,7 +59,8 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
         assets: question.assets,
         options,
         // Only the words beside the box. The answer itself is never sent.
-        ...(typed && { typed: { before: typed.before, after: typed.after } }),
+        // `marks` counts the steps that can earn one, plus the answer.
+        ...(typed && { typed: { before: typed.before, after: typed.after, ...(steps && { marks: steps + 1 }) } }),
         ukLevel: levelCode,
         hints: meta.hints || [],
         solutionSteps: meta.solutionSteps || [],
@@ -142,6 +146,7 @@ async function getAdaptivePracticeBatch({ userId, topicId, limit }) {
             imageUrl: true,
             assets: true,
             answer: true,
+            explanation: true,
             sourceMeta: true,
             createdAt: true,
             ukLevel: { select: { code: true } },
@@ -275,6 +280,7 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
                         imageUrl: true,
                         assets: true,
                         answer: true,
+                        explanation: true,
                         sourceMeta: true,
                         createdAt: true,
                         ukLevel: { select: { code: true } },
@@ -671,10 +677,14 @@ router.post('/practice/submit', optionalAuth, async (req, res, next) => {
         }
 
         const meta = parseSourceMeta(question.sourceMeta)
+        const marks = typeof answer === 'string' && answer.startsWith(TYPED_PREFIX)
+            ? markWorking({ steps: workingSteps(meta, question.explanation), working: req.body.working, isCorrect, prompt: question.prompt })
+            : null
 
         res.json({
             attemptId: requestedAttemptId,
             isCorrect,
+            ...(marks && { marks }),
             correctAnswer: correctAnswerForClient,
             explanation: question.explanation,
             solutionSteps: meta.solutionSteps || [],
