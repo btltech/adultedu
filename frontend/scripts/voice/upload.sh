@@ -4,7 +4,7 @@
 folder="${1:A}"
 cd "$(dirname "$0")/../.."
 touch "$folder/uploaded.txt"
-(cd "$folder" && find . -name '*.mp3' | sed 's|^\./||' | sort) | grep -vxFf "$folder/uploaded.txt" | xargs -P 4 -I {} sh -c '
+(cd "$folder" && find -L . -name '*.mp3' | sed 's|^\./||' | sort) | grep -vxFf "$folder/uploaded.txt" | xargs -P 4 -I {} sh -c '
     npx wrangler r2 object put "adultedu-audio/$2" --file "$1/$2" --content-type audio/mpeg --remote >/dev/null 2>&1 \
         && echo "$2" >> "$1/uploaded.txt" || echo "not sent: $2"' _ "$folder" {}
 echo "sent in total: $(wc -l < "$folder/uploaded.txt")"

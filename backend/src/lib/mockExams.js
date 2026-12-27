@@ -119,7 +119,7 @@ function toClient(question) {
         prompt: splitPaperPrompt(question).question,
         options,
         // Only the words beside the box. The answer itself is never sent.
-        ...(typed && { typed: { before: typed.before, after: typed.after } }),
+        ...(typed && { typed: { before: typed.before, after: typed.after, ...(typed.algebra && { algebra: true }) } }),
         ...questionPicture(question),
         texts: passage?.texts?.map(({ n }) => n) || null,
         skill: question.label.skill || null,

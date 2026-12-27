@@ -14,6 +14,25 @@ describe('toSpeakable', () => {
         expect(toSpeakable('x² and y³')).toBe('x squared and y cubed')
     })
 
+    it('reads A-Level notation the way a teacher would', () => {
+        const spoken = {
+            'dy/dx = 2x and d²y/dx² = 2': 'd y by d x equals 2x and d 2 y by d x squared equals 2',
+            'P(A | B)': 'P(A given B)',
+            '|x − 3| < 5': 'the size of x minus 3 is less than 5',
+            'fg(x) means f(g(x))': 'f g of x means f of g of x',
+            "f⁻¹(x), f'(x)": 'f inverse of x, f dash of x',
+            '−1 ≤ x < 4': 'minus 1 is less than or equal to x, which is less than 4',
+            'x = 3 ⇒ x² = 9': 'x equals 3 implies x squared equals 9',
+            '9.8 m s⁻²': '9.8 metres per second squared',
+            '⁵C₂': '5 C 2',
+            'log₂ 8 and ln x': 'log base 2 of 8 and natural log of x',
+            'sin²θ + cos²θ = 1': 'sine squared theta plus cos squared theta equals 1',
+            'sec²4x and sin⁵x': 'sec squared 4x and sine to the power of 5 x',
+            'He/she likes a sin tax': 'He or she likes a sin tax',
+        }
+        for (const [written, said] of Object.entries(spoken)) expect(toSpeakable(written)).toBe(said)
+    })
+
     it('reads maths symbols in words', () => {
         const spoken = {
             'An angle of 50° at −4°C': 'An angle of 50 degrees at minus 4 degrees Celsius',

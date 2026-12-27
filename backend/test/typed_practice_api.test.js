@@ -132,7 +132,8 @@ describe('typed answers over the API', () => {
             const wrong = await submit('typed:9.9', [csrfCookie], '4^2 + 7^2 = 65')
             expect(wrong.body.isCorrect).to.equal(false)
             expect(wrong.body.marks).to.include({ got: 1, outOf: 2, shown: true })
-            expect((await submit('typed:8.1')).body.marks).to.include({ got: 2, outOf: 2 })
+            expect((await submit('typed:8.1')).body.marks).to.include({ got: 1, outOf: 2 })
+            expect((await submit('typed:8.1', [csrfCookie], '4^2 + 7^2 = 65')).body.marks).to.include({ got: 2, outOf: 2 })
             expect((await submit('typed:abc', [csrfCookie], '65')).body).to.not.have.property('marks')
             expect((await submit('1')).body).to.not.have.property('marks')
 
@@ -143,6 +144,34 @@ describe('typed answers over the API', () => {
             expect((await submit('typed:9.9', [csrfCookie], 'F = 13500 N - 11760 N')).body.marks).to.include({ got: 1, outOf: 2 })
         } finally {
             await prisma.question.update({ where: { id: question.id }, data: { explanation, sourceMeta } })
+        }
+    })
+
+    it('marks algebra and the method, and keeps both secret until the learner has tried', async () => {
+        const { sourceMeta, explanation, options, prompt } = question
+        const routes = [[{ mark: 'M', why: 'Differentiate', show: 'dy/dx = 3x² − 6x + 2', form: ['x²', 'x', '1'] }, { mark: 'M', why: 'Put in the value of x', show: '12 − 12 + 2' }]]
+        await prisma.question.update({
+            where: { id: question.id },
+            data: {
+                prompt: 'The gradient of the curve y = x³ − 3x² + 2x at x = 2 is:',
+                options: JSON.stringify(['2', '0', '8']),
+                explanation: 'Differentiate to get dy/dx = 3x² − 6x + 2. When x = 2, the gradient is 12 − 12 + 2 = 2.',
+                sourceMeta: JSON.stringify({ typed: { algebra: true, method: { routes } } }),
+            },
+        })
+        try {
+            const list = await request(app).get(`${API_PREFIX}/practice/${question.topicId}`)
+            const shown = list.body.questions.find(({ id }) => id === question.id)
+            expect(shown.typed).to.include({ marks: 3, method: true, algebra: true })
+            expect(JSON.stringify(list.body)).to.not.match(/Differentiate|routes|6x \+ 2/)
+
+            const marks = async (answer, working) => (await submit(answer, [csrfCookie], working)).body.marks
+            expect(await marks('typed:2')).to.include({ got: 1, outOf: 3 })
+            expect(await marks('typed:2', 'The answer is 2, I used calculus')).to.include({ got: 1, outOf: 3 })
+            expect(await marks('typed:2', "y' = 3x^2 - 6x + 2\n12 - 12 + 2 = 2")).to.include({ got: 3, outOf: 3 })
+            expect(await marks('typed:26', "y' = 3x^2 - 6x + 2")).to.include({ got: 1, outOf: 3 })
+        } finally {
+            await prisma.question.update({ where: { id: question.id }, data: { sourceMeta, explanation, options, prompt } })
         }
     })
 })

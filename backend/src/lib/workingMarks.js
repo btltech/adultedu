@@ -222,10 +222,11 @@ export function workingSteps(meta, explanation) {
 }
 
 /**
- * Marks the working. As in a real exam, a right answer earns every mark, and a
- * wrong one still earns a mark for each right step that is shown.
+ * Marks the working. A right answer on its own earns only the answer's mark.
+ * With working that leads to it, it earns every mark, even by another method.
+ * A wrong answer still earns a mark for each right step that is shown.
  */
-export function markWorking({ steps, working, isCorrect, prompt = '', science = false }) {
+export function markWorking({ steps, working, isCorrect, prompt = '', answer = '', science = false }) {
     if (!steps.length) return null
     // Copying a number or a sum out of the question is not a step.
     const asked = sums(prompt, science).map(({ tokens }) => tokens)
@@ -238,8 +239,11 @@ export function markWorking({ steps, working, isCorrect, prompt = '', science = 
         seen: values.some((entry) => (entry.worked || !given.has(entry.value)) && near(entry.value, value, exact ? 1e-9 : 0.006)),
     }))
     const outOf = steps.length + 1
+    const seen = marked.filter((step) => step.seen).length
+    const finals = sums(answer, science).map(({ tokens }) => workOut(tokens)?.total).filter(Number.isFinite)
+    const isExplained = seen > 0 || values.some((entry) => entry.worked && finals.some((final) => near(entry.value, final, 0.006)))
     return {
-        got: isCorrect ? outOf : marked.filter(({ seen }) => seen).length,
+        got: isCorrect ? (isExplained ? outOf : 1) : seen,
         outOf,
         steps: marked,
         slips: isCorrect ? [] : slips,

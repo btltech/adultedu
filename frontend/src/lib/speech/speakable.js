@@ -200,9 +200,40 @@ const LOWERED = { ...Object.fromEntries([...SUBSCRIPTS].map((sign, digit) => [si
 const raisedRun = new RegExp(`[${Object.keys(RAISED).join('')}]+`, 'g')
 const loweredRun = new RegExp(`[${Object.keys(LOWERED).join('')}]+`, 'g')
 
+// A-Level notation, read the way a teacher would say it. Runs first, while the signs are still there.
+const LESS = { '<': 'is less than', '≤': 'is less than or equal to' }
+function sayNotation(text) {
+    const said = text
+        .replace(/\bsymbol ⇒/g, 'arrow symbol')
+        .replace(/\bsymbol ⇔/g, 'two-way arrow symbol')
+        .replace(/ ?⇒ ?/g, ' implies ')
+        .replace(/ ?⇔ ?/g, ' if and only if ')
+        .replace(/ ?↦ ?/g, ' maps to ')
+        .replace(/\bd²([a-z])\/d([a-z])²/g, 'd 2 $1 by d $2 squared')
+        .replace(/\bd([a-zA-Z]?)\/d([a-zθ])\b/g, (_, top, bottom) => `d ${top ? `${top} ` : ''}by d ${bottom}`)
+        .replace(/\bP\(([^()|]+?)\s?\|\s?([^()|]+)\)/g, 'P($1 given $2)')
+        .replace(/\{([a-z]) ?: ?([^{}]+)\}/g, 'the set of $1 where $2')
+        .replace(/\|(?=[^\s|])([^|\n]{1,30})(?<=\S)\|/g, 'the size of $1')
+        .replace(/([−-]?[\w.π/]+) ([<≤]) ([a-zθ]) ([<≤]) (?=[−-]?[\w.π])/g, (_, low, first, letter, second) => `${low} ${LESS[first]} ${letter}, which ${LESS[second]} `)
+        .replace(new RegExp(`([${SUPERSCRIPTS}]+)C(?=[${SUBSCRIPTS}ᵣ])`, 'g'), (_, run) => `${[...run].map((sign) => SUPERSCRIPTS.indexOf(sign)).join('')} C `)
+        .replace(new RegExp(`\\blog([${SUBSCRIPTS}ₐ]+) ?`, 'g'), 'log base $1 of ')
+        .replace(/\bln(?=[ (|\d]) ?/g, 'natural log of ')
+        .replace(new RegExp(`\\b(sin|cos|tan|sec|cosec|cot)([${SUPERSCRIPTS}⁻]+)(?=\\w)`, 'g'), '$1$2 ')
+        .replace(/\bsin(?=[²³⁴⁵⁻(]| ?\d| ?[θαβφ]| k?[xtABC]\b)/g, 'sine')
+        .replace(/∫ (?=from )/g, 'the integral ')
+        .replace(/([a-z])e(?=[ˣᵏ⁻]|\^)/g, '$1 e')
+        .replace(/\b4ac\b/g, '4 a c')
+        .replace(/\bm s⁻([¹²])/g, (_, power) => (power === '²' ? 'm/s²' : 'm/s'))
+        .replace(/\bf⁻¹(?!\()/g, 'f inverse')
+    // f(g(x)) needs two goes: the inside first, then the outside
+    const functions = /(?<![\w.])(fg|gf|ff|[fghFG])(⁻¹|['′]{1,2})?\(([^()]{1,24})\)/g
+    const sayFunction = (_, name, mark = '', inside) => `${[...name].join(' ')}${{ '⁻¹': ' inverse' }[mark] ?? { 0: '', 1: ' dash', 2: ' double dash' }[mark.length]} of ${inside}`
+    return said.replace(functions, sayFunction).replace(functions, sayFunction)
+}
+
 function expandMaths(text) {
     return text
-        .replace(/\bmg (?=sin|cos)/g, 'm g ')
+        .replace(/\bmg (?=sine?|cos)/g, 'm g ')
         .replace(/ⁿC(?=[ᵣ\d])/g, 'n C ')
         .replace(/\)²/g, '), squared')
         .replace(/\)³/g, '), cubed')
@@ -336,7 +367,7 @@ function stripFormatting(text) {
 /** Make one piece of text speakable. */
 export function toSpeakable(text) {
     if (typeof text !== 'string') return ''
-    return expandAcronyms(expandRoman(expandCode(expandMaths(expandNumbers(expandChemistry(stripFormatting(text)))))))
+    return expandAcronyms(expandRoman(expandCode(expandMaths(expandNumbers(expandChemistry(stripFormatting(sayNotation(text))))))))
         .replace(/\s+/g, ' ')
         .replace(/ ([.,;:!?)])/g, '$1')
         .replace(/\( /g, '(')

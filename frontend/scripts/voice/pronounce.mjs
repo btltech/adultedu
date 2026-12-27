@@ -1,7 +1,7 @@
 // Spellings that make Kokoro's sound dictionary say single letters properly. On its own it reads
 // the letter A as the word "a", so "A W S" came out as "uh W S".
 const LETTER_A = 'eigh'
-const WORD_A = /(?:^|[.!?:;,"“‘(]\s?)A (?=[a-z\d]|[A-Z][a-z])(?!(?:levels?|equals|squared|cubed|plus|minus|times|over|is|or|and|to|union|intersection|divided|inverse|transpose|dash)\b)/g
+const WORD_A = /(?:^|[.!?:;,"“‘(]\s?)A (?=[a-z\d]|[A-Z][a-z])(?!(?:levels?|equals|squared|cubed|plus|minus|times|over|is|or|and|to|union|intersection|divided|inverse|transpose|dash|given)\b)/g
 
 export function pronounce(text) {
     return text
