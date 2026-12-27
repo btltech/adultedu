@@ -5,6 +5,7 @@ import { api, getUserMessage } from '../lib/api'
 import NotFound from './NotFound'
 import { usePageSeo } from '../components/SEO'
 import { topicSeoTags } from '../lib/seo/meta'
+import { topicOutcomes } from '../lib/topicOutcomes'
 
 export default function Topic() {
     const { id } = useParams()
@@ -65,6 +66,7 @@ export default function Topic() {
 
     const hasContent = topic.lessons?.length > 0 || topic.questionCount > 0
     const lessons = topic.lessons || []
+    const outcomes = topicOutcomes(topic.id || id)
     const totalMinutes = lessons.reduce((sum, lesson) => sum + (lesson.estMinutes || 0), 0)
     const firstLesson = lessons[0]
     const details = [
@@ -87,6 +89,12 @@ export default function Topic() {
                     <h1 className="text-3xl font-bold text-dark-50 sm:text-4xl">{topic.title}</h1>
                     <p className="mt-3 leading-7 text-dark-300">{topic.description}</p>
                     <p className="mt-2 text-sm text-dark-300">{details}</p>
+                    {outcomes.length > 0 && (
+                        <div className="mt-5">
+                            <h2 className="text-lg font-semibold text-dark-50">By the end, you should be able to</h2>
+                            <ul className="mt-2 list-disc space-y-1 pl-5 leading-7 text-dark-200">{outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}</ul>
+                        </div>
+                    )}
 
                     <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                         {firstLesson && (

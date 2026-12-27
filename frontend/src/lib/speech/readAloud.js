@@ -22,22 +22,31 @@ export function subscribeReadAloud(listener) {
     return () => listeners.delete(listener)
 }
 
-/** Look for the lesson's recording. Resolves to { src, seconds }, to null if there is none,
+/** Look for the lesson's recording. Resolves to { src, seconds, answers }, to null if there is none,
  *  or to { unreachable: true } if it could not be checked. */
 export async function findRecording(lesson) {
     try {
-        const src = `/audio/${await recordingPath(lesson)}`
+        const name = await recordingPath(lesson)
+        const src = `/audio/${name}`
         const response = await fetch(src, { method: 'HEAD' })
         if (response.status === 404) return null
         if (!response.ok || !response.headers.get('content-type')?.startsWith('audio/')) return { unreachable: true }
-        return { src, seconds: Math.round(Number(response.headers.get('content-length')) / BYTES_PER_SECOND) || 0 }
+        // Where the answers are, as [from, to] in seconds, or [from] when they run to the end.
+        const { default: times } = await import('./answerTimes.json')
+        const answers = times[name.split('/').pop().replace('.mp3', '')] || []
+        const whole = Number(response.headers.get('content-length')) / BYTES_PER_SECOND || 0
+        const hidden = answers.reduce((sum, [from, to = whole]) => sum + to - from, 0)
+        return { src, seconds: Math.max(0, Math.round(whole - hidden)), answers }
     } catch {
         return { unreachable: true }
     }
 }
 
-/** Play a recording. Replaces anything already playing. */
-export function playRecording({ src, seconds }, title = '') {
+const answersHidden = () => !document.querySelector('details[data-answers][open]')
+const SKIPPED = 'We skipped the answers. To hear them, press “Show the answers” first.'
+
+/** Play a recording. Replaces anything already playing. Answers are skipped while the page hides them. */
+export function playRecording({ src, seconds, answers = [] }, title = '') {
     stopReadAloud()
     const myToken = token
     const player = new Audio(src)
@@ -59,8 +68,28 @@ export function playRecording({ src, seconds }, title = '') {
     }))
     // Also fires when a phone call or the headphones pause it.
     player.addEventListener('pause', mine(() => { if (started && !player.ended) setState({ status: 'paused' }) }))
-    player.addEventListener('timeupdate', mine(() => setState({ time: player.currentTime })))
-    player.addEventListener('loadedmetadata', mine(() => { if (Number.isFinite(player.duration)) setState({ duration: player.duration }) }))
+    // The recording ends early when the answers come last and are hidden.
+    const length = () => {
+        const [from, to] = answers.at(-1) || []
+        if (from !== undefined && to === undefined && answersHidden()) return from
+        return Number.isFinite(player.duration) ? player.duration : state.duration
+    }
+    player.addEventListener('timeupdate', mine(() => {
+        const time = player.currentTime
+        const part = answers.find(([from, to = Infinity]) => time >= from && time < to)
+        if (part && answersHidden()) {
+            if (part[1] === undefined) {
+                stopReadAloud()
+                setState({ problem: SKIPPED })
+                return
+            }
+            player.currentTime = part[1]
+            setState({ time: part[1], problem: SKIPPED })
+            return
+        }
+        setState({ time, duration: length() })
+    }))
+    player.addEventListener('loadedmetadata', mine(() => setState({ duration: length() })))
     player.addEventListener('ended', mine(() => end()))
     player.addEventListener('error', failed)
     setState({ status: 'speaking', time: 0, duration: seconds, problem: '' })

@@ -1,5 +1,6 @@
 // Records lessons with the Kokoro voice, one MP3 for each lesson. See docs/natural-voice.md.
 //   node scripts/voice/record.mjs <lessons.json> <model folder> <output folder>
+// The file can also hold single lines from conversations, as { voice, say }.
 // Several copies can run at once: each claims a lesson before recording it. Finished
 // recordings are skipped, so it can be stopped and started again at any time.
 import { spawn } from 'node:child_process'
@@ -7,8 +8,10 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync
 import path from 'node:path'
 import { AutoTokenizer, StyleTextToSpeech2Model, env } from '@huggingface/transformers'
 import { KokoroTTS } from 'kokoro-js'
+import { withAnswerSections } from '../../src/lib/answerSections.js'
 import { lessonToPieces } from '../../src/lib/speech/speakable.js'
 import { pronounce } from './pronounce.mjs'
+import { linePath } from '../../src/lib/speech/lineKey.js'
 import { recordingPath } from '../../src/lib/speech/recordingKey.js'
 
 const [lessonFile, modelFolder, output] = process.argv.slice(2).map((name) => path.resolve(name))
@@ -42,22 +45,36 @@ function halve(text) {
     return [text.slice(0, at).trim(), text.slice(at).trim()]
 }
 
-async function say(text) {
+async function say(text, voice = VOICE) {
     if (!/[\p{L}\p{N}]/u.test(text)) return []
     try {
-        return [(await tts.generate(pronounce(text), { voice: VOICE, speed: SPEED })).audio]
+        return [(await tts.generate(pronounce(text), { voice, speed: SPEED })).audio]
     } catch (error) {
         if (!(error instanceof TooLong)) throw error
         const [first, second] = halve(text)
-        return [...await say(first), ...await say(second)]
+        return [...await say(first, voice), ...await say(second, voice)]
     }
 }
 
 const quiet = (seconds) => new Float32Array(Math.round(seconds * RATE))
 
-async function record(lesson) {
+// Where the answers begin and end, in seconds: the Listen button skips them while the page hides them.
+function answerTimes(lesson, starts) {
+    const pieces = (blocks) => lessonToPieces({ ...lesson, contentBlocks: blocks }).length
+    return withAnswerSections(lesson.contentBlocks).filter((part) => part.answers).map((part) => {
+        const from = starts[pieces(lesson.contentBlocks.slice(0, part.index))]
+        const to = starts[pieces(lesson.contentBlocks.slice(0, part.answers.at(-1).index + 1))]
+        return [from, to].filter((time) => time !== undefined).map((time) => Number(time.toFixed(1)))
+    })
+}
+
+const lengthOf = (sound) => sound.reduce((sum, part) => sum + part.length, 0) / RATE
+
+async function record(lesson, starts) {
+    if (lesson.say) return [quiet(PAUSE.sentence), ...await say(lesson.say, lesson.voice), quiet(PAUSE.sentence)]
     const sound = []
     for (const piece of lessonToPieces(lesson)) {
+        starts.push(lengthOf(sound))
         if (piece.heading && sound.length) sound.push(quiet(PAUSE.heading))
         for (const sentence of piece.sentences) sound.push(...await say(sentence), quiet(PAUSE.sentence))
         sound.push(quiet(PAUSE.piece))
@@ -76,7 +93,7 @@ function encode(sound, file) {
 }
 
 for (const lesson of JSON.parse(readFileSync(lessonFile, 'utf8'))) {
-    const file = path.join(output, await recordingPath(lesson))
+    const file = path.join(output, await (lesson.say ? linePath(lesson) : recordingPath(lesson)))
     const claim = `${file}.claim`
     if (existsSync(file)) continue
     mkdirSync(path.dirname(file), { recursive: true })
@@ -84,13 +101,16 @@ for (const lesson of JSON.parse(readFileSync(lessonFile, 'utf8'))) {
     try { mkdirSync(claim) } catch { continue }
     const started = Date.now()
     try {
-        const sound = await record(lesson)
-        const seconds = sound.reduce((sum, part) => sum + part.length, 0) / RATE
+        const starts = []
+        const sound = await record(lesson, starts)
+        const seconds = lengthOf(sound)
         await encode(sound, `${file}.part`)
+        const answers = lesson.say ? [] : answerTimes(lesson, starts)
+        if (answers.length) appendFileSync(path.join(output, 'answers.tsv'), `${path.basename(file, '.mp3')}\t${JSON.stringify(answers)}\n`)
         renameSync(`${file}.part`, file)
-        appendFileSync(path.join(output, 'log.tsv'), [lesson.id, seconds.toFixed(1), ((Date.now() - started) / 1000).toFixed(1), statSync(file).size, lesson.track, lesson.title].join('\t') + '\n')
+        appendFileSync(path.join(output, 'log.tsv'), [lesson.id || lesson.voice, seconds.toFixed(1), ((Date.now() - started) / 1000).toFixed(1), statSync(file).size, lesson.track, lesson.title || lesson.say].join('\t') + '\n')
     } catch (error) {
-        appendFileSync(path.join(output, 'errors.tsv'), `${lesson.id}\t${lesson.title}\t${error.message}\n`)
+        appendFileSync(path.join(output, 'errors.tsv'), `${lesson.id || lesson.voice}\t${lesson.title || lesson.say}\t${error.message}\n`)
     }
     rmSync(claim, { recursive: true, force: true })
 }

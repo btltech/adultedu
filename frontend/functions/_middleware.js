@@ -9,13 +9,16 @@ const SECURITY_HEADERS = {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "script-src 'self' 'wasm-unsafe-eval'",
         "connect-src 'self'",
+        // blob: is a learner's own recording, played back on the page that made it.
+        "media-src 'self' blob:",
         "worker-src 'self'",
         "object-src 'none'",
         'upgrade-insecure-requests',
     ].join('; '),
     'Cross-Origin-Opener-Policy': 'same-origin',
     'Cross-Origin-Resource-Policy': 'same-origin',
-    'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+    // Speaking practice records on the learner's device. The browser still asks them first.
+    'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self), payment=(), usb=()',
     'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',

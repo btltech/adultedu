@@ -94,6 +94,12 @@ export function ExampleAnswer({ model, ready }) {
                             <ul className="mt-2 list-disc space-y-1 pl-5 leading-7 text-dark-200">{model.notes.map((note) => <li key={note}>{note}</li>)}</ul>
                         </>
                     )}
+                    {(model.sources || []).length > 0 && (
+                        <>
+                            <h4 className="mt-4 font-semibold text-dark-50">Where the quotations come from</h4>
+                            <ul className="mt-2 list-disc space-y-1 pl-5 leading-7 text-dark-200">{model.sources.map((one) => <li key={one}>{one}</li>)}</ul>
+                        </>
+                    )}
                 </div>
             )}
         </div>

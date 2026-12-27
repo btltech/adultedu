@@ -42,6 +42,20 @@ The model files (`config.json`, `tokenizer.json`, `tokenizer_config.json`,
 `onnx/model_quantized.onnx`) and the recordings are kept outside git, in
 `backend/prisma/backups/voice/`. The model's page gives its licence as Apache-2.0.
 
+## Answers
+
+Recordings include the answers, but the page keeps answers closed until the learner asks for them.
+While they are closed, the Listen button skips them. `answerTimes.json` holds where they start and
+end in each recording. `run.sh` adds new recordings to it, so commit that file and deploy the
+website after recording. A recording with no entry plays from start to finish.
+
+## Lines in conversations
+
+"Listen and reply" activities play one short recording for each thing the other person says, in
+several British voices. `lineKey.js` names the file after the voice and the words. To record them,
+give `run.sh` a file of `{ "voice", "say" }` items in place of lessons, then upload as usual. If a
+line has no recording, the page shows its words.
+
 ## Limits
 
 - English only. Words in other languages are read with an English accent.
