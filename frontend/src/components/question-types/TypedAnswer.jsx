@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { TYPED_PREFIX } from '../../lib/typedAnswers'
 import TypedBox from './TypedBox'
+import { WorkingBox, WorkingMarks } from './Working'
 
 /**
  * A typed question in practice. `onAnswer` may return a hint, which means the
@@ -8,6 +9,7 @@ import TypedBox from './TypedBox'
  */
 export default function TypedAnswer({ question, onAnswer, onShowChoices, showResult, result, startingText = '' }) {
     const [text, setText] = useState(startingText)
+    const [working, setWorking] = useState('')
     const [hint, setHint] = useState('')
     const [checking, setChecking] = useState(false)
     const input = useRef(null)
@@ -17,7 +19,7 @@ export default function TypedAnswer({ question, onAnswer, onShowChoices, showRes
         event.preventDefault()
         if (showResult || checking || !text.trim()) return
         setChecking(true)
-        const message = await onAnswer(`${TYPED_PREFIX}${text.trim()}`)
+        const message = await onAnswer(`${TYPED_PREFIX}${text.trim()}`, working.trim())
         setChecking(false)
         if (message) {
             setHint(message)
@@ -27,6 +29,9 @@ export default function TypedAnswer({ question, onAnswer, onShowChoices, showRes
 
     return (
         <form onSubmit={handleSubmit} className="mb-6">
+            {question.typed.marks > 1 && (!showResult || working.trim()) && (
+                <WorkingBox question={question} value={working} onChange={setWorking} disabled={showResult} />
+            )}
             <TypedBox
                 question={question}
                 value={text}
@@ -44,6 +49,8 @@ export default function TypedAnswer({ question, onAnswer, onShowChoices, showRes
                     </p>
                 )}
             </div>
+
+            {showResult && result?.marks && <WorkingMarks marks={result.marks} isCorrect={result.isCorrect} />}
 
             {!showResult && (
                 <>

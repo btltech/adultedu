@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { AlertTriangle, ArrowLeft, ArrowRight, BookOpenCheck, CheckCircle2, CircleX, ClipboardCheck, PlayCircle, RotateCcw } from 'lucide-react'
 import { api } from '../lib/api'
 import { enterShouldSubmit } from '../lib/keyboard'
+import { useHoldRefresh } from '../lib/pageRefresh'
 import { createPracticeCounter } from '../lib/usage'
 import OrderingQuestion from '../components/question-types/OrderingQuestion'
 import SliderQuestion from '../components/question-types/SliderQuestion'
@@ -321,6 +322,7 @@ function getPracticeQuestionStatus(questionId, results) {
 export default function Practice() {
     const { topicId } = useParams()
     const { isAuthenticated, loading: authLoading } = useAuth()
+    useHoldRefresh()
 
     const [data, setData] = useState(null)
     const [loading, setLoading] = useState(true)
@@ -417,7 +419,7 @@ export default function Practice() {
         goToQuestions()
     }
 
-    const handleAnswer = async (answer) => {
+    const handleAnswer = async (answer, working) => {
         if (!data?.questions[currentIndex]) return
 
         const question = data.questions[currentIndex]
@@ -426,7 +428,7 @@ export default function Practice() {
         try {
             const result = await api('/practice/submit', {
                 method: 'POST',
-                body: { questionId: question.id, answer, attemptId },
+                body: { questionId: question.id, answer, attemptId, ...(working && { working }) },
             })
             // Not counted: the card shows the hint and keeps the box open.
             if (result.retry) return result.message
