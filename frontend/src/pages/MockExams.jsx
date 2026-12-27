@@ -90,7 +90,7 @@ export default function MockExams() {
 
                 {(mocks || error) && (
                     <p className="mt-10 text-sm leading-7 text-dark-400">
-                        AdultEdu is independent. These are our own practice questions, not real exam questions, and no exam board or company has approved them. They are all multiple choice, so they cannot test everything a real exam does. Each mock tells you what it leaves out. Studying for the <Link to="/life-in-the-uk-test" className="text-primary-300 underline underline-offset-4">Life in the UK test</Link>? That has its own mock test.
+                        AdultEdu is independent. These are our own practice questions, not real exam questions, and no exam board or company has approved them. You type many of the answers in the GCSE Maths mocks. The others are multiple choice. That means they cannot test everything a real exam does. Each mock tells you what it leaves out. Studying for the <Link to="/life-in-the-uk-test" className="text-primary-300 underline underline-offset-4">Life in the UK test</Link>? That has its own mock test.
                     </p>
                 )}
             </div>

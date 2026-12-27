@@ -1,7 +1,34 @@
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, CircleX } from 'lucide-react'
 import QuestionPicture from '../QuestionPicture'
 import QuestionReportButton from '../QuestionReportButton'
+import TypedBox from '../question-types/TypedBox'
+import { TYPED_PREFIX, typedProblem, typedText } from '../../lib/typedAnswers'
+
+/** The answer is kept as it is typed, so nothing is lost when the time runs out. */
+function TypedMockAnswer({ question, answer, onSelect, result, locked }) {
+    const input = useRef(null)
+    const text = typedText(answer)
+    const problem = result ? '' : typedProblem(question.typed, text)
+    const problemId = `typed-problem-${question.id}`
+    return (
+        <>
+            <TypedBox
+                question={question}
+                value={text}
+                onChange={(next) => onSelect(next.trim() ? `${TYPED_PREFIX}${next}` : null)}
+                inputRef={input}
+                disabled={locked}
+                result={result}
+                wrongClass="border-amber-500 bg-amber-500/20"
+                describedBy={problem && problemId}
+                enterKeyHint="next"
+            />
+            <p id={problemId} role="status" className={problem ? 'mt-3 text-sm leading-6 text-amber-100' : 'sr-only'}>{problem}</p>
+        </>
+    )
+}
 
 /** One question of a mock test. Its answer appears only once `showResult` is set. */
 export default function MockQuestion({
@@ -29,7 +56,9 @@ export default function MockQuestion({
 
             <QuestionPicture question={question} />
 
-            <div className="space-y-3">
+            {question.typed ? (
+                <TypedMockAnswer question={question} answer={selectedIndex} onSelect={onSelect} result={showResult ? result : null} locked={locked} />
+            ) : <div className="space-y-3">
                 {(question.options || []).map((option, index) => {
                     const isSelected = selectedIndex === index
                     const isCorrectSelection = showResult && result?.isCorrect && isSelected
@@ -71,7 +100,7 @@ export default function MockQuestion({
                         </button>
                     )
                 })}
-            </div>
+            </div>}
 
             {showResult && (
                 <div
@@ -95,6 +124,7 @@ export default function MockQuestion({
                             </>
                         )}
                     </div>
+                    {result?.note && <p className="mb-2 text-sm leading-7 text-dark-100">{result.note}</p>}
                     <p className="whitespace-pre-wrap text-sm leading-7 text-dark-300">{result?.explanation}</p>
 
                     {question.topic?.id && (

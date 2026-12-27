@@ -752,11 +752,14 @@ router.post('/public/practice/tracks/:trackSlug/mark', async (req, res, next) =>
         for (const question of questions) {
             const answer = answerById.get(question.id)
             const scored = scoreQuestionAnswer({ question, userAnswer: answer ?? '' })
-            if (!scored.ok) continue
+            // Typed, then changed back to choices during the mock: leave it out of the score.
+            if (!scored.ok || (scored.retry && scored.correctAnswer === undefined)) continue
             results[question.id] = {
                 isCorrect: answer !== null && !!scored.isCorrect,
                 correctAnswer: scored.correctAnswer,
                 explanation: question.explanation,
+                // Nobody can try again in a mock, but they should know how close they were.
+                ...(scored.retry && answer !== null && { note: scored.message }),
             }
         }
 

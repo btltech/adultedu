@@ -1,6 +1,7 @@
 import { questionPicture } from './questionPicture.js'
 import { MOCK_EXAMS } from './mockExamList.js'
 import { splitPaperPrompt } from './readingPaper.js'
+import { typedSpec } from './scoring.js'
 
 export const findMock = (id) => MOCK_EXAMS.find((mock) => mock.id === id) || null
 
@@ -111,11 +112,14 @@ function toClient(question) {
     } catch {
         options = []
     }
+    const typed = question.answer === undefined ? null : typedSpec(question)
     return {
         id: question.id,
         // In practice records the question follows its text. Here the text has its own panel.
         prompt: splitPaperPrompt(question).question,
         options,
+        // Only the words beside the box. The answer itself is never sent.
+        ...(typed && { typed: { before: typed.before, after: typed.after } }),
         ...questionPicture(question),
         texts: passage?.texts?.map(({ n }) => n) || null,
         skill: question.label.skill || null,

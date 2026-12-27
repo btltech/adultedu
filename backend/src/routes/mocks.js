@@ -53,7 +53,7 @@ router.get('/public/mocks/:id', async (req, res, next) => {
         const questions = await prisma.question.findMany({
             where: { ...forMocks, topic: { track: { slug: mock.track, isLive: true } } },
             select: {
-                id: true, topicId: true, prompt: true, options: true, difficulty: true, imageUrl: true, assets: true, sourceMeta: true,
+                id: true, topicId: true, type: true, prompt: true, options: true, answer: true, difficulty: true, imageUrl: true, assets: true, sourceMeta: true,
                 topic: { select: { title: true } },
             },
         })
