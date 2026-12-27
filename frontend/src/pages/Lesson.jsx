@@ -5,6 +5,7 @@ import { api, getUserMessage } from '../lib/api'
 import ListenButton from '../components/ListenButton'
 import NotFound from './NotFound'
 import LessonBlock from '../components/lesson/LessonBlock'
+import { withAnswerSections } from '../lib/answerSections'
 import { canRunPython } from '../lib/python/pythonClient'
 import { recordUse } from '../lib/usage'
 import { usePageSeo } from '../components/SEO'
@@ -212,7 +213,17 @@ export default function Lesson() {
                         </div>
                     )}
                     {contentBlocks.length > 0 ? (
-                        contentBlocks.map((block, index) => <LessonBlock key={index} block={block} index={index} lessonId={lesson.id} />)
+                        withAnswerSections(contentBlocks).map(({ block, index, answers }) => (answers ? (
+                            <details key={`${lesson.id}-${index}`} data-answers className="group mb-6 rounded-[1.5rem] border border-dark-800/80 bg-dark-900/60 px-5">
+                                <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 py-3 [&::-webkit-details-marker]:hidden">
+                                    <h2 className="text-lg font-semibold text-dark-50">{block.content}</h2>
+                                    <span className="text-sm text-primary-300 underline underline-offset-4"><span className="group-open:hidden">Show the answers</span><span className="hidden group-open:inline">Hide the answers</span></span>
+                                </summary>
+                                <div className="border-t border-dark-800/80 pt-4">
+                                    {answers.map((part) => <LessonBlock key={part.index} block={part.block} index={part.index} lessonId={lesson.id} />)}
+                                </div>
+                            </details>
+                        ) : <LessonBlock key={index} block={block} index={index} lessonId={lesson.id} />))
                     ) : (
                         <div className="py-12 text-center">
                             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-500/12 text-primary-300">

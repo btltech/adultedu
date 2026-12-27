@@ -36,6 +36,13 @@ const FIELDS = {
         ['model.text', 'text', 'Example answer'],
         ['model.notes', 'lines', 'Why the example works, one point per line'],
     ],
+    // The other people's words are left out: each line has its own recording.
+    conversation_activity: [
+        ['title', 'text', 'Activity title'],
+        ['scene', 'text', 'The situation'],
+        ['checklist', 'lines', 'Checklist, one point per line'],
+        ['together', 'lines', 'Ideas for practising with other people, one per line'],
+    ],
     image_inference_activity: [
         ['title', 'text', 'Activity title'],
         ['imageAlt', 'text', 'Picture description'],

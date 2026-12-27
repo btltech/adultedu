@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { BookOpenCheck, FileDown, Lightbulb, NotebookPen, TriangleAlert } from 'lucide-react'
 import { getLessonWidget } from './widgets'
 import CodeExercise from './CodeExercise'
+import ConversationActivity from './ConversationActivity'
 import DigitalTask from './DigitalTask'
 import PythonProgram from './PythonProgram'
 import SpeakingActivity from './SpeakingActivity'
@@ -128,6 +129,24 @@ function Sources({ block }) {
     )
 }
 
+// Where the quotations in a lesson come from. Not read aloud, so it can be corrected without a new recording.
+function QuoteSources({ block }) {
+    return (
+        <details className="mb-6 border-t border-dark-800 pt-4">
+            <summary className="min-h-11 cursor-pointer py-2 font-semibold text-dark-100">Where to find the quotations</summary>
+            <dl className="mt-2 space-y-3 leading-7">
+                {(block.items || []).map(([place, quotes]) => (
+                    <div key={place}>
+                        <dt className="font-semibold text-dark-100">{place}</dt>
+                        {quotes.map((quote) => <dd key={quote} className="text-dark-300">“{quote}”</dd>)}
+                    </div>
+                ))}
+            </dl>
+            {block.note && <p className="mt-3 text-sm leading-6 text-dark-300">{block.note}</p>}
+        </details>
+    )
+}
+
 export default function LessonBlock({ block, index, lessonId }) {
     switch (block.type) {
         case 'heading':
@@ -206,6 +225,10 @@ export default function LessonBlock({ block, index, lessonId }) {
             return <WritingActivity block={block} activityId={block.key || index} lessonId={lessonId} />
         case 'image_inference_activity':
             return <ImageInferenceActivity block={block} activityId={index} />
+        case 'conversation_activity':
+            return <ConversationActivity block={block} />
+        case 'quote_sources':
+            return <QuoteSources block={block} />
         case 'speaking_activity':
             return <SpeakingActivity block={block} activityId={index} />
         default:
