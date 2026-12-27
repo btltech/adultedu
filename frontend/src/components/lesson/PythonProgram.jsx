@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Pencil, Play, RotateCcw, Square } from 'lucide-react'
+import { CheckCheck, Pencil, Play, RotateCcw, Square } from 'lucide-react'
+import ExerciseResults from './ExerciseResults'
 import { runPython, stopPython } from '../../lib/python/pythonClient'
 
 const MESSAGES = {
@@ -8,6 +9,8 @@ const MESSAGES = {
     asking: 'The program is waiting for you to type something.',
     done: 'Finished.',
     error: 'Python stopped at an error. The last line says what went wrong.',
+    checking: 'Checking your code…',
+    checked: '',
     'no-module': 'This page has only the modules that come with Python. Run this program on your own computer to use others.',
     offline: 'Programs on this page cannot reach the internet. Run this one on your own computer.',
     'too-much': 'Stopped, because the program printed too much. Check for a loop that never ends.',
@@ -22,17 +25,19 @@ const BOX = 'overflow-x-auto rounded-[1.5rem] border bg-dark-950/95 p-5 font-mon
 // Phones like to type curly quotes, which Python does not accept.
 const straightQuotes = (text) => text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
 
-export default function PythonProgram({ code: original }) {
+/** A program to run and change. With `checks`, it is an exercise to finish and check. */
+export default function PythonProgram({ code: original, checks = null, onPass }) {
     const id = useId()
     const [code, setCode] = useState(original)
-    const [editing, setEditing] = useState(false)
+    const [editing, setEditing] = useState(!!checks)
+    const [results, setResults] = useState(null)
     const [status, setStatus] = useState(null)
     const [output, setOutput] = useState('')
     const [typed, setTyped] = useState('')
     const attempt = useRef(null)
     const answerRef = useRef(null)
     const editorRef = useRef(null)
-    const busy = status === 'loading' || status === 'running'
+    const busy = status === 'loading' || status === 'running' || status === 'checking'
 
     // Leaving the lesson ends the program.
     useEffect(() => () => {
@@ -40,7 +45,7 @@ export default function PythonProgram({ code: original }) {
         attempt.current = null
     }, [])
     useEffect(() => { if (status === 'asking') answerRef.current?.focus() }, [status])
-    useEffect(() => { if (editing) editorRef.current?.focus() }, [editing])
+    useEffect(() => { if (editing && !checks) editorRef.current?.focus() }, [editing, checks])
 
     // input() works by running the program again with every answer so far. The seed
     // stays the same, so the learner sees one program that carries on.
@@ -50,6 +55,7 @@ export default function PythonProgram({ code: original }) {
         let text = ''
         if (answers.length === 0) setOutput('')
         setTyped('')
+        setResults(null)
         setStatus('loading')
         const result = await runPython({
             code,
@@ -67,6 +73,22 @@ export default function PythonProgram({ code: original }) {
         setStatus(result)
     }
 
+    async function check() {
+        const mine = { active: true }
+        attempt.current = mine
+        setOutput('')
+        setResults(null)
+        setStatus('loading')
+        const result = await runPython({ code, checks, onStart: () => { if (attempt.current === mine) setStatus('checking') } })
+        mine.active = false
+        if (attempt.current !== mine) return
+        // A word here means that Python stopped before it could check anything.
+        if (!Array.isArray(result)) { setStatus(result); return }
+        setResults(result)
+        setStatus('checked')
+        if (result.every((one) => one.ok)) onPass?.()
+    }
+
     function answer(event) {
         event.preventDefault()
         run([...attempt.current.answers, typed], attempt.current.seed)
@@ -75,6 +97,7 @@ export default function PythonProgram({ code: original }) {
     function change(event) {
         const { value } = event.target
         setCode(/[“”‘’]/.test(original) ? value : straightQuotes(value))
+        setResults(null)
     }
 
     // Enter keeps the indent, and adds a step after a line that ends in a colon.
@@ -90,7 +113,8 @@ export default function PythonProgram({ code: original }) {
 
     function putBack() {
         setCode(original)
-        setEditing(false)
+        setEditing(!!checks)
+        setResults(null)
     }
 
     return (
@@ -98,7 +122,7 @@ export default function PythonProgram({ code: original }) {
             {editing ? (
                 <textarea
                     ref={editorRef}
-                    aria-label="Your version of the program"
+                    aria-label={checks ? 'Your code' : 'Your version of the program'}
                     className={`${BOX} block w-full resize-y whitespace-pre border-primary-500/50 text-base sm:text-sm focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30`}
                     rows={Math.max(4, code.split('\n').length + 1)}
                     value={code}
@@ -117,13 +141,17 @@ export default function PythonProgram({ code: original }) {
                 {busy ? (
                     <button type="button" onClick={stopPython} className={`btn-secondary ${BUTTON}`}><Square className="h-4 w-4" aria-hidden="true" /> Stop</button>
                 ) : (
-                    <button type="button" onClick={() => run()} className={`btn-primary ${BUTTON}`}><Play className="h-4 w-4" aria-hidden="true" /> Run</button>
+                    <>
+                        <button type="button" onClick={() => run()} className={`${checks ? 'btn-secondary' : 'btn-primary'} ${BUTTON}`}><Play className="h-4 w-4" aria-hidden="true" /> Run</button>
+                        {checks && <button type="button" onClick={check} className={`btn-primary ${BUTTON}`}><CheckCheck className="h-4 w-4" aria-hidden="true" /> Check my code</button>}
+                    </>
                 )}
                 {!editing && <button type="button" onClick={() => setEditing(true)} className={`btn-secondary ${BUTTON}`}><Pencil className="h-4 w-4" aria-hidden="true" /> Change it</button>}
-                {(editing || code !== original) && <button type="button" onClick={putBack} className={`btn-secondary ${BUTTON}`}><RotateCcw className="h-4 w-4" aria-hidden="true" /> Put it back</button>}
+                {((editing && !checks) || code !== original) && <button type="button" onClick={putBack} className={`btn-secondary ${BUTTON}`}><RotateCcw className="h-4 w-4" aria-hidden="true" /> {checks ? 'Start again' : 'Put it back'}</button>}
                 <p role="status" className="min-w-0 flex-1 basis-48 text-sm text-dark-300">{MESSAGES[status]}</p>
             </div>
 
+            {results && <ExerciseResults checks={checks} results={results} />}
             {output && (
                 <section className="mt-3" aria-labelledby={`${id}-output`}>
                     <h4 id={`${id}-output`} className="mb-2 text-sm font-semibold text-accent-300">What your program printed</h4>

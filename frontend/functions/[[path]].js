@@ -49,6 +49,7 @@ const SPA_ROUTES = new Set([
     '/cookies',
     '/daily',
     '/dashboard',
+    '/digital-skills',
     '/forgot-password',
     '/life-in-the-uk-test',
     '/login',

@@ -301,6 +301,7 @@ export default function TrackDetail() {
                                     </Link>
                                 )}
                                 {slug === 'life-in-the-uk-test' && <Link to="/life-in-the-uk-test" className="btn-secondary px-6 py-3 text-base">Take the free mock test</Link>}
+                                {slug === 'essential-digital-skills' && <Link to="/digital-skills" className="btn-secondary px-6 py-3 text-base">See the skills checklist</Link>}
                                 {MOCK_COURSES.has(slug) && <Link to={`/mock-exams?course=${slug}`} className="btn-secondary px-6 py-3 text-base">See the timed mock exams</Link>}
                             </div>
 

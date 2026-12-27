@@ -337,6 +337,16 @@ describe('Teacher question checking', () => {
             expect(planLessonCorrection(lesson, { title: 'T', blocks: keep }).data).to.deep.equal({})
         })
 
+        it('lets a teacher correct an example answer or a step inside a task, and nothing else in it', () => {
+            const task = { type: 'digital_task', title: 'T', practice: [{ say: 'x' }], real: { steps: ['One'], proof: 'it works.' } }
+            const writing = { type: 'writing_activity', title: 'W', prompt: 'P' }
+            const lesson = { title: 'T', summary: null, contentBlocks: JSON.stringify([task, writing]) }
+            const edit = (fields, more = {}) => planLessonCorrection(lesson, { blocks: [{ from: 0, fields }, { from: 1, fields: more }] })
+            expect(JSON.parse(edit({ 'real.steps': ['Two'] }).data.contentBlocks)[0]).to.deep.equal({ ...task, real: { steps: ['Two'], proof: 'it works.' } })
+            expect(edit({}, { 'model.text': '', 'model.notes': [] }).data).to.deep.equal({})
+            expect(edit({ practice: [] }).error).to.be.a('string')
+        })
+
         it('lets a teacher correct a diagram’s description but not swap the picture', () => {
             const figure = { type: 'figure', src: '/figures/a.svg', alt: 'Old', caption: 'Line' }
             const edit = (fields) => planLessonCorrection({ title: 'T', summary: null, contentBlocks: JSON.stringify([figure]) }, { blocks: [{ from: 0, fields }] })

@@ -38,6 +38,7 @@ const Progress = lazy(() => import('./pages/Progress'))
 const Practice = lazy(() => import('./pages/Practice'))
 const LifeInUkTest = lazy(() => import('./pages/LifeInUkTest'))
 const MockExams = lazy(() => import('./pages/MockExams'))
+const DigitalSkills = lazy(() => import('./pages/DigitalSkills'))
 const MockExam = lazy(() => import('./pages/MockExam'))
 const Lesson = lazy(() => import('./pages/Lesson'))
 const Review = lazy(() => import('./pages/Review'))
@@ -69,6 +70,7 @@ const router = createBrowserRouter(
                 <Route path="/reset-password" element={<ResetPassword />} />
                 <Route path="/tracks" element={<Tracks />} />
                 <Route path="/life-in-the-uk-test" element={<LifeInUkTest />} />
+                <Route path="/digital-skills" element={<DigitalSkills />} />
                 <Route path="/mock-exams" element={<MockExams />} />
                 <Route path="/mock-exams/:id" element={<MockExam />} />
                 <Route path="/privacy-policy" element={<PrivacyPolicy />} />

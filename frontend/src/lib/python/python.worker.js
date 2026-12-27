@@ -35,9 +35,13 @@ session.catch((error) => self.postMessage({ type: 'failed', message: String(erro
 self.onmessage = async ({ data }) => {
     const run = await session.catch(() => null)
     if (!run) return
-    const { id, code, answers, seed } = data
+    const { id, code, answers, seed, checks } = data
     self.postMessage({ type: 'started', id })
     try {
+        if (checks) {
+            self.postMessage({ type: 'finished', id, result: run.check(code, checks) })
+            return
+        }
         const result = run(code, answers, seed, (text) => self.postMessage({ type: 'output', id, text }))
         self.postMessage({ type: 'finished', id, result })
     } catch (error) {

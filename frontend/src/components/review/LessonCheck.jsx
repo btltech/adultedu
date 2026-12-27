@@ -59,13 +59,20 @@ function LessonList({ course, onOpen, onCourses }) {
 
 const isList = (kind) => kind === 'lines' || kind === 'fixed'
 
+// A name such as "model.text" is a part inside another part.
+const read = (block, name) => name.split('.').reduce((value, key) => value?.[key], block)
+function write(block, name, value) {
+    const [outer, inner] = name.split('.')
+    return { ...block, [outer]: inner ? { ...block[outer], [inner]: value } : value }
+}
+
 function BlockEditor({ id, part, fields, onChange, onDone, onRemove, onAdd }) {
-    const set = (name, value) => onChange({ ...part.block, [name]: value })
+    const set = (name, value) => onChange(write(part.block, name, value))
     return (
         <div className="mb-6 space-y-4 rounded-xl border border-primary-500/50 bg-dark-900/60 p-4">
             {fields.map(({ name, kind, label }, position) => {
                 const fieldId = `${id}-${name}`
-                const value = part.block[name]
+                const value = read(part.block, name)
                 if (kind === 'choice') {
                     return (
                         <div key={name}>
@@ -185,8 +192,8 @@ function LessonEditor({ lessonId, courseId, onOpen, onList, onChecked }) {
                 if (part.from === null) return { from: null, fields: { content: part.block.content } }
                 const stored = lesson.blocks[part.from]
                 const fields = Object.fromEntries((lesson.editableFields[stored.type] || [])
-                    .filter(({ name }) => !same(part.block[name], stored[name]))
-                    .map(({ name }) => [name, part.block[name]]))
+                    .filter(({ name }) => !same(read(part.block, name), read(stored, name)))
+                    .map(({ name }) => [name, read(part.block, name)]))
                 return Object.keys(fields).length ? { from: part.from, fields } : { from: part.from }
             }),
         }),

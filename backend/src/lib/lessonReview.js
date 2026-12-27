@@ -15,12 +15,26 @@ const FIELDS = {
         ['prompt', 'text', 'Task'],
         ['wordGuide', 'text', 'Suggested length'],
         ['checklist', 'lines', 'Checklist, one point per line'],
+        ['model.text', 'text', 'Example answer'],
+        ['model.notes', 'lines', 'Why the example works, one point per line'],
+    ],
+    code_exercise: [
+        ['title', 'text', 'Exercise title'],
+        ['prompt', 'text', 'Task'],
+        ['hints', 'lines', 'Hints, one per line'],
+    ],
+    digital_task: [
+        ['title', 'text', 'Activity title'],
+        ['real.steps', 'lines', 'Steps on the learner’s own device, one per line'],
+        ['real.proof', 'text', 'You will know it worked when'],
     ],
     speaking_activity: [
         ['title', 'text', 'Activity title'],
         ['prompt', 'text', 'Task'],
         ['timingGuide', 'text', 'Suggested speaking time'],
         ['checklist', 'lines', 'Checklist, one point per line'],
+        ['model.text', 'text', 'Example answer'],
+        ['model.notes', 'lines', 'Why the example works, one point per line'],
     ],
     image_inference_activity: [
         ['title', 'text', 'Activity title'],
@@ -111,8 +125,11 @@ function applyBlockEdits(original, edits) {
         const field = fields.find(([allowed]) => allowed === name)
         if (!field) throw new EditError('That part of the lesson cannot be changed here.')
         // Optional parts, such as a suggested length, may be missing or left blank.
-        if (original[name] === undefined && (value === '' || value === undefined)) continue
-        block[name] = cleanField(field, value, original[name])
+        const [outer, inner] = name.split('.')
+        const stored = inner ? original[outer]?.[inner] : original[outer]
+        if (stored === undefined && (value === '' || value === undefined || (Array.isArray(value) && !value.some(Boolean)))) continue
+        const next = cleanField(field, value, stored)
+        block[outer] = inner ? { ...block[outer], [inner]: next } : next
     }
     if (block.type === 'image_inference_activity') {
         if (new Set(block.options).size !== block.options.length) throw new EditError('Two answers are the same. Make each one different.')

@@ -68,4 +68,35 @@ describe('running a learner\'s program', () => {
         expect(run('from urllib.request import urlopen\nurlopen("http://example.invalid", timeout=1)').result).toBe('offline')
         expect(run('open("missing.txt")').result).toBe('error')
     })
+
+    it('checks an exercise by what it gives, prints and uses', () => {
+        const checks = [
+            { say: 'gives', expr: 'double(2)', value: '4' },
+            { say: 'prints', prints: '6' },
+            { say: 'shows', shows: ['Hi Ada'], inputs: ['Ada'] },
+            { say: 'uses', uses: 'while|for' },
+        ]
+        const good = 'def double(n):\n    return n * 2\nprint(double(3))'
+        expect(session.check(good, checks)).toEqual([
+            { ok: true, got: '4', printed: '' },
+            { ok: true, got: '6', close: false },
+            { ok: false, got: '6', missing: ['Hi Ada'] },
+            { ok: false },
+        ])
+        expect(session.check('def double(n):\n    print(n * 2)', checks)[0]).toMatchObject({ ok: false, got: 'None' })
+        expect(session.check('for x in range(0): pass', checks)[3]).toEqual({ ok: true })
+    })
+
+    it('says why an exercise could not be checked', () => {
+        const [stopped, asks, close, flag] = [
+            session.check('print(town)', [{ prints: 'Leeds' }]),
+            session.check('input()', [{ prints: 'Leeds' }]),
+            session.check('print("leeds ")', [{ prints: 'Leeds' }]),
+            session.check('x = 1', [{ expr: 'x', value: 'True' }]),
+        ].map(([one]) => one)
+        expect(stopped).toEqual({ ok: false, why: 'error', got: "NameError: name 'town' is not defined" })
+        expect(asks).toEqual({ ok: false, why: 'asks' })
+        expect(close).toMatchObject({ ok: false, close: true })
+        expect(flag.ok).toBe(false)
+    })
 })
