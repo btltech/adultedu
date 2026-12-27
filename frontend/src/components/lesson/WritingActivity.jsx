@@ -21,7 +21,9 @@ export default function WritingActivity({ block, activityId, lessonId }) {
     const [plan, setPlan] = useState('')
     const checklist = Array.isArray(block.checklist) ? block.checklist : []
     const wordCount = countWords(response)
-    const canCheck = !ABOUT_CODE.test(block.prompt || '')
+    // Spelling notes and a word count are no help with a maths solution.
+    const isMaths = !!block.maths
+    const canCheck = !isMaths && !ABOUT_CODE.test(block.prompt || '')
 
     // Drafts are kept only when the learner asks, because some people share a computer.
     function store(text) {
@@ -48,7 +50,7 @@ export default function WritingActivity({ block, activityId, lessonId }) {
                 <NotebookPen className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-300" aria-hidden="true" />
                 <div>
                     <h3 className="text-lg font-semibold text-dark-50">{block.title || 'Try it yourself'}</h3>
-                    {block.wordGuide && <p className="mt-1 text-sm text-dark-300">Suggested length: {block.wordGuide}</p>}
+                    {block.wordGuide && <p className="mt-1 text-sm text-dark-300">{isMaths ? '' : 'Suggested length: '}{block.wordGuide}</p>}
                 </div>
             </div>
             <p className="mb-4 whitespace-pre-line leading-7 text-dark-200">{block.prompt}</p>
@@ -61,19 +63,19 @@ export default function WritingActivity({ block, activityId, lessonId }) {
                     <textarea id={`writing-plan-${activityId}`} rows={4} value={plan} onChange={(event) => setPlan(event.target.value)} className="w-full resize-y rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 leading-7 text-dark-100 outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/30" />
                 </details>
             )}
-            <label className="sr-only" htmlFor={`writing-activity-${activityId}`}>Your writing</label>
+            <label className="sr-only" htmlFor={`writing-activity-${activityId}`}>{isMaths ? 'Your solution' : 'Your writing'}</label>
             <textarea
                 id={`writing-activity-${activityId}`}
                 value={response}
                 onChange={change}
-                placeholder="Write here. It stays on your device and is never sent to us."
+                placeholder={isMaths ? 'Work on paper, or type your solution here. It stays on your device and is never sent to us.' : 'Write here. It stays on your device and is never sent to us.'}
                 className={`w-full resize-y rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 leading-7 text-dark-100 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-500/30 ${block.minutes ? 'min-h-80' : 'min-h-44'}`}
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
                 {canCheck
                     ? <button type="button" className="btn-primary min-h-11 px-4 py-2 text-sm" disabled={!wordCount} onClick={() => setNotes(checkWriting(response, block))}>Check my writing</button>
                     : <span />}
-                <p className="text-sm text-dark-300">{wordCount} {wordCount === 1 ? 'word' : 'words'}</p>
+                {!isMaths && <p className="text-sm text-dark-300">{wordCount} {wordCount === 1 ? 'word' : 'words'}</p>}
             </div>
             {key && (
                 <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-6 text-dark-300">
@@ -96,9 +98,9 @@ export default function WritingActivity({ block, activityId, lessonId }) {
                 </section>
             )}
 
-            <Checklist legend="Review your own writing" items={checklist} done="You have completed your self-review." />
+            <Checklist legend={isMaths ? 'Check your own solution' : 'Review your own writing'} items={checklist} done="You have completed your self-review." />
             <MarkGuide criteria={block.criteria} />
-            <ExampleAnswer model={block.model} ready={wordCount >= 40} />
+            <ExampleAnswer model={block.model} ready={isMaths || wordCount >= 40} />
         </section>
     )
 }

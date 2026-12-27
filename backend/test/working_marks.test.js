@@ -17,8 +17,11 @@ describe('marks for working', () => {
         expect(got('adult money = £180\nleft = £120')).to.equal(2)
     })
 
-    it('gives every mark for a right answer, with or without working', () => {
-        expect(mark('', true)).to.include({ got: 3, outOf: 3, shown: false })
+    it('gives every mark for a right answer only when working leads to it', () => {
+        const right = (working) => markWorking({ steps, working, isCorrect: true, prompt, answer: '15' })
+        expect(right('')).to.include({ got: 1, outOf: 3, shown: false })
+        for (const working of ['15', 'I guessed 15', '12, 15, 8, 300']) expect(right(working).got, working).to.equal(1)
+        for (const working of ['12 x 15 = 180', '(300 - 12 x 15) / 8 = 15']) expect(right(working).got, working).to.equal(3)
     })
 
     it('gives nothing for numbers or words copied from the question', () => {

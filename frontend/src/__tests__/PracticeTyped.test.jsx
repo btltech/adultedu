@@ -93,7 +93,7 @@ describe('Typed answers in practice', () => {
             marks: { got: 1, outOf: 3, shown: true, steps: [{ show: '30² = 900', seen: true }, { show: '40² = 1600', seen: false }], slips: [{ sum: '40 × 40', is: 1600, not: 160 }] },
         }
         open()
-        fireEvent.change(await screen.findByLabelText('Your working (optional)'), { target: { value: '30 x 30 = 900 ' } })
+        fireEvent.change(await screen.findByLabelText('Your working'), { target: { value: '30 x 30 = 900 ' } })
         const box = screen.getByLabelText('Type your answer')
         fireEvent.change(box, { target: { value: '49' } })
         fireEvent.submit(box.closest('form'))
@@ -101,6 +101,30 @@ describe('Typed answers in practice', () => {
         expect(screen.getByText(/40 × 40 is 1600, not 160/)).toBeInTheDocument()
         expect(screen.getByLabelText('Your working')).toBeDisabled()
         expect(mocks.api.mock.calls.find(([path]) => path === '/practice/submit')[1].body.working).toBe('30 x 30 = 900')
+    })
+
+    it('names each step of the method and offers keys for algebra', async () => {
+        const typed = { before: '', after: '', algebra: true, method: true, marks: 3 }
+        mocks.api.mockImplementation(async (path) => (path === '/practice/submit' ? reply
+            : { topic: { title: 'Topic' }, track: { id: 'tr', slug: 'tr', title: 'Course' }, available: 1, setCount: 1, questions: [{ ...question, prompt: 'Find the gradient.', typed }] }))
+        reply = {
+            isCorrect: true, correctAnswer: '3x² − 4', explanation: 'Differentiate.',
+            marks: { got: 2, outOf: 3, shown: true, method: true, slips: [], steps: [{ show: 'dy/dx = 3x²', why: 'Differentiate', mark: 'M', seen: true }, { show: '12 − 4', why: 'Put in x', mark: 'A', seen: false }] },
+        }
+        open()
+        const working = await screen.findByLabelText('Your working')
+        expect(screen.getByText(/1 for the answer and 2 for your method/)).toBeInTheDocument()
+        fireEvent.change(working, { target: { value: '3x' } })
+        working.setSelectionRange(2, 2)
+        fireEvent.click(screen.getAllByRole('button', { name: 'Type a power sign' }).at(0))
+        expect(working).toHaveValue('3x^')
+        const box = screen.getByLabelText('Type your answer')
+        fireEvent.change(box, { target: { value: '3x^2 - 4' } })
+        fireEvent.submit(box.closest('form'))
+        expect(await screen.findByText('2 out of 3 marks')).toBeInTheDocument()
+        expect(screen.getByText('Differentiate (method)')).toBeInTheDocument()
+        expect(screen.getByText('Put in x (accuracy)')).toBeInTheDocument()
+        expect(screen.getByText(/Some of the method is not in your working/)).toBeInTheDocument()
     })
 
     it('has no box for working when a question has no marks for it', async () => {

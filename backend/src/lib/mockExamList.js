@@ -233,7 +233,7 @@ const aws = [{
 // trigonometry, P5 logs, P6 differentiation, P7 integration, P8 numerical methods,
 // P9 vectors, S statistics, M mechanics.
 const A_LEVEL_PURE = [['P1', 15], ['P2', 11], ['P3', 12], ['P4', 14], ['P5', 11], ['P6', 14], ['P7', 12], ['P8', 6], ['P9', 5]]
-const A_LEVEL_NOT_TESTED = 'Real questions ask you to show your working, and many of the marks are for the method. Here you only choose the final answer, so practise writing out full solutions too.'
+const A_LEVEL_NOT_TESTED = 'Real questions ask you to show your working, and many of the marks are for the method. Here you only choose the final answer. Many practice questions in the course give marks for your method, and the newer lessons end with a written exam question.'
 const aLevelMaths = [
     {
         id: 'a-level-maths-pure',

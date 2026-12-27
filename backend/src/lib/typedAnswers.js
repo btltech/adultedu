@@ -7,7 +7,11 @@
  * `"typed": {"close": true}` is for science, where the stored answer is often
  * rounded and nobody says so: 6.52 is then right for 6.5. When a whole number
  * was rounded to tens or more, `close` is its significant figures instead.
+ *
+ * `"typed": {"algebra": true}` is for A-Level answers such as "y = 3x − 5" or
+ * "(3, −2)". Any way of writing the same algebra is right.
  */
+import { isSame, isSameRelation, lettersIn, readAlgebra } from './algebra.js'
 
 /** Sent in front of a typed answer, because a bare "2" means the third choice. */
 export const TYPED_PREFIX = 'typed:'
@@ -86,6 +90,38 @@ function unitAtEnd(unit) {
     return new RegExp(`(?<=[\\d.] ?)${letters.join(' ?')}\\.?$`)
 }
 
+/** "y = 3x − 5" is typed as 3x − 5 beside "y =". A circle's equation is typed whole. */
+function algebraQuestion(answerText, method) {
+    const answer = String(answerText ?? '').trim()
+    const [, before = '', rest] = answer.match(/^((?:[a-zA-Zθ][₀-₉ₙ]*|dy\/dx|f⁻¹\(x\)|f′\(x\)|[fg]{1,2}\(x\)) =)\s*([^=]+)$/) || [null, '', answer]
+    const options = { letters: lettersIn(rest), degrees: !!method?.degrees }
+    const { expressions, relations } = readAlgebra(rest, options)
+    if (!expressions.length) return null
+    return { algebra: true, before, after: '', options, expressions, relations }
+}
+
+function markAlgebra(spec, typed) {
+    let text = String(typed ?? '').trim()
+    if (!text) return again('Type your answer first.')
+    const lead = spec.before.replace(/\s/g, '').toLowerCase()
+    if (lead && text.replace(/\s/g, '').toLowerCase().startsWith(lead)) text = text.slice(text.indexOf('=') + 1)
+    const { expressions, relations } = readAlgebra(text, spec.options)
+    if (spec.relations.length) {
+        if (!relations.length) return again('Type the whole equation or inequality, with its sign.')
+        // Both halves of "−2 < x < 5" have to be there, and nothing that is wrong.
+        const all = (wanted, found) => wanted.every((one) => found.some((other) => isSameRelation(one, other)))
+        return { isCorrect: all(spec.relations, relations) && all(relations, spec.relations) }
+    }
+    if (!expressions.length) return again('We could not read that. Type powers like x^2, roots like √(3) and fractions like (x+1)/2.')
+    const [wanted] = spec.expressions
+    if (expressions.some((side) => isSame(side, wanted))) return { isCorrect: true }
+    if (wanted.names.has('c') && expressions.every((side) => !side.names.has('c'))) {
+        const noConstant = { ...wanted, work: (env) => wanted.work({ ...env, c: 0 }), names: new Set([...wanted.names].filter((name) => name !== 'c')) }
+        if (expressions.some((side) => isSame(side, noConstant))) return again('You are nearly there. What does every indefinite integral need at the end?')
+    }
+    return { isCorrect: false }
+}
+
 /**
  * How to show and mark a typed question, or null when it cannot be typed.
  * Every choice must have the same words round its number ("£", "cm", "x ="),
@@ -93,6 +129,7 @@ function unitAtEnd(unit) {
  */
 export function typedQuestion({ type, options, answerText, meta, prompt = '' }) {
     if (!meta?.typed || typeof meta.typed !== 'object') return null
+    if (meta.typed.algebra) return algebraQuestion(answerText, meta.typed.method)
     const correct = splitOption(answerText)
     const value = correct && parseNumber(correct.number)
     if (!value) return null
@@ -126,6 +163,7 @@ const again = (message) => ({ retry: true, isCorrect: false, message })
  * number, or it is the right value given in a form the question did not ask for.
  */
 export function markTyped(spec, typed) {
+    if (spec.algebra) return markAlgebra(spec, typed)
     let text = tidy(typed).toLowerCase()
     if (!text) return again('Type your answer first.')
 

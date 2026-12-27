@@ -6,6 +6,7 @@ import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { parseSourceMeta, scoreQuestionAnswer, typedSpec } from '../lib/scoring.js'
 import { TYPED_PREFIX } from '../lib/typedAnswers.js'
 import { isScience, markWorking, workingSteps } from '../lib/workingMarks.js'
+import { markMethod, methodOf } from '../lib/methodMarks.js'
 import { questionPicture } from '../lib/questionPicture.js'
 import {
     attachPublishedQuestionCounts,
@@ -47,7 +48,8 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
 
     const levelCode = question.ukLevel?.code || fallbackUkLevel || 'L1'
     const typed = question.answer === undefined ? null : typedSpec(question)
-    const steps = typed ? workingSteps(meta, question.explanation).length : 0
+    const method = typed ? methodOf(meta, question.explanation) : null
+    const steps = method ? method.routes[0].length : typed ? workingSteps(meta, question.explanation).length : 0
 
     return {
         id: question.id,
@@ -60,7 +62,7 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
         options,
         // Only the words beside the box. The answer itself is never sent.
         // `marks` counts the steps that can earn one, plus the answer.
-        ...(typed && { typed: { before: typed.before, after: typed.after, ...(steps && { marks: steps + 1 }) } }),
+        ...(typed && { typed: { before: typed.before, after: typed.after, ...(typed.algebra && { algebra: true }), ...(steps && { marks: steps + 1 }), ...(method && { method: true }) } }),
         ukLevel: levelCode,
         hints: meta.hints || [],
         solutionSteps: meta.solutionSteps || [],
@@ -677,9 +679,11 @@ router.post('/practice/submit', optionalAuth, async (req, res, next) => {
         }
 
         const meta = parseSourceMeta(question.sourceMeta)
-        const marks = typeof answer === 'string' && answer.startsWith(TYPED_PREFIX)
-            ? markWorking({ steps: workingSteps(meta, question.explanation), working: req.body.working, isCorrect, prompt: question.prompt, science: isScience(meta) })
-            : null
+        const method = methodOf(meta, question.explanation)
+        const attempt = { working: req.body.working, isCorrect, prompt: question.prompt, answer: String(correctAnswerForClient ?? '') }
+        const marks = typeof answer !== 'string' || !answer.startsWith(TYPED_PREFIX) ? null
+            : method ? markMethod({ ...attempt, method })
+                : markWorking({ ...attempt, steps: workingSteps(meta, question.explanation), science: isScience(meta) })
 
         res.json({
             attemptId: requestedAttemptId,
