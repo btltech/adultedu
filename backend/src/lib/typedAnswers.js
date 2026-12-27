@@ -3,6 +3,10 @@
  * choice. A question opts in with `"typed": {}` in its sourceMeta. Its choices
  * and stored answer stay as they are, so the same question still works with
  * choices in reviews, and a teacher who corrects the answer corrects both.
+ *
+ * `"typed": {"close": true}` is for science, where the stored answer is often
+ * rounded and nobody says so: 6.52 is then right for 6.5. When a whole number
+ * was rounded to tens or more, `close` is its significant figures instead.
  */
 
 /** Sent in front of a typed answer, because a bare "2" means the third choice. */
@@ -60,6 +64,16 @@ function roundsTo(exact, rounded, stepTop, stepBottom) {
     return 2n * size * stepBottom <= stepTop * exact.bottom * rounded.bottom
 }
 
+/** Whether a longer answer comes to the stored one, without being far from it. */
+function isCloseTo(answer, value, close, percent = 3n) {
+    const digits = String(value.top < 0n ? -value.top : value.top)
+    const step = Number.isInteger(close) && value.places === 0 ? 10n ** BigInt(Math.max(0, digits.length - close)) : 1n
+    const difference = answer.top * value.bottom - value.top * answer.bottom
+    const size = difference < 0n ? -difference : difference
+    const whole = (value.top < 0n ? -value.top : value.top) * answer.bottom
+    return roundsTo(answer, value, step, value.bottom) && size * 100n <= whole * percent
+}
+
 function splitOption(option) {
     const match = tidy(option).match(NUMBER_IN_TEXT)
     return match ? { before: match[1].trim(), number: match[2], after: match[3].trim() } : null
@@ -100,6 +114,7 @@ export function typedQuestion({ type, options, answerText, meta, prompt = '' }) 
         wantsDecimal: /as a decimal/i.test(prompt),
         wantsImproper: /improper/i.test(prompt),
         wantsMixed: /(?:as|to) a mixed number/i.test(prompt),
+        close: meta.typed.close || false,
         isChance: /probabilit|\bchance|\bP\(/i.test(prompt),
     }
 }
@@ -184,7 +199,11 @@ export function markTyped(spec, typed) {
             return again('You are nearly there. Round your answer the way the question asks.')
         }
     }
-    if (answer.places >= 1 && answer.places < value.places && roundsTo(value, answer, 1n, answer.bottom)) {
+    if (spec.close && !spec.asksToRound && !isFraction(answer) && isCloseTo(answer, value, spec.close)) return { isCorrect: true }
+    // In science 7 for 6.7 is the right working too, but 1 for 1.45 is only a guess.
+    const isNearWhole = spec.close && answer.kind === 'number' && answer.places === 0
+        && isCloseTo(value, answer, true, 10n)
+    if ((answer.places >= 1 || isNearWhole) && answer.places < value.places && roundsTo(value, answer, 1n, answer.bottom)) {
         return again('You are nearly there. Your answer has been rounded too much, so give more decimal places.')
     }
     return { isCorrect: false }

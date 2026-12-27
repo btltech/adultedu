@@ -69,8 +69,9 @@ const science = Object.entries(SCIENCE).flatMap(([track, [subject, papers, extra
     grades,
     halfLength: true,
     sections: [{ minutes: 105, questions: 100, calculator: true, mix }],
+    answering: 'You type the answers to many of the calculations yourself. The rest give you choices. If a question does not say how to round, 2 or 3 significant figures is fine.',
     realPaper: 'The topics are split between the two papers in the same way as AQA, which sets two papers of 1 hour 45 minutes and 100 marks. Other boards split the topics differently, so check your own board. This is the separate science, not Combined Science.',
-    notTested: 'Real science papers include some multiple-choice questions, so this is good practice for those. Most marks come from written answers and calculations. Practise those on paper too.',
+    notTested: 'Real science papers include some multiple-choice questions, so this is good practice for those. Most marks come from written answers and calculations. Practise writing those out on paper too, with every step.',
     haveReady: `Paper, a pen, a calculator${extra}.`,
 }))))
 
