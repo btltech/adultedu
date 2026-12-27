@@ -106,6 +106,15 @@ describe('writing', () => {
         expect(readWordGuide('One page of notes')).toBeNull()
     })
 
+    it('drops the spelling check and word count for a maths solution', () => {
+        show({ type: 'writing_activity', title: 'Written exam practice', prompt: 'Find dy/dx.', wordGuide: '8 marks, about 10 minutes', maths: true, checklist: ['I showed every step'], model: { text: 'dy/dx = 2x' } }, 'lesson-3')
+        expect(screen.getByLabelText('Your solution')).toBeInTheDocument()
+        expect(screen.getByText('8 marks, about 10 minutes')).toBeInTheDocument()
+        expect(screen.getByText('Check your own solution')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Check my writing' })).toBeNull()
+        expect(screen.queryByText(/0 words/)).toBeNull()
+    })
+
     it('points out slips that are certain, and leaves good writing alone', () => {
         expect(notes('i went to the the shop. it was shut.')).toMatch(/capital letter.*“I” with a capital.*“the the”/)
         expect(notes('You should of told me , because it matters alot.')).toMatch(/space before a comma.*“should have”.*“a lot”/)
