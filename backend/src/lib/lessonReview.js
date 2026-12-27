@@ -10,6 +10,7 @@ const FIELDS = {
     callout: [['content', 'text', 'Highlighted note']],
     code: [['content', 'code', 'Code or worked example']],
     list: [['items', 'lines', 'List, one point per line']],
+    levels: [['text.L1', 'text', 'What Level 1 needs'], ['text.L2', 'text', 'What Level 2 needs']],
     writing_activity: [
         ['title', 'text', 'Activity title'],
         ['prompt', 'text', 'Task'],

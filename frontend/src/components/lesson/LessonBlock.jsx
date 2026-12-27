@@ -9,6 +9,28 @@ import Program from './Program'
 import SpeakingActivity from './SpeakingActivity'
 import WritingActivity from './WritingActivity'
 import { languageOf } from '../../lib/languages'
+import { levelName } from '../../lib/levels'
+
+/** What a lesson that serves two levels asks of each. */
+function LevelGuide({ block }) {
+    return (
+        <section className="mb-8 rounded-[1.5rem] border border-primary-500/30 bg-primary-500/5 p-5" aria-label="What each level needs">
+            <h2 className="text-base font-semibold text-dark-50">What each level needs</h2>
+            <dl className="mt-3 space-y-3">
+                {Object.entries(block.text || {}).map(([level, text]) => (
+                    <div key={level} className="sm:flex sm:gap-4">
+                        <dt className="w-20 shrink-0 font-semibold text-primary-300">{levelName(level)}</dt>
+                        <dd className="leading-7 text-dark-200">{text}</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+    )
+}
+
+function LevelBadge({ level }) {
+    return level ? <span className="ml-3 inline-block whitespace-nowrap rounded-full border border-primary-500/40 px-3 py-0.5 align-middle text-xs font-semibold text-primary-300">{levelName(level)}</span> : null
+}
 
 function ImageInferenceActivity({ block, activityId }) {
     const [selected, setSelected] = useState(null)
@@ -150,9 +172,11 @@ function QuoteSources({ block }) {
 export default function LessonBlock({ block, index, lessonId }) {
     switch (block.type) {
         case 'heading':
-            return <h2 className="lesson-block-heading">{block.content}</h2>
+            return <h2 className="lesson-block-heading">{block.content}<LevelBadge level={block.level} /></h2>
+        case 'levels':
+            return <LevelGuide block={block} />
         case 'subheading':
-            return <h3 className="lesson-block-subheading">{block.content}</h3>
+            return <h3 className="lesson-block-subheading">{block.content}<LevelBadge level={block.level} /></h3>
         case 'paragraph':
             return <p className="mb-5 text-base leading-8 text-dark-300">{block.content}</p>
         case 'list':

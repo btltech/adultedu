@@ -171,7 +171,8 @@ export default function Lesson() {
     const details = [
         position >= 0 && `Lesson ${position + 1} of ${topicLessons.length}`,
         `${lesson.estMinutes || 0} minute read`,
-        lesson.topic.ukLevel,
+        // A lesson that says what each level needs has its own box for it.
+        !contentBlocks.some((block) => block.type === 'levels') && lesson.topic.ukLevel,
     ].filter(Boolean).join(' · ')
 
     // One column, teaching first: everything the learner does afterwards sits

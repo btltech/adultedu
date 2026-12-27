@@ -45,6 +45,27 @@ describe('Practice page', () => {
 
     afterEach(() => { vi.restoreAllMocks() })
 
+    it('offers one level at a time when a topic has two, and remembers the choice', async () => {
+        const saved = new Map()
+        vi.stubGlobal('localStorage', { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value), removeItem: (key) => saved.delete(key) })
+        const both = (path) => ({ ...setOf(0), topic: { title: 'Topic', levels: ['L1', 'L2'] }, level: new URLSearchParams(path.split('?')[1]).get('level') })
+        mocks.api.mockImplementation(async (path) => both(path))
+        const page = open()
+        const two = await screen.findByRole('button', { name: 'Level 2' })
+        expect(screen.getByRole('button', { name: 'All levels' })).toHaveAttribute('aria-pressed', 'true')
+        fireEvent.click(two)
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Level 2' })).toHaveAttribute('aria-pressed', 'true'))
+        expect(loads().at(-1)).toContain('&level=L2')
+        page.unmount()
+        open()
+        await screen.findByRole('button', { name: 'Level 2' })
+        expect(loads().at(-1)).toContain('&level=L2')
+        fireEvent.click(screen.getByRole('button', { name: 'All levels' }))
+        await waitFor(() => expect(loads().at(-1)).not.toContain('level='))
+        expect(saved.size).toBe(0)
+        vi.unstubAllGlobals()
+    })
+
     it('brings the prompt back into view when jumping, advancing or going back', async () => {
         open()
         const group = await screen.findByRole('group', { name: 'Question 1 of 10' })

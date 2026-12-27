@@ -11,6 +11,7 @@ import { questionPicture } from '../lib/questionPicture.js'
 import {
     attachPublishedQuestionCounts,
     getPublishedQuestionCountMap,
+    getTopicLevelMap,
 } from '../lib/publishedQuestionCounts.js'
 
 const router = Router()
@@ -132,12 +133,9 @@ function computeTargetDifficulty(recentAttempts) {
     return { targetDifficulty, recentAccuracy, samples }
 }
 
-async function getAdaptivePracticeBatch({ userId, topicId, limit }) {
+async function getAdaptivePracticeBatch({ userId, topicId, limit, where }) {
     const questions = await prisma.question.findMany({
-        where: {
-            topicId,
-            ...IN_PRACTICE,
-        },
+        where,
         select: {
             id: true,
             type: true,
@@ -254,21 +252,27 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
             return res.status(404).json({ error: 'Topic not found' })
         }
 
+        // A topic can hold questions for two levels, and a learner may want only
+        // one of them. A level the topic does not have is ignored.
+        const levels = (await getTopicLevelMap([topicId])).get(topicId)
+        const level = levels.length > 1 && levels.includes(req.query.level) ? req.query.level : null
+        const where = { topicId, ...IN_PRACTICE, ...(level && { ukLevel: { code: level } }) }
+
         // Guests receive a deterministic published batch so a refresh can
         // restore their local answers, and `set` moves them on to the next batch.
         // Signed-in learners retain the adaptive selection from their history.
-        const available = await prisma.question.count({ where: { topicId, ...IN_PRACTICE } })
+        const available = await prisma.question.count({ where })
         const setCount = Math.max(1, Math.ceil(available / limit))
         const orderBy = [{ createdAt: 'desc' }, { id: 'asc' }]
         // A guest's answers stay on their device, so they need the full order to
         // find the first set with something new in it.
         const order = req.query.set !== undefined && !req.user
-            ? (await prisma.question.findMany({ where: { topicId, ...IN_PRACTICE }, orderBy, select: { id: true } })).map(({ id }) => id)
+            ? (await prisma.question.findMany({ where, orderBy, select: { id: true } })).map(({ id }) => id)
             : undefined
         const selection = strategy === 'latest' || !req.user
             ? {
                 questions: await prisma.question.findMany({
-                    where: { topicId, ...IN_PRACTICE },
+                    where,
                     skip: (set % setCount) * limit,
                     take: limit,
                     orderBy,
@@ -290,7 +294,7 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
                 }),
                 adaptive: null,
             }
-            : await getAdaptivePracticeBatch({ userId: req.user.id, topicId, limit })
+            : await getAdaptivePracticeBatch({ userId: req.user.id, topicId, limit, where })
 
         // Auto-enroll user if not already enrolled (unless admin)
         if (req.user && req.user.role !== 'admin') {
@@ -322,7 +326,9 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
                 id: topic.id,
                 title: topic.title,
                 ukLevel: topic.ukLevel?.code,
+                levels,
             },
+            level,
             track: {
                 id: topic.track.id,
                 slug: topic.track.slug,

@@ -16,6 +16,8 @@ function Reason({ check, result, language }) {
     const { name, asks, noReturn } = languageOf(language)
     if (result.why === 'build') return <Compare label="The compiler found a mistake:" text={result.got} />
     if (result.why === 'no-match') return <p className="mt-1 text-sm leading-6 text-dark-200">The check uses <code className="font-mono">{check.expr}</code>, and that does not fit your code. Check the function’s name, and the number and types of its parameters.</p>
+    if (result.why === 'no-value') return <p className="mt-1 text-sm leading-6 text-dark-200">This check changes the example data and runs your program again. It could not find the data. Keep the example values that you were given.</p>
+    if (result.why === 'extra') return <p className="mt-1 text-sm leading-6 text-dark-200">Your program also printed something that does not belong here: <code className="font-mono">{result.extra.join(', ')}</code></p>
     if (result.why === 'no-file') return <p className="mt-1 text-sm leading-6 text-dark-200">Your program did not make a file called {result.got}.</p>
     if (result.why === 'asks') return <p className="mt-1 text-sm leading-6 text-dark-200">Your program asked for more answers than this task gives it. {asks}</p>
     if (result.why === 'too-much') return <p className="mt-1 text-sm leading-6 text-dark-200">Your program printed too much. Look for a loop that never ends.</p>
@@ -30,7 +32,7 @@ function Reason({ check, result, language }) {
             </>
         )
     }
-    if (check.prints) {
+    if (check.prints !== undefined) {
         return (
             <>
                 <Compare label={check.file ? `${check.file} should hold:` : 'It should print:'} text={check.prints} />

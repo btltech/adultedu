@@ -2,7 +2,7 @@
 // tests, which load the same Pyodide in Node.
 
 const HARNESS = `
-import ast, builtins, io, json, linecache, math, os, random, shutil, sys, traceback, types
+import ast, builtins, io, json, linecache, math, os, random, re, shutil, sys, traceback, types
 
 FILE = "program.py"
 HOME = "/home/learner"
@@ -67,7 +67,7 @@ def show_error(error, screen):
     traceback.print_exception(type(error), error.with_traceback(steps), steps, file=screen)
 
 
-def run(code, answers, seed, show, after=None):
+def run(code, answers, seed, show, after=None, tree=None):
     answers, asked, screen = list(answers), [], Screen(show)
 
     def ask(prompt=""):
@@ -89,7 +89,7 @@ def run(code, answers, seed, show, after=None):
     builtins.input = ask
     linecache.cache[FILE] = (len(code), None, code.splitlines(True), FILE)
     try:
-        exec(compile(code, FILE, "exec", dont_inherit=True), main.__dict__)
+        exec(compile(tree or code, FILE, "exec", dont_inherit=True), main.__dict__)
         result = "done"
         if after:
             after(main.__dict__)
@@ -162,6 +162,41 @@ def last_line(text):
     return lines[-1] if lines else ""
 
 
+# Changes the example data in a program, to see that the answer is worked out and not just printed.
+def swapped(code, pairs):
+    tree, found = ast.parse(code), set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Constant):
+            continue
+        for i, (old, new) in enumerate(pairs):
+            if isinstance(old, str) and isinstance(node.value, (str, bytes)):
+                if isinstance(node.value, bytes):
+                    old, new = old.encode(), new.encode()
+                if old in node.value:
+                    node.value = node.value.replace(old, new)
+                    found.add(i)
+                    break
+            elif type(node.value) in (int, float) and not isinstance(old, str) and node.value == old:
+                node.value = new
+                found.add(i)
+                break
+            elif node.value == str(old):
+                node.value = str(new)
+                found.add(i)
+                break
+    return tree if len(found) == len(pairs) else None
+
+
+# "12.5" is in "£12.50" but not in "£12.55", and "Cat" is not in "Cats".
+def has_piece(piece, text):
+    end = ""
+    if piece[-1:].isalpha():
+        end = r"(?![^\\W\\d_])"
+    elif piece[-1:].isdigit():
+        end = r"(?!\\d*[1-9])" if re.search(r"\\.\\d+$", piece) else r"(?!\\d|\\.\\d*[1-9])"
+    return re.search(re.escape(piece) + end, text) is not None
+
+
 # Runs the learner's program afresh for each check, so one check cannot upset the next.
 def check(code, checks):
     results = []
@@ -169,7 +204,16 @@ def check(code, checks):
         if "uses" in wanted:
             results.append({"ok": any(uses(code, part) for part in wanted["uses"].split("|"))})
             continue
-        shown, answer = [], {}
+        shown, answer, tree = [], {}, None
+        if "swap" in wanted:
+            try:
+                tree = swapped(code, wanted["swap"])
+            except SyntaxError:
+                pass
+            else:
+                if tree is None:
+                    results.append({"ok": False, "why": "no-value"})
+                    continue
 
         def after(names):
             before = len("".join(shown))
@@ -178,7 +222,7 @@ def check(code, checks):
             got = eval(compile(wanted["expr"], "check", "eval"), names)
             answer.update(ok=same(got, eval(wanted["value"], {})), got=repr(got)[:300], printed="".join(shown)[before:][:300])
 
-        result = run(code, wanted.get("inputs", []), 1, shown.append, after)
+        result = run(code, wanted.get("inputs", []), 1, shown.append, after, tree)
         text = "".join(shown)
         if result == "asking":
             results.append({"ok": False, "why": "asks"})
@@ -193,8 +237,9 @@ def check(code, checks):
             squash = lambda lines: "".join("".join(lines).split()).lower()
             results.append({"ok": got == want, "got": "\\n".join(got)[:600], "close": got != want and squash(got) == squash(want)})
         else:
-            missing = [piece for piece in wanted["shows"] if piece not in text]
-            results.append({"ok": not missing, "got": "\\n".join(lines_of(text))[:600], "missing": missing})
+            missing = [piece for piece in wanted["shows"] if not has_piece(piece, text)]
+            extra = [piece for piece in wanted.get("hides", []) if has_piece(piece, text)]
+            results.append({"ok": not missing and not extra, "got": "\\n".join(lines_of(text))[:600], "missing": missing, **({"why": "extra", "extra": extra} if extra and not missing else {})})
     return json.dumps(results)
 
 
