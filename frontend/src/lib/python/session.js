@@ -2,7 +2,7 @@
 // tests, which load the same Pyodide in Node.
 
 const HARNESS = `
-import builtins, io, linecache, os, random, shutil, sys, traceback, types
+import ast, builtins, io, json, linecache, math, os, random, shutil, sys, traceback, types
 
 FILE = "program.py"
 HOME = "/home/learner"
@@ -67,7 +67,7 @@ def show_error(error, screen):
     traceback.print_exception(type(error), error.with_traceback(steps), steps, file=screen)
 
 
-def run(code, answers, seed, show):
+def run(code, answers, seed, show, after=None):
     answers, asked, screen = list(answers), [], Screen(show)
 
     def ask(prompt=""):
@@ -91,6 +91,8 @@ def run(code, answers, seed, show):
     try:
         exec(compile(code, FILE, "exec", dont_inherit=True), main.__dict__)
         result = "done"
+        if after:
+            after(main.__dict__)
     except NeedsAnswer:
         result = "asking"
     except TooMuchOutput:
@@ -116,7 +118,87 @@ def run(code, answers, seed, show):
     return "too-much" if screen.full else result
 
 
-run
+def lines_of(text):
+    lines = [line.rstrip() for line in text.splitlines()]
+    while lines and not lines[-1]:
+        lines.pop()
+    return lines
+
+
+def same(got, want):
+    if isinstance(got, bool) or isinstance(want, bool):
+        return got is want
+    if isinstance(got, (int, float)) and isinstance(want, (int, float)):
+        return math.isclose(got, want, rel_tol=1e-9, abs_tol=1e-9)
+    if isinstance(got, (list, tuple)) and type(got) is type(want):
+        return len(got) == len(want) and all(map(same, got, want))
+    if isinstance(got, dict) and isinstance(want, dict):
+        return got.keys() == want.keys() and all(same(got[key], want[key]) for key in want)
+    return type(got) is type(want) and got == want
+
+
+PARTS = {
+    "for": (ast.For, ast.comprehension), "while": (ast.While,), "if": (ast.If, ast.IfExp), "def": (ast.FunctionDef,),
+    "return": (ast.Return,), "f-string": (ast.JoinedStr,), "with": (ast.With,), "try": (ast.Try,),
+    "import": (ast.Import, ast.ImportFrom), "class": (ast.ClassDef,), "break": (ast.Break,), "continue": (ast.Continue,),
+}
+
+
+def uses(code, part):
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    if part == "comment":
+        import tokenize
+        return any(token.type == tokenize.COMMENT for token in tokenize.generate_tokens(io.StringIO(code).readline))
+    if part in PARTS:
+        return any(isinstance(node, PARTS[part]) for node in ast.walk(tree))
+    return any(getattr(node, "id", getattr(node, "attr", None)) == part for node in ast.walk(tree))
+
+
+def last_line(text):
+    lines = lines_of(text)
+    return lines[-1] if lines else ""
+
+
+# Runs the learner's program afresh for each check, so one check cannot upset the next.
+def check(code, checks):
+    results = []
+    for wanted in json.loads(checks):
+        if "uses" in wanted:
+            results.append({"ok": any(uses(code, part) for part in wanted["uses"].split("|"))})
+            continue
+        shown, answer = [], {}
+
+        def after(names):
+            before = len("".join(shown))
+            if "expr" not in wanted:
+                return
+            got = eval(compile(wanted["expr"], "check", "eval"), names)
+            answer.update(ok=same(got, eval(wanted["value"], {})), got=repr(got)[:300], printed="".join(shown)[before:][:300])
+
+        result = run(code, wanted.get("inputs", []), 1, shown.append, after)
+        text = "".join(shown)
+        if result == "asking":
+            results.append({"ok": False, "why": "asks"})
+        elif result == "too-much":
+            results.append({"ok": False, "why": "too-much"})
+        elif result != "done":
+            results.append({"ok": False, "why": "error", "got": last_line(text)[:300]})
+        elif "expr" in wanted:
+            results.append(answer)
+        elif "prints" in wanted:
+            got, want = lines_of(text), lines_of(wanted["prints"])
+            squash = lambda lines: "".join("".join(lines).split()).lower()
+            results.append({"ok": got == want, "got": "\\n".join(got)[:600], "close": got != want and squash(got) == squash(want)})
+        else:
+            missing = [piece for piece in wanted["shows"] if piece not in text]
+            results.append({"ok": not missing, "got": "\\n".join(lines_of(text))[:600], "missing": missing})
+    return json.dumps(results)
+
+
+(run, check)
 `
 
 // Output reaches the page line by line at first, then in larger pieces.
@@ -130,9 +212,11 @@ const FLUSH_MS = 60
  */
 export function createSession(pyodide) {
     const scope = pyodide.globals.get('dict')()
-    const runProgram = pyodide.runPython(HARNESS, { globals: scope })
+    const parts = pyodide.runPython(HARNESS, { globals: scope })
+    const runProgram = parts.get(0)
+    const checkProgram = parts.get(1)
 
-    return (code, answers, seed, onOutput) => {
+    const session = (code, answers, seed, onOutput) => {
         let waiting = ''
         let lines = 0
         let last = 0
@@ -154,4 +238,7 @@ export function createSession(pyodide) {
             flush()
         }
     }
+    // One result for each check in an exercise: see CodeExercise.jsx.
+    session.check = (code, checks) => JSON.parse(checkProgram(code, JSON.stringify(checks)))
+    return session
 }

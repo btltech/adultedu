@@ -47,9 +47,10 @@ export function stopPython() {
 
 /**
  * Runs one program; a program that is still running is stopped first.
+ * With `checks`, resolves to a list of results, one for each check.
  * Resolves to a result from session.js, or 'too-long', 'stopped' or 'failed' (Python did not start).
  */
-export function runPython({ code, answers = [], seed = 0, onStart = () => {}, onOutput = () => {} }) {
+export function runPython({ code, answers = [], seed = 0, checks = null, onStart = () => {}, onOutput = () => {} }) {
     stopPython()
     return new Promise((resolve) => {
         const id = ++nextId
@@ -60,7 +61,7 @@ export function runPython({ code, answers = [], seed = 0, onStart = () => {}, on
                 worker.onmessage = handleMessage
                 worker.onerror = () => handleMessage({ data: { type: 'failed' } })
             }
-            worker.postMessage({ id, code, answers, seed })
+            worker.postMessage({ id, code, answers, seed, ...(checks && { checks }) })
         } catch {
             handleMessage({ data: { type: 'failed' } })
         }

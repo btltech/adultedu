@@ -22,6 +22,11 @@ export const ROUTE_META = [
         description: 'Take a free Life in the UK mock test with exam-style questions, explanations, and revision links across values, history, society, geography, and government.',
     },
     {
+        pattern: /^\/digital-skills\/?$/,
+        title: 'Digital Skills Checklist: 59 Everyday Tasks - AdultEdu',
+        description: 'Check which everyday digital tasks you can do, from getting online to spotting scams, and practise the rest with free lessons. No account needed.',
+    },
+    {
         pattern: /^\/mock-exams\/?$/,
         title: 'Free Timed Mock Exams: GCSE, A-Level Maths and AWS - AdultEdu',
         description: 'Take free timed mock exams for GCSE, Functional Skills, A-Level Maths and AWS Cloud Practitioner, with every answer explained and the topics to revise first. No account needed.',

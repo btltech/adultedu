@@ -27,6 +27,7 @@ export default function Footer() {
                             <li><Link to="/mock-exams" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Timed Mock Exams</Link></li>
                             <li><Link to="/life-in-the-uk-test" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Free Life in the UK Test</Link></li>
                             <li><Link to="/track/essential-digital-skills" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Digital Skills</Link></li>
+                            <li><Link to="/digital-skills" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Digital Skills Checklist</Link></li>
                             <li><Link to="/track/gcse-maths" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">GCSE Maths</Link></li>
                             <li><Link to="/track/python-foundations" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Python</Link></li>
                         </ul>

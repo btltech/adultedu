@@ -212,7 +212,7 @@ export default function Lesson() {
                         </div>
                     )}
                     {contentBlocks.length > 0 ? (
-                        contentBlocks.map((block, index) => <LessonBlock key={index} block={block} index={index} />)
+                        contentBlocks.map((block, index) => <LessonBlock key={index} block={block} index={index} lessonId={lesson.id} />)
                     ) : (
                         <div className="py-12 text-center">
                             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary-500/12 text-primary-300">
