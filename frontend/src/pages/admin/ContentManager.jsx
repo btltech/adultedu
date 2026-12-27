@@ -345,6 +345,7 @@ export default function ContentManager() {
                             <option value="">All Types</option>
                             <option value="mcq">MCQ</option>
                             <option value="true_false">True/False</option>
+                            <option value="multi_select">More than one answer</option>
                         </select>
                     </div>
 

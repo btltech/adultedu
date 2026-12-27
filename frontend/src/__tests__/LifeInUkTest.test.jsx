@@ -57,6 +57,39 @@ describe('Life in the UK mock test', () => {
         expect(within(screen.getByRole('region', { name: 'Your result' })).getByText('Topic 2')).toBeInTheDocument()
     })
 
+    it('needs both answers when a question has two', async () => {
+        const two = { id: 'q3', type: 'multi_select', pick: 2, prompt: 'Prompt 1', options: ['A one', 'B two', 'C three', 'D four'], topic: { id: 't1', title: 'Topic 1' } }
+        mocks.api.mockImplementation(async (path) => (path.endsWith('/submit')
+            ? { isCorrect: false, correctAnswer: ['A one', 'C three'], explanation: 'Both of those.' }
+            : { questions: [two], passMark: 1 }))
+        await start('Practice')
+        const option = (name) => screen.getByRole('button', { name: new RegExp(name) })
+        fireEvent.click(option('A one'))
+        expect(screen.getByText('Choose two answers. You have chosen 1.')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Check answer' })).toBeDisabled()
+        fireEvent.click(option('B two'))
+        fireEvent.click(option('C three'))
+        expect(screen.getByText(/You already have two/)).toBeInTheDocument()
+        expect(option('C three')).toHaveAttribute('aria-pressed', 'false')
+        press('Check answer')
+        expect(await screen.findByText('Both of those.')).toBeInTheDocument()
+        expect(mocks.api.mock.calls.at(-1)[1].body).toEqual({ questionId: 'q3', answer: '0,1' })
+        expect(within(option('A one')).getByText('You got this one')).toBeInTheDocument()
+        expect(within(option('B two')).getByText('Your answer')).toBeInTheDocument()
+        expect(within(option('C three')).getByText('Correct answer')).toBeInTheDocument()
+    })
+
+    it('counts one answer out of two as unfinished in the exam', async () => {
+        const two = { ...questions[0], type: 'multi_select', pick: 2 }
+        mocks.api.mockImplementation(async () => ({ questions: [two], passMark: 1 }))
+        await start('Exam')
+        fireEvent.keyDown(window, { key: '1' })
+        press('Finish test')
+        expect(screen.getByText('1 question has no answer yet.')).toBeInTheDocument()
+        fireEvent.keyDown(window, { key: '4' })
+        expect(screen.getByRole('button', { name: /D four/ })).toHaveAttribute('aria-pressed', 'true')
+    })
+
     it('shows the answer straight away in practice mode, with no clock', async () => {
         await start('Practice')
         expect(screen.queryByRole('timer')).toBeNull()

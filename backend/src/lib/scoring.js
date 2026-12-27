@@ -119,6 +119,21 @@ function scoreOptionBased({ options, correctRaw, userAnswer }) {
     return { ok: true, isCorrect, correctAnswer: correctText }
 }
 
+/** More than one right answer. All of them, and nothing else, earns the mark. */
+function scoreSeveral({ options, correctRaw, userAnswer }) {
+    const correct = parseJsonLoose(correctRaw)
+    if (!Array.isArray(options) || !Array.isArray(correct) || correct.length < 2) return { ok: false, reason: 'correct_answers_invalid' }
+    if (new Set(correct).size !== correct.length || correct.some((index) => !Number.isInteger(index) || index < 0 || index >= options.length)) {
+        return { ok: false, reason: 'correct_index_out_of_range' }
+    }
+    const chosen = new Set(String(userAnswer ?? '').split(',').map((part) => part.trim()).filter((part) => /^\d+$/.test(part)).map(Number))
+    return {
+        ok: true,
+        isCorrect: chosen.size === correct.length && correct.every((index) => chosen.has(index)),
+        correctAnswer: correct.map((index) => String(options[index])),
+    }
+}
+
 function scoreOrdering({ options, correctRaw, userAnswer }) {
     const optionList = Array.isArray(options) ? options.map((o) => String(o)) : []
     if (optionList.length < 2) return { ok: false, reason: 'options_missing' }
@@ -311,6 +326,10 @@ export function scoreQuestionAnswer({ question, userAnswer }) {
 
     if (type === 'ordering') {
         return scoreOrdering({ options, correctRaw, userAnswer })
+    }
+
+    if (type === 'multi_select') {
+        return scoreSeveral({ options, correctRaw, userAnswer })
     }
 
     if (type === 'slider') {

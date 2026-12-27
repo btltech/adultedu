@@ -19,6 +19,13 @@ const FIELDS = {
         ['model.text', 'text', 'Example answer'],
         ['model.notes', 'lines', 'Why the example works, one point per line'],
     ],
+    // The words the marker looks for are left out: changing them needs a test.
+    written_answer: [
+        ['title', 'text', 'Question title'],
+        ['prompt', 'text', 'Question'],
+        ['model.text', 'text', 'Example answer'],
+        ['model.notes', 'lines', 'Why the example works, one point per line'],
+    ],
     code_exercise: [
         ['title', 'text', 'Exercise title'],
         ['prompt', 'text', 'Task'],

@@ -386,6 +386,9 @@ describe('Teacher question checking', () => {
         })
 
         it('shows special activities without letting the answer be changed', () => {
+            const two = { ...base, type: 'multi_select', options: '["A","B","C","D"]', answer: '[0,3]' }
+            expect(toReviewQuestion(two).fixedAnswer).to.deep.equal(['Right: A', 'Wrong: B', 'Wrong: C', 'Right: D'])
+            expect(planCorrection(two, { correctIndex: 1 }).error).to.be.a('string')
             const ordering = { ...base, type: 'ordering', options: '["One","Two"]', answer: '[1,0]' }
             expect(toReviewQuestion(ordering).fixedAnswer).to.deep.equal(['Two', 'One'])
             expect(planCorrection(ordering, { correctIndex: 0 }).error).to.be.a('string')

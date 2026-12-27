@@ -1,22 +1,15 @@
 import { useState } from 'react'
 import { CheckCircle2, CircleAlert, NotebookPen } from 'lucide-react'
+import { draftKey, readDraft, storeDraft } from '../../lib/drafts'
 import { checkWriting, countWords } from '../../lib/writingChecks'
 import { Checklist, ExampleAnswer, MarkGuide, PracticeTimer } from './TaskParts'
 
 const ABOUT_CODE = /\b(program|python|code|c\+\+|sql|command)\b/i
-const KEY = 'adultedu:draft:'
-
-function readDraft(key) {
-    try {
-        const draft = JSON.parse(window.localStorage.getItem(key))
-        return typeof draft === 'string' ? draft : null
-    } catch { return null }
-}
 
 export default function WritingActivity({ block, activityId, lessonId }) {
-    const key = lessonId ? `${KEY}${lessonId}:${activityId}` : null
-    const [response, setResponse] = useState(() => (key && readDraft(key)) || '')
-    const [kept, setKept] = useState(() => !!key && readDraft(key) !== null)
+    const key = draftKey(lessonId, activityId)
+    const [response, setResponse] = useState(() => readDraft(key) || '')
+    const [kept, setKept] = useState(() => readDraft(key) !== null)
     const [notes, setNotes] = useState(null)
     const [plan, setPlan] = useState('')
     const checklist = Array.isArray(block.checklist) ? block.checklist : []
@@ -25,23 +18,14 @@ export default function WritingActivity({ block, activityId, lessonId }) {
     const isMaths = !!block.maths
     const canCheck = !isMaths && !ABOUT_CODE.test(block.prompt || '')
 
-    // Drafts are kept only when the learner asks, because some people share a computer.
-    function store(text) {
-        try {
-            if (text !== null) window.localStorage.setItem(key, JSON.stringify(text))
-            else window.localStorage.removeItem(key)
-            return true
-        } catch { return false }
-    }
-
     function change(event) {
         setResponse(event.target.value)
         setNotes(null)
-        if (kept) store(event.target.value)
+        if (kept) storeDraft(key, event.target.value)
     }
 
     function toggleKept() {
-        setKept(kept ? !store(null) : store(response))
+        setKept(kept ? !storeDraft(key, null) : storeDraft(key, response))
     }
 
     return (

@@ -16,6 +16,7 @@ const SHARED = {
 const LANGUAGES = {
     python: {
         name: 'Python',
+        firstRun: 'The first run downloads about 6 MB.',
         run: runPython,
         stop: stopPython,
         canRun: canRunPython,
@@ -33,6 +34,7 @@ const LANGUAGES = {
     },
     cpp: {
         name: 'C++',
+        firstRun: 'The first run downloads about 25 MB, so use Wi-Fi if you can. A computer works better than an older phone.',
         run: runCpp,
         stop: stopCpp,
         canRun: canRunCpp,

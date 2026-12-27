@@ -64,6 +64,8 @@ function formatPracticeQuestion(question, fallbackUkLevel = null) {
         // Only the words beside the box. The answer itself is never sent.
         // `marks` counts the steps that can earn one, plus the answer.
         ...(typed && { typed: { before: typed.before, after: typed.after, ...(typed.algebra && { algebra: true }), ...(steps && { marks: steps + 1 }), ...(method && { method: true }) } }),
+        // How many answers to choose. It says nothing about which ones.
+        ...(question.type === 'multi_select' && { pick: meta.pick || 2 }),
         ukLevel: levelCode,
         hints: meta.hints || [],
         solutionSteps: meta.solutionSteps || [],
@@ -133,7 +135,7 @@ function computeTargetDifficulty(recentAttempts) {
     return { targetDifficulty, recentAccuracy, samples }
 }
 
-async function getAdaptivePracticeBatch({ userId, topicId, limit, where }) {
+async function getAdaptivePracticeBatch({ userId, topicId, limit, where, firstLevel }) {
     const questions = await prisma.question.findMany({
         where,
         select: {
@@ -220,6 +222,8 @@ async function getAdaptivePracticeBatch({ userId, topicId, limit, where }) {
         // Difficulty alignment to keep sessions in a "flow" zone.
         const diff = Math.abs((Number(q.difficulty) || 3) - adaptive.targetDifficulty)
         score -= diff * 10
+        // Someone new to a topic with two levels starts on the easier one.
+        if (firstLevel && adaptive.samples < 5 && q.ukLevel?.code !== firstLevel) score -= 30
 
         return { score, question: q }
     })
@@ -263,7 +267,8 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
         // Signed-in learners retain the adaptive selection from their history.
         const available = await prisma.question.count({ where })
         const setCount = Math.max(1, Math.ceil(available / limit))
-        const orderBy = [{ createdAt: 'desc' }, { id: 'asc' }]
+        // With two levels together, the easier one comes first.
+        const orderBy = [...(levels.length > 1 && !level ? [{ ukLevel: { sortOrder: 'asc' } }] : []), { createdAt: 'desc' }, { id: 'asc' }]
         // A guest's answers stay on their device, so they need the full order to
         // find the first set with something new in it.
         const order = req.query.set !== undefined && !req.user
@@ -294,7 +299,7 @@ router.get('/practice/:topicId', optionalAuth, async (req, res, next) => {
                 }),
                 adaptive: null,
             }
-            : await getAdaptivePracticeBatch({ userId: req.user.id, topicId, limit, where })
+            : await getAdaptivePracticeBatch({ userId: req.user.id, topicId, limit, where, firstLevel: level ? null : levels[0] })
 
         // Auto-enroll user if not already enrolled (unless admin)
         if (req.user && req.user.role !== 'admin') {

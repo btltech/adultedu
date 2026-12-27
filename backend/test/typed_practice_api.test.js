@@ -61,6 +61,27 @@ describe('typed answers over the API', () => {
         else if (track) await prisma.track.update({ where: { id: track.id }, data: { isLive: wasLive } })
     })
 
+    it('says how many to choose, never which, and marks the pair', async () => {
+        const two = await prisma.question.create({
+            data: {
+                topicId: question.topicId, ukLevelId: question.ukLevelId, type: 'multi_select', difficulty: 3, prompt: 'Which TWO are even?',
+                options: JSON.stringify(['1', '2', '3', '4']), answer: '[1,3]', explanation: '2 and 4.', isPublished: true,
+            },
+        })
+        const { body } = await request(app).get(`${API_PREFIX}/practice/${question.topicId}`).set('Cookie', [csrfCookie])
+        const sent = body.questions.find(({ id }) => id === two.id)
+        expect(sent.pick).to.equal(2)
+        expect(sent).to.not.have.any.keys('answer', 'sourceMeta')
+        const mark = (answer) => request(app).post(`${API_PREFIX}/practice/submit`)
+            .set('Cookie', [csrfCookie]).set('X-CSRF-Token', csrfToken).send({ questionId: two.id, answer })
+        const right = await mark('1,3')
+        expect(right.body.isCorrect).to.equal(true)
+        const wrong = await mark('1,2')
+        expect(wrong.body.isCorrect).to.equal(false)
+        expect(wrong.body.correctAnswer).to.deep.equal(['2', '4'])
+        await prisma.question.delete({ where: { id: two.id } })
+    })
+
     it('sends the words beside the box and never the answer', async () => {
         for (const cookies of [[csrfCookie], [csrfCookie, sessionCookie]]) {
             const { body } = await request(app).get(`${API_PREFIX}/practice/${question.topicId}`).set('Cookie', cookies)

@@ -8,6 +8,7 @@ import DigitalTask from './DigitalTask'
 import Program from './Program'
 import SpeakingActivity from './SpeakingActivity'
 import WritingActivity from './WritingActivity'
+import WrittenAnswer from './WrittenAnswer'
 import { languageOf } from '../../lib/languages'
 import { levelName } from '../../lib/levels'
 
@@ -244,7 +245,9 @@ export default function LessonBlock({ block, index, lessonId }) {
         case 'code_exercise':
             return <CodeExercise block={block} />
         case 'digital_task':
-            return <DigitalTask block={block} taskId={index} />
+            return <DigitalTask block={block} taskId={index} lessonId={lessonId} />
+        case 'written_answer':
+            return <WrittenAnswer block={block} activityId={block.key || index} lessonId={lessonId} />
         case 'writing_activity':
             return <WritingActivity block={block} activityId={block.key || index} lessonId={lessonId} />
         case 'image_inference_activity':

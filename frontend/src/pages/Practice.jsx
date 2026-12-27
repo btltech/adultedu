@@ -12,6 +12,8 @@ import SliderQuestion from '../components/question-types/SliderQuestion'
 import MultiStepQuestion from '../components/question-types/MultiStepQuestion'
 import ImageLabelQuestion from '../components/question-types/ImageLabelQuestion'
 import TypedAnswer from '../components/question-types/TypedAnswer'
+import ChooseSeveral from '../components/question-types/ChooseSeveral'
+import { isAnswered, takesSeveral, toggleOne } from '../lib/severalAnswers'
 import { isTypedAnswer, TYPED_PREFIX } from '../lib/typedAnswers'
 import XPAnimation from '../components/gamification/XPAnimation'
 import HintButton from '../components/hints/HintButton'
@@ -47,16 +49,20 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
         (question.type === 'multi_step' && options.length > 0)
     )
 
+    const isSeveral = !isTyped && takesSeveral(question)
+
     // The page makes a new card for each question and each retry, so this is
     // only needed once. Setting it later could wipe an answer just given.
     const [starting] = useState(() => startingAnswer(submittedAnswer, isMultiChoice, options))
     const [selected, setSelected] = useState(starting.selected)
     const [textAnswer, setTextAnswer] = useState(starting.text)
 
+    const canSubmit = isMultiChoice ? selected !== null : isSeveral ? isAnswered(question, textAnswer) : !!textAnswer.trim()
+
     const handleSubmit = () => {
         if (isMultiChoice && selected !== null) {
             onAnswer(String(selected))
-        } else if (!isMultiChoice && textAnswer.trim()) {
+        } else if (!isMultiChoice && canSubmit) {
             onAnswer(textAnswer.trim())
         }
     }
@@ -74,11 +80,15 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                 }
             }
 
+            if (isSeveral && ['1', '2', '3', '4', '5'].includes(event.key) && Number(event.key) <= options.length) {
+                setTextAnswer(toggleOne(question, textAnswer, Number(event.key) - 1))
+            }
+
             if (event.key === 'Enter' && enterShouldSubmit(event)) {
                 event.preventDefault()
                 if (isMultiChoice && selected !== null) {
                     onAnswer(String(selected))
-                } else if (!isMultiChoice && textAnswer.trim()) {
+                } else if (!isMultiChoice && canSubmit) {
                     onAnswer(textAnswer.trim())
                 }
             }
@@ -86,13 +96,13 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
 
         window.addEventListener('keydown', handleKeyDown)
         return () => window.removeEventListener('keydown', handleKeyDown)
-    }, [showResult, isTyped, isMultiChoice, options, selected, textAnswer, onAnswer])
+    }, [showResult, isTyped, isMultiChoice, isSeveral, canSubmit, question, options, selected, textAnswer, onAnswer])
 
     return (
         <div className="progress-panel">
             <div className="mb-6">
                 <span className="badge badge-neutral mb-3">
-                    {isTyped ? 'TYPE THE ANSWER' : question.type.replace('_', ' ').toUpperCase()} • {levelName(question.ukLevel) || 'Level 1'}
+                    {isTyped ? 'TYPE THE ANSWER' : isSeveral ? 'MORE THAN ONE ANSWER' : question.type.replace('_', ' ').toUpperCase()} • {levelName(question.ukLevel) || 'Level 1'}
                 </span>
                 <p className="text-xl leading-relaxed text-dark-100 whitespace-pre-wrap break-words">{question.prompt}</p>
             </div>
@@ -108,6 +118,10 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                     result={result}
                     startingText={submittedAnswer === undefined || submittedAnswer === null ? '' : String(submittedAnswer).replace(TYPED_PREFIX, '')}
                 />
+            ) : isSeveral ? (
+                <div className="mb-6">
+                    <ChooseSeveral question={question} value={textAnswer} onChange={setTextAnswer} showResult={showResult} result={result} />
+                </div>
             ) : isMultiChoice ? (
                 <div className="mb-6 space-y-3" role="group" aria-label="Answer options">
                     {options.map((option, index) => {
@@ -215,7 +229,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
                     {!isTyped && <button
                         type="button"
                         onClick={handleSubmit}
-                        disabled={isMultiChoice ? selected === null : !textAnswer.trim()}
+                        disabled={!canSubmit}
                         className="btn-primary w-full justify-center disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         Check Answer

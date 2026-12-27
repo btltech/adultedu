@@ -66,6 +66,19 @@ describe('Practice page', () => {
         vi.unstubAllGlobals()
     })
 
+    it('takes two answers when a question asks for two', async () => {
+        const two = { id: 'two', type: 'multi_select', pick: 2, prompt: 'Which TWO?', options: ['Red', 'Blue', 'Green', 'Pink'] }
+        mocks.api.mockImplementation(async (path) => (path === '/practice/submit' ? { isCorrect: true, correctAnswer: ['Red', 'Green'], explanation: 'Those two.' } : { ...setOf(0), questions: [two] }))
+        open()
+        fireEvent.click(await screen.findByRole('button', { name: /Red/ }))
+        const check = screen.getByRole('button', { name: /Check|Submit/ })
+        expect(check).toBeDisabled()
+        fireEvent.click(screen.getByRole('button', { name: /Green/ }))
+        fireEvent.click(check)
+        expect(await screen.findByText('Those two.')).toBeInTheDocument()
+        expect(mocks.api.mock.calls.find(([path]) => path === '/practice/submit')[1].body).toMatchObject({ questionId: 'two', answer: '0,2' })
+    })
+
     it('brings the prompt back into view when jumping, advancing or going back', async () => {
         open()
         const group = await screen.findByRole('group', { name: 'Question 1 of 10' })
