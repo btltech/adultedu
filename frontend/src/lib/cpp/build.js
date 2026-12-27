@@ -6,6 +6,8 @@ const FLAGS = [
     '-std=c++20', '-O0', '-fno-exceptions', '-fno-color-diagnostics', '-Wall', '-Wno-unused', '-Wno-sign-compare',
     // Reading past the end of a vector or string stops the program, instead of quietly using a wrong value.
     '-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE',
+    // The same for a plain array whose size is known.
+    '-fsanitize=bounds', '-fsanitize-trap=bounds',
 ]
 
 class NeedsAnswer extends Error {}
@@ -115,7 +117,7 @@ const TRAPS = [
     [/divide by zero|division by zero/i, 'The program stopped: it divided a whole number by zero.'],
     [/out of bounds/i, 'The program stopped: it used memory that does not belong to it. Check your pointers, and the ends of your loops.'],
     [/call stack|recursion/i, 'The program stopped: a function called itself too many times.'],
-    [/./, 'The program stopped at an error while it was running. Check for a place past the end of a vector or string.'],
+    [/./, 'The program stopped at an error while it was running. Check for a place past the end of an array, vector or string.'],
 ]
 
 /**

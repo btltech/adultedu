@@ -7,9 +7,11 @@ import DigitalSkills from '../pages/DigitalSkills'
 import { SKILL_GROUPS } from '../lib/digitalSkills'
 import { checkWriting, readWordGuide } from '../lib/writingChecks'
 import { measureSpeech, readTimingGuide, speechNotes } from '../lib/speakingChecks'
+import { runCpp } from '../lib/cpp/cppClient'
 import { runPython } from '../lib/python/pythonClient'
 
 vi.mock('../lib/python/pythonClient', () => ({ runPython: vi.fn(), stopPython: vi.fn(), canRunPython: () => true }))
+vi.mock('../lib/cpp/cppClient', () => ({ runCpp: vi.fn(), stopCpp: vi.fn(), canRunCpp: () => true }))
 
 const show = (block, lessonId) => render(<MemoryRouter><LessonBlock block={block} index={3} lessonId={lessonId} /></MemoryRouter>)
 
@@ -48,6 +50,20 @@ describe('Python exercises', () => {
         expect(screen.getByText('Use *.')).toBeVisible()
         await user.click(screen.getByRole('button', { name: 'Show an answer' }))
         expect(screen.getByText(/return n \* 2/)).toBeVisible()
+    })
+
+    it('checks C++ with the C++ compiler and explains what went wrong', async () => {
+        const user = userEvent.setup()
+        const checks = [{ say: 'area(3) gives 9', expr: 'area(3)', value: '9' }, { say: 'log.txt is right', file: 'log.txt', prints: 'a' }, { say: 'area(1) gives 1', expr: 'area(1)', value: '1' }]
+        runCpp.mockResolvedValueOnce([{ ok: false, why: 'no-match' }, { ok: true }, { ok: true }]).mockResolvedValueOnce([{ ok: true }, { ok: false, why: 'no-file', got: 'log.txt' }, { ok: true }])
+        show({ ...block, language: 'cpp', checks })
+        await user.click(screen.getByRole('button', { name: 'Check my code' }))
+        const results = await screen.findByRole('status', { name: 'Results of the check' })
+        expect(results).toHaveTextContent('2 of 3 checks passed.')
+        expect(results).toHaveTextContent('Check the function’s name')
+        await user.click(screen.getByRole('button', { name: 'Check my code' }))
+        await waitFor(() => expect(screen.getByRole('status', { name: 'Results of the check' })).toHaveTextContent('did not make a file called log.txt'))
+        expect(runPython).not.toHaveBeenCalled()
     })
 })
 
