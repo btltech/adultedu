@@ -1,8 +1,8 @@
 /**
  * Marking for questions where the learner types a number instead of picking a
  * choice. A question opts in with `"typed": {}` in its sourceMeta. Its choices
- * and stored answer stay as they are, so the same question still works in the
- * mocks and reviews, and a teacher who corrects the answer corrects both.
+ * and stored answer stay as they are, so the same question still works with
+ * choices in reviews, and a teacher who corrects the answer corrects both.
  */
 
 /** Sent in front of a typed answer, because a bare "2" means the third choice. */

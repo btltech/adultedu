@@ -10,6 +10,8 @@ describe('typed answers over the API', () => {
     let csrfToken
     let sessionCookie
     let question
+    let track
+    let wasLive
     const email = `typed_${Date.now()}@example.com`
 
     const submit = (answer, cookies = [csrfCookie]) => request(app)
@@ -27,9 +29,15 @@ describe('typed answers over the API', () => {
             .send({ email, password: 'Password123!' })
         sessionCookie = signup.headers['set-cookie'].find((cookie) => cookie.startsWith('session='))
 
-        const track = await prisma.track.findFirst({ where: { isLive: true } })
+        const slug = 'gcse-maths'
+        wasLive = (await prisma.track.findUnique({ where: { slug } }))?.isLive ?? null
+        track = await prisma.track.upsert({
+            where: { slug },
+            update: { isLive: true },
+            create: { slug, title: 'GCSE Maths', description: 'x', category: 'qual_prep', isLive: true },
+        })
         const level = await prisma.ukLevel.findFirst()
-        const topic = await prisma.topic.create({ data: { title: 'Typed answers', trackId: track.id, ukLevelId: level.id, sortOrder: 999 } })
+        const topic = await prisma.topic.create({ data: { title: 'Number', trackId: track.id, ukLevelId: level.id, sortOrder: 999 } })
         question = await prisma.question.create({
             data: {
                 topicId: topic.id,
@@ -40,7 +48,7 @@ describe('typed answers over the API', () => {
                 options: JSON.stringify(['8.1 cm', '9.0 cm', '7.4 cm']),
                 answer: JSON.stringify(0),
                 explanation: 'Use Pythagoras.',
-                sourceMeta: JSON.stringify({ typed: {} }),
+                sourceMeta: JSON.stringify({ mock: { use: true, tier: 'F', calculator: false }, typed: {} }),
                 isPublished: true,
             },
         })
@@ -49,6 +57,8 @@ describe('typed answers over the API', () => {
     after(async () => {
         await prisma.user.deleteMany({ where: { email } })
         if (question) await prisma.topic.delete({ where: { id: question.topicId } })
+        if (track && wasLive === null) await prisma.track.delete({ where: { id: track.id } })
+        else if (track) await prisma.track.update({ where: { id: track.id }, data: { isLive: wasLive } })
     })
 
     it('sends the words beside the box and never the answer', async () => {
@@ -71,6 +81,35 @@ describe('typed answers over the API', () => {
 
         expect((await submit('typed:8.1', cookies)).body.isCorrect).to.equal(true)
         expect(await saved()).to.equal(1)
+    })
+
+    it('puts the box in a mock without giving the answer away', async () => {
+        const { status, body, text } = await request(app).get(`${API_PREFIX}/public/mocks/gcse-maths-foundation-1`)
+        expect(status).to.equal(200)
+        const sent = body.sections[0].questions.find(({ id }) => id === question.id)
+        expect(sent.typed).to.deep.equal({ before: '', after: 'cm' })
+        expect(text).to.not.match(/"(answer|explanation|sourceMeta|difficulty)"/)
+    })
+
+    it('marks a mock with a reason for a near miss, and still marks choices', async () => {
+        const mark = async (answer) => (await request(app)
+            .post(`${API_PREFIX}/public/practice/tracks/gcse-maths/mark`)
+            .set('Cookie', [csrfCookie]).set('X-CSRF-Token', csrfToken)
+            .send({ answers: [{ questionId: question.id, answer }] })).body.results[question.id]
+
+        expect(await mark('typed: 8.1 ')).to.deep.equal({ isCorrect: true, correctAnswer: '8.1 cm', explanation: 'Use Pythagoras.' })
+        const near = await mark('typed:8.06')
+        expect(near).to.include({ isCorrect: false, correctAnswer: '8.1 cm' })
+        expect(near.note).to.match(/Round your answer/)
+        expect(await mark('typed:9')).to.not.have.property('note')
+        expect(await mark(null)).to.deep.equal({ isCorrect: false, correctAnswer: '8.1 cm', explanation: 'Use Pythagoras.' })
+        expect((await mark('0')).isCorrect).to.equal(true)
+
+        // Changed back to choices while the mock was under way.
+        await prisma.question.update({ where: { id: question.id }, data: { sourceMeta: null } })
+        expect(await mark('typed:8.1')).to.equal(undefined)
+        expect((await mark('0')).isCorrect).to.equal(true)
+        await prisma.question.update({ where: { id: question.id }, data: { sourceMeta: question.sourceMeta } })
     })
 
     it('still marks a picked choice', async () => {

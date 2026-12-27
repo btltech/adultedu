@@ -27,6 +27,10 @@ const reading = {
         questions: [question(1, { texts: [1], skill: 'main point' }), question(2, { texts: [1], skill: 'tone' }), question(3, { texts: [2], skill: 'tone' })],
     }],
 }
+const typed = {
+    ...listed, id: 'typed', track: 'gcse-maths', halfLength: false, answering: 'You type many of the answers.',
+    sections: [{ title: null, minutes: 90, calculator: false, texts: [], questions: [question(1, { typed: { before: '', after: 'cm' } }), question(2, { typed: { before: 'x =', after: '' } }), question(3)] }],
+}
 const chooser = { ...listed, id: 'chooser', halfLength: false, choose: { label: 'Which topics?', min: 1, max: 2, options: ['a', 'b', 'c'].map((id) => ({ id, title: `Topic ${id}` })) } }
 
 const open = (id) => render(<MemoryRouter initialEntries={[`/mock-exams/${id}`]}><Routes><Route path="/mock-exams/:id" element={<MockExam />} /></Routes></MemoryRouter>)
@@ -44,12 +48,12 @@ describe('Timed mock exams', () => {
         window.scrollTo = vi.fn()
         markFails = false
         mocks.api.mockImplementation(async (path) => {
-            if (path === '/public/mocks') return { mocks: [listed, { ...reading, sections: [{ title: null, minutes: 60, questions: 3, calculator: null }] }, chooser] }
+            if (path === '/public/mocks') return { mocks: [listed, { ...reading, sections: [{ title: null, minutes: 60, questions: 3, calculator: null }] }, chooser, { ...typed, sections: [{ title: null, minutes: 90, questions: 3, calculator: false }] }] }
             if (path.endsWith('/mark')) {
                 if (markFails) throw new Error('offline')
                 return { results: Object.fromEntries([1, 2, 3].map((n) => [`q${n}`, { isCorrect: n === 1, correctAnswer: 'one', explanation: `Because ${n}.` }])) }
             }
-            return path.includes('/reading') ? reading : paper
+            return path.includes('/reading') ? reading : path.includes('/typed') ? typed : paper
         })
     })
     afterEach(() => {
@@ -157,6 +161,55 @@ describe('Timed mock exams', () => {
         expect(screen.queryByText('Prompt 3')).toBeNull()
     })
 
+    it('takes typed answers, keeps them, and explains a near miss at the end', async () => {
+        open('typed')
+        expect(await screen.findByText('You type many of the answers.')).toBeInTheDocument()
+        press('Start the mock')
+        const box = await screen.findByLabelText('Type your answer')
+        expect(screen.queryByRole('button', { name: /one/ })).toBeNull()
+        // A stray number key must not pick a hidden choice.
+        fireEvent.keyDown(document.body, { key: '2' })
+        expect(box).toHaveFocus()
+        expect(box).toHaveValue('')
+        fireEvent.change(box, { target: { value: '8.06' } })
+        expect(JSON.parse(storage.getItem('adultedu:mock-in-progress')).answers).toEqual({ q1: 'typed:8.06' })
+        fireEvent.keyDown(box, { key: 'Enter' })
+        expect(await screen.findByText('Prompt 2')).toBeInTheDocument()
+
+        // An emptied box counts as no answer.
+        fireEvent.change(screen.getByLabelText('Type your answer'), { target: { value: '5' } })
+        fireEvent.change(screen.getByLabelText('Type your answer'), { target: { value: '' } })
+        press('Next question')
+        fireEvent.click(screen.getByRole('button', { name: /two/ }))
+        press('Finish mock')
+        expect(screen.getByText(/1 question has no answer yet/)).toBeInTheDocument()
+
+        mocks.api.mockImplementation(async () => ({ results: {
+            q1: { isCorrect: false, correctAnswer: '8.1 cm', explanation: 'Because.', note: 'Round your answer.' },
+            q2: { isCorrect: false, correctAnswer: 'x = 5', explanation: 'Because.' },
+            q3: { isCorrect: true, correctAnswer: 'two', explanation: 'Because.' },
+        } }))
+        press('Finish anyway')
+        expect(await screen.findByText('1 out of 3 right')).toBeInTheDocument()
+        expect(calls('/mark')[0][1].body.answers.map(({ answer }) => answer)).toEqual(['typed:8.06', null, '1'])
+        expect(screen.getByLabelText('Your answer')).toHaveValue('8.06')
+        expect(screen.getByLabelText('Your answer')).toBeDisabled()
+        expect(screen.getByText('8.1 cm')).toBeInTheDocument()
+        expect(screen.getByText('Round your answer.')).toBeInTheDocument()
+        press('Next question')
+        expect(screen.getByText('Not answered')).toBeInTheDocument()
+        expect(screen.getByText('x = 5')).toBeInTheDocument()
+    })
+
+    it('says when what was typed is not a number, but not whether it is right', async () => {
+        await start('typed')
+        const box = await screen.findByLabelText('Type your answer')
+        fireEvent.change(box, { target: { value: 'eight' } })
+        expect(screen.getByText(/Type only a number/)).toBeInTheDocument()
+        fireEvent.change(box, { target: { value: '-3/4 cm' } })
+        expect(screen.queryByText(/Type only a number/)).toBeNull()
+    })
+
     it('asks what the learner is studying when the exam has a choice', async () => {
         open('chooser')
         expect(await screen.findByRole('button', { name: 'Start the mock' })).toBeDisabled()
@@ -171,7 +224,7 @@ describe('Timed mock exams', () => {
         const list = (path) => render(<MemoryRouter initialEntries={[path]}><MockExams /></MemoryRouter>)
         const view = list('/mock-exams')
         expect(await screen.findAllByRole('listitem')).not.toHaveLength(0)
-        expect(screen.getAllByRole('link', { name: /Level 1/ })).toHaveLength(3)
+        expect(screen.getAllByRole('link', { name: /Level 1/ })).toHaveLength(4)
         view.unmount()
         list('/mock-exams?course=functional-skills-english')
         expect(await screen.findByRole('link', { name: 'See every subject' })).toBeInTheDocument()

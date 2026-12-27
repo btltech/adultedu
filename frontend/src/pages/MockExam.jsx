@@ -109,6 +109,7 @@ function StartScreen({ mock, saved, other, starting, error, onStart, onResume })
                         </select>
                     </label>
 
+                    {mock.answering && <p className="mt-6 leading-7 text-dark-200"><strong className="text-dark-50">Answering:</strong> {mock.answering}</p>}
                     {mock.haveReady && <p className="mt-6 leading-7 text-dark-200"><strong className="text-dark-50">Have ready:</strong> {mock.haveReady}</p>}
 
                     {error && (
@@ -360,8 +361,12 @@ function Sitting({ initial, onLeave }) {
 
     const choose = (option) => {
         if (locked || finished) return
-        setAnswers((previous) => ({ ...previous, [question.id]: option }))
-        count(false)
+        setAnswers((previous) => {
+            // An emptied box is a question with no answer.
+            const { [question.id]: _removed, ...others } = previous
+            return option === null ? others : { ...others, [question.id]: option }
+        })
+        if (option !== null) count(false)
     }
 
     const askToFinish = () => (open.length || toCheck.length ? setConfirming(true) : endSection())
@@ -376,13 +381,17 @@ function Sitting({ initial, onLeave }) {
     useEffect(() => {
         if (between) return undefined
         const handleKeyDown = (event) => {
-            if (event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return
+            const box = event.target instanceof HTMLElement && event.target.dataset.typedAnswer !== undefined
+            if (event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName) && !(box && event.key === 'Enter')) return
             if (event.altKey || event.ctrlKey || event.metaKey) return
-            if (/^[1-9]$/.test(event.key)) {
+            if (question.typed && /^[\d.-]$/.test(event.key)) {
+                // Moving to the box before the key is typed puts the character in it.
+                if (!textOnly) questionRef.current?.querySelector('[data-typed-answer]')?.focus()
+            } else if (/^[1-9]$/.test(event.key)) {
                 const option = Number(event.key) - 1
                 // Nothing can be chosen while the text covers the question.
                 if (!textOnly && option < question.options.length) choose(option)
-            } else if (event.key === 'Enter' && !event.repeat && !primary.disabled && enterShouldSubmit(event)) {
+            } else if (event.key === 'Enter' && !event.repeat && !primary.disabled && (box || enterShouldSubmit(event))) {
                 event.preventDefault()
                 primary.run()
             } else if (event.key === 'ArrowRight' && !isLast) {
@@ -458,7 +467,7 @@ function Sitting({ initial, onLeave }) {
                                     )}
                                 </MockQuestion>
                             )}
-                        <p className="mt-4 hidden text-sm text-dark-400 md:block">Keyboard: number keys choose an answer, Enter continues, and the arrow keys change question.</p>
+                        <p className="mt-4 hidden text-sm text-dark-400 md:block">Keyboard: {question.typed ? 'type your answer' : 'number keys choose an answer'}, Enter continues, and the arrow keys change question.</p>
                     </div>
 
                     <aside className="space-y-4">

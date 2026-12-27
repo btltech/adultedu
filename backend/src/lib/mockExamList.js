@@ -37,6 +37,7 @@ const maths = TIERS.flatMap(([tier, name, grades]) => [
     grades,
     halfLength: true,
     sections: [{ minutes: 90, questions: 80, calculator, mix: MATHS[tier] }],
+    answering: 'You type many of the answers yourself, as you would write them in the real exam. The rest give you choices. There are no hints, so round or simplify when the question asks you to.',
     realPaper: 'AQA and Pearson Edexcel set three papers of 90 minutes and 80 marks. Paper 1 is without a calculator. OCR papers have 100 marks, and its middle paper is the one without a calculator. Eduqas sets two longer papers.',
     notTested: 'This mock checks whether you can get to the right answer in the time allowed. The real exam also gives marks for your written working, so practise writing out every step on paper as well.',
     haveReady: calculator
