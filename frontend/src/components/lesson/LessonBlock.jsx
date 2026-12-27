@@ -5,10 +5,10 @@ import { getLessonWidget } from './widgets'
 import CodeExercise from './CodeExercise'
 import ConversationActivity from './ConversationActivity'
 import DigitalTask from './DigitalTask'
-import PythonProgram from './PythonProgram'
+import Program from './Program'
 import SpeakingActivity from './SpeakingActivity'
 import WritingActivity from './WritingActivity'
-import { canRunPython } from '../../lib/python/pythonClient'
+import { languageOf } from '../../lib/languages'
 
 function ImageInferenceActivity({ block, activityId }) {
     const [selected, setSelected] = useState(null)
@@ -167,7 +167,7 @@ export default function LessonBlock({ block, index, lessonId }) {
                 </ul>
             )
         case 'code':
-            if (block.run && canRunPython()) return <PythonProgram key={block.content} code={block.content} />
+            if (block.run && languageOf(block.language).canRun()) return <Program key={block.content} code={block.content} language={block.language} />
             if (block.wrap) return <Passage content={block.content} />
             return (
                 <pre className="mb-6 overflow-x-auto rounded-[1.5rem] border border-dark-800/80 bg-dark-950/95 p-5 text-sm shadow-lg">

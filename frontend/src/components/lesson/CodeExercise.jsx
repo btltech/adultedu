@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { Code2, Lightbulb } from 'lucide-react'
-import PythonProgram from './PythonProgram'
-import { canRunPython } from '../../lib/python/pythonClient'
+import Program from './Program'
+import { languageOf } from '../../lib/languages'
 
-/** A Python task: the learner writes the code, and it is checked in their own browser. */
+/** A coding task: the learner writes the code, and it is checked in their own browser. */
 export default function CodeExercise({ block }) {
     const [hints, setHints] = useState(0)
     const [showAnswer, setShowAnswer] = useState(false)
     const [passed, setPassed] = useState(false)
     const all = Array.isArray(block.hints) ? block.hints : []
     const checks = Array.isArray(block.checks) ? block.checks : []
+    const language = languageOf(block.language)
 
     return (
         <section aria-label={block.title} className="mb-8 rounded-[1.5rem] border border-accent-500/30 bg-accent-500/5 p-5 sm:p-6">
@@ -28,9 +29,9 @@ export default function CodeExercise({ block }) {
                 </div>
             )}
 
-            {canRunPython() && checks.length > 0
-                ? <PythonProgram code={block.starter || ''} checks={checks} onPass={() => setPassed(true)} />
-                : <p className="mb-4 text-sm leading-6 text-dark-300">This browser cannot run Python. You can write the program on your own computer, then compare it with the example answer.</p>}
+            {language.canRun() && checks.length > 0
+                ? <Program code={block.starter || ''} language={block.language} checks={checks} onPass={() => setPassed(true)} />
+                : <p className="mb-4 text-sm leading-6 text-dark-300">This browser cannot run {language.name}. You can write the program on your own computer, then compare it with the example answer.</p>}
 
             {all.slice(0, hints).map((hint, index) => (
                 <p key={hint} className="mb-3 flex items-start gap-2 leading-7 text-dark-200">

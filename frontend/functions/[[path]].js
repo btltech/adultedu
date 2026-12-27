@@ -254,9 +254,9 @@ function rejectPageServedAsFile(pathname, response) {
     })
 }
 
-/** Python's folder is named after its version, so a browser never needs to download it twice. */
-function keepPythonFiles(pathname, response) {
-    if (!pathname.startsWith('/python/') || response.status !== 200) return response
+/** The Python and C++ folders are named after their versions, so a browser never needs to download them twice. */
+function keepLanguageFiles(pathname, response) {
+    if (!/^\/(python|cpp)\//.test(pathname) || response.status !== 200) return response
 
     const kept = new Response(response.body, response)
     kept.headers.set('cache-control', 'public, max-age=31536000, immutable')
@@ -266,7 +266,7 @@ function keepPythonFiles(pathname, response) {
 export async function onRequest(context) {
     if (!shouldRewriteHtml(context.request)) {
         const { pathname } = new URL(context.request.url)
-        return keepPythonFiles(pathname, rejectPageServedAsFile(pathname, await context.next()))
+        return keepLanguageFiles(pathname, rejectPageServedAsFile(pathname, await context.next()))
     }
 
     const url = new URL(context.request.url)
