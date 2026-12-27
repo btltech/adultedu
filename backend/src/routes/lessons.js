@@ -5,7 +5,7 @@ import { optionalAuth } from '../middleware/auth.js'
 import { awardXP, XP_CORRECT_ANSWER } from './gamification.js'
 import { parseSourceMeta, scoreQuestionAnswer, typedSpec } from '../lib/scoring.js'
 import { TYPED_PREFIX } from '../lib/typedAnswers.js'
-import { markWorking, workingSteps } from '../lib/workingMarks.js'
+import { isScience, markWorking, workingSteps } from '../lib/workingMarks.js'
 import { questionPicture } from '../lib/questionPicture.js'
 import {
     attachPublishedQuestionCounts,
@@ -678,7 +678,7 @@ router.post('/practice/submit', optionalAuth, async (req, res, next) => {
 
         const meta = parseSourceMeta(question.sourceMeta)
         const marks = typeof answer === 'string' && answer.startsWith(TYPED_PREFIX)
-            ? markWorking({ steps: workingSteps(meta, question.explanation), working: req.body.working, isCorrect, prompt: question.prompt })
+            ? markWorking({ steps: workingSteps(meta, question.explanation), working: req.body.working, isCorrect, prompt: question.prompt, science: isScience(meta) })
             : null
 
         res.json({
