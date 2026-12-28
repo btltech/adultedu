@@ -31,6 +31,10 @@ router.get('/topics/:id', optionalAuth, async (req, res, next) => {
                         estMinutes: true,
                     },
                 },
+                topicOutcomes: {
+                    orderBy: { outcome: { code: 'asc' } },
+                    select: { outcome: { select: { code: true, description: true } } },
+                },
                 _count: {
                     select: { questions: { where: IN_PRACTICE } },
                 },
@@ -55,6 +59,7 @@ router.get('/topics/:id', optionalAuth, async (req, res, next) => {
             description: topic.description,
             ukLevel: topic.ukLevel.code,
             levels,
+            outcomes: topic.topicOutcomes.map(({ outcome }) => outcome),
             trackId: topic.track.id,
             trackSlug: topic.track.slug,
             trackTitle: topic.track.title,

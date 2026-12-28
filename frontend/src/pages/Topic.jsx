@@ -67,7 +67,7 @@ export default function Topic() {
 
     const hasContent = topic.lessons?.length > 0 || topic.questionCount > 0
     const lessons = topic.lessons || []
-    const outcomes = topicOutcomes(topic.id || id)
+    const outcomes = topic.outcomes?.length ? topic.outcomes.map((outcome) => outcome.description) : topicOutcomes(topic.id || id)
     const totalMinutes = lessons.reduce((sum, lesson) => sum + (lesson.estMinutes || 0), 0)
     const firstLesson = lessons[0]
     const details = [

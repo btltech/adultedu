@@ -3,7 +3,7 @@ import { ConsoleStdout, Fd, File, PreopenDirectory, WASI, WASIProcExit, wasi } f
 
 export const MAX_OUTPUT = 20_000
 const FLAGS = [
-    '-std=c++20', '-O0', '-fno-exceptions', '-fno-color-diagnostics', '-Wall', '-Wno-unused', '-Wno-sign-compare',
+    '-std=c++17', '-O0', '-fno-exceptions', '-fno-color-diagnostics', '-Wall', '-Wno-unused', '-Wno-sign-compare',
     // Reading past the end of a vector or string stops the program, instead of quietly using a wrong value.
     '-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE',
     // The same for a plain array whose size is known.

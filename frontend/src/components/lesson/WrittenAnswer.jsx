@@ -1,45 +1,62 @@
 import { useState } from 'react'
-import { ArrowUp, CheckCircle2, CircleAlert, CircleDashed, PenLine } from 'lucide-react'
+import { PenLine } from 'lucide-react'
 import { countWords } from '../../lib/writingChecks'
 import { draftKey, readDraft, storeDraft } from '../../lib/drafts'
-import { markAnswer, readAnswer } from '../../lib/writtenAnswers'
 import { ExampleAnswer } from './TaskParts'
 
 const SIDES = { for: 'Points that agree', against: 'Points that disagree' }
 
-// Shows how the points in a judgement question divide, without giving them away.
 function groupPoints(points) {
     const all = points.map((point, index) => ({ point, index }))
     if (!points.some(({ side }) => side)) return [{ items: all }]
     return Object.entries(SIDES).map(([side, title]) => ({ title, items: all.filter(({ point }) => point.side === side) }))
 }
 
-/** An exam-style explanation, checked for the ideas a marker looks for. Nothing is sent. */
+// What makes an explanation strong, whichever points are chosen.
+const HABITS = {
+    explain: ['Each point answers this question.', 'I explained why or how for each point, and did not only name it.', 'I used exact facts, such as a name, a date, a place or a figure.'],
+}
+HABITS.judge = [...HABITS.explain, 'I gave both sides.', 'I finished with my own judgement and the reason for it.']
+
+function Tick({ checked, onChange, children }) {
+    return (
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg py-2 leading-7 text-dark-100">
+            <input type="checkbox" checked={checked} onChange={onChange} className="mt-1.5 h-5 w-5 shrink-0 rounded border-dark-600 bg-dark-900 text-primary-500 focus:ring-primary-500" />
+            <span className="min-w-0">{children}</span>
+        </label>
+    )
+}
+
+/**
+ * An explanation that the learner writes and then marks against a list of points.
+ * No part of it is judged by the site. Finding the right words is not a safe test
+ * of an explanation: the same words can say the opposite. Nothing is sent.
+ */
 export default function WrittenAnswer({ block, activityId, lessonId }) {
     const key = draftKey(lessonId, activityId)
     const [text, setText] = useState(() => readDraft(key) || '')
     const [kept, setKept] = useState(() => readDraft(key) !== null)
-    const [result, setResult] = useState(null)
-    const [claimed, setClaimed] = useState(new Set())
+    const [marking, setMarking] = useState(false)
+    const [ticked, setTicked] = useState(new Set())
     const words = countWords(text)
-    const mark = result && markAnswer(block, result, claimed)
-    const levels = !!block.kind && block.kind !== 'points'
+    const habits = HABITS[block.kind] || []
+    const covered = block.points.filter((_, index) => ticked.has(index)).length
 
     function change(event) {
         setText(event.target.value)
-        setResult(null)
+        setMarking(false)
         if (kept) storeDraft(key, event.target.value)
     }
 
-    function check() {
-        setClaimed(new Set())
-        setResult(readAnswer(block, text))
+    function compare() {
+        setTicked(new Set())
+        setMarking(true)
     }
 
-    function claim(index) {
-        const next = new Set(claimed)
-        if (!next.delete(index)) next.add(index)
-        setClaimed(next)
+    function tick(item) {
+        const next = new Set(ticked)
+        if (!next.delete(item)) next.add(item)
+        setTicked(next)
     }
 
     return (
@@ -51,7 +68,8 @@ export default function WrittenAnswer({ block, activityId, lessonId }) {
                     <h3 className="text-lg font-semibold text-dark-50">{block.title}</h3>
                 </div>
             </div>
-            <p id={`written-question-${activityId}`} className="mb-4 whitespace-pre-line leading-7 text-dark-100">{block.prompt} <span className="whitespace-nowrap font-semibold">[{block.marks} marks]</span></p>
+            <p id={`written-question-${activityId}`} className="mb-4 whitespace-pre-line leading-7 text-dark-100">{block.prompt}</p>
+            <p className="mb-4 text-sm leading-6 text-dark-300">{block.note || `This has ${block.points.length} points to cover.`} You mark it yourself.</p>
             <label className="sr-only" htmlFor={`written-answer-${activityId}`}>Your answer</label>
             <textarea
                 id={`written-answer-${activityId}`}
@@ -59,12 +77,20 @@ export default function WrittenAnswer({ block, activityId, lessonId }) {
                 value={text}
                 onChange={change}
                 placeholder="Write in full sentences. Your answer stays on your device and is never sent to us."
-                className={`w-full resize-y rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 leading-7 text-dark-100 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-500/30 ${levels ? 'min-h-64' : 'min-h-44'}`}
+                className={`w-full resize-y rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 leading-7 text-dark-100 outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-500/30 ${block.kind ? 'min-h-64' : 'min-h-44'}`}
             />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                <button type="button" className="btn-primary min-h-11 px-4 py-2 text-sm" disabled={words < 3} onClick={check}>Check my answer</button>
+                <button type="button" className="btn-primary min-h-11 px-4 py-2 text-sm" disabled={words < 3} onClick={compare}>Compare with the points</button>
                 <p className="text-sm text-dark-300">{words} {words === 1 ? 'word' : 'words'}</p>
             </div>
+            {!marking && (
+                <details className="mt-3 text-dark-200">
+                    <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary-300">Need a hint?</summary>
+                    <ul className="list-disc space-y-1 pl-5 leading-7">
+                        {block.points.map(({ say, hint }) => <li key={say}>{hint}</li>)}
+                    </ul>
+                </details>
+            )}
             {key && (
                 <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-6 text-dark-300">
                     <input type="checkbox" checked={kept} onChange={() => setKept(kept ? !storeDraft(key, null) : storeDraft(key, text))} className="mt-1 h-4 w-4 rounded border-dark-600 bg-dark-900 text-primary-500 focus:ring-primary-500" />
@@ -72,68 +98,49 @@ export default function WrittenAnswer({ block, activityId, lessonId }) {
                 </label>
             )}
 
-            {result && (
-                <section aria-label="Your marks" className="mt-5 rounded-2xl border border-dark-600 bg-dark-800/60 p-4">
-                    <p role="status" className="text-lg font-semibold text-dark-50">
-                        {levels
-                            ? (mark.level ? `About Level ${mark.level} of ${mark.levels}: ${mark.range[0] === mark.range[1] ? mark.range[0] : `${mark.range[0]} to ${mark.range[1]}`} out of ${mark.marks}` : `Not at Level 1 yet, out of ${mark.marks}`)
-                            : `About ${mark.score} out of ${mark.marks}`}
-                    </p>
+            {marking && (
+                <section aria-label="Mark your own answer" className="mt-5 rounded-2xl border border-dark-600 bg-dark-800/60 p-4">
+                    <h4 className="text-lg font-semibold text-dark-50">Mark your own answer</h4>
+                    <p className="mt-1 leading-7 text-dark-200">Read your answer again. Tick a point only if you said it and got it the right way round. Different words are fine.</p>
 
-                    {result.warnings.map((say) => (
-                        <p key={say} className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 leading-7 text-dark-100">
-                            <CircleAlert className="mt-1.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
-                            <span><span className="font-semibold">Check this: </span>{say}</span>
-                        </p>
+                    {groupPoints(block.points).map(({ title, items }) => (
+                        <div key={title || 'points'} className="mt-4">
+                            <h5 className="font-semibold text-dark-50">{title || (block.kind ? 'Points you could use' : 'The points')}</h5>
+                            <ul className="mt-1">
+                                {items.map(({ point, index }) => (
+                                    <li key={point.say}>
+                                        <Tick checked={ticked.has(index)} onChange={() => tick(index)}>{point.say}</Tick>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     ))}
-                    {result.lists && <p className="mt-3 leading-7 text-dark-200">Part of your answer reads like a list of words. Put the ideas into sentences so that they can be marked.</p>}
+                    <p role="status" className="mt-2 font-semibold text-dark-50">You ticked {covered} of {block.points.length} points.</p>
+                    {block.kind && <p className="mt-1 leading-7 text-dark-200">You do not need them all, and you may have a good point that is not listed.</p>}
 
-                    {levels && mark.next.length > 0 && (
+                    {habits.length > 0 && (
                         <div className="mt-4">
-                            <h4 className="font-semibold text-dark-50">To move up</h4>
-                            <ul className="mt-1 space-y-1">
-                                {mark.next.map((say) => <li key={say} className="flex items-start gap-2 leading-7 text-dark-200"><ArrowUp className="mt-1.5 h-4 w-4 shrink-0 text-primary-300" aria-hidden="true" /><span>{say}</span></li>)}
+                            <h5 className="font-semibold text-dark-50">How well did you explain it?</h5>
+                            <ul className="mt-1">
+                                {habits.map((say) => <li key={say}><Tick checked={ticked.has(say)} onChange={() => tick(say)}>{say}</Tick></li>)}
                             </ul>
                         </div>
                     )}
 
-                    {groupPoints(block.points).map(({ title, items }) => (
-                        <div key={title || 'ideas'} className="mt-4">
-                            <h4 className="font-semibold text-dark-50">{title || (levels ? 'Points you could use' : 'The ideas that earn marks')}</h4>
-                            <ul className="mt-2 space-y-3">
-                                {items.map(({ point, index }) => {
-                                    const { ok, where, stopped } = result.points[index]
-                                    return (
-                                        <li key={point.say} className="flex items-start gap-2 leading-7 text-dark-100">
-                                            {ok || claimed.has(index) ? <CheckCircle2 className="mt-1.5 h-4 w-4 shrink-0 text-accent-400" aria-hidden="true" /> : <CircleDashed className="mt-1.5 h-4 w-4 shrink-0 text-dark-400" aria-hidden="true" />}
-                                            <div className="min-w-0">
-                                                {ok ? (
-                                                    <>
-                                                        <p><span className="sr-only">Found: </span>{point.say}</p>
-                                                        <p className="text-sm leading-6 text-dark-300">You wrote: “{where}”</p>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <p><span className="sr-only">Not found: </span>{stopped ? 'You are close, but another part of your answer says the opposite. ' : ''}{point.hint}</p>
-                                                        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-dark-300">
-                                                            <input type="checkbox" checked={claimed.has(index)} onChange={() => claim(index)} className="h-4 w-4 shrink-0 rounded border-dark-600 bg-dark-900 text-primary-500 focus:ring-primary-500" />
-                                                            <span>I have answered this in other words</span>
-                                                        </label>
-                                                    </>
-                                                )}
-                                            </div>
-                                        </li>
-                                    )
-                                })}
+                    {block.watch?.length > 0 && (
+                        <div className="mt-4">
+                            <h5 className="font-semibold text-dark-50">Did you get these right?</h5>
+                            <ul className="mt-1 list-disc space-y-1 pl-5 leading-7 text-dark-200">
+                                {block.watch.map((say) => <li key={say}>{say}</li>)}
                             </ul>
                         </div>
-                    ))}
+                    )}
                     <p className="mt-4 border-t border-dark-700 pt-3 text-sm leading-6 text-dark-300">
-                        This looks for ideas in your sentences. It can miss a good point put in an unusual way, and it cannot tell how well you argue{levels ? '. You do not need every point to do well' : ''}. It is a guide for practice, not an exam board’s mark.
+                        This is your own check, not a mark. A computer cannot judge an explanation fairly, so we do not give a score. If you can, ask a teacher to read your answer too.
                     </p>
                 </section>
             )}
-            <ExampleAnswer model={block.model} ready={!!result} />
+            <ExampleAnswer model={block.model} ready={marking} />
         </section>
     )
 }

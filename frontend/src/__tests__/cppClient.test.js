@@ -70,6 +70,50 @@ describe('cppClient', () => {
         expect(compilers()[0].sent).toHaveLength(1)
     })
 
+    it('ends a compiler that has gone quiet, but not one that is still downloading', async () => {
+        const run = client.runCpp({ code: 'a' })
+        for (let percent = 10; percent < 100; percent += 10) {
+            vi.advanceTimersByTime(client.START_LIMIT_MS - 1)
+            compilers()[0].emit({ type: 'progress', percent })
+        }
+        expect(compilers()[0].ended).toBe(false)
+        vi.advanceTimersByTime(client.START_LIMIT_MS)
+        expect(await run).toBe('slow-start')
+        expect(compilers()[0].ended).toBe(true)
+        client.runCpp({ code: 'a' })
+        expect(compilers()).toHaveLength(2)
+    })
+
+    it('ends a compiler that is stuck on a program', async () => {
+        const run = client.runCpp({ code: 'a' })
+        compilers()[0].emit({ type: 'started', id: compilers()[0].sent[0].id })
+        vi.advanceTimersByTime(client.BUILD_LIMIT_MS)
+        expect(await run).toBe('slow-build')
+        expect(compilers()[0].ended).toBe(true)
+    })
+
+    it('ends the compiler when a learner presses Stop before the program runs, and not after', async () => {
+        const building = client.runCpp({ code: 'a' })
+        client.stopCpp()
+        expect(await building).toBe('stopped')
+        expect(compilers()[0].ended).toBe(true)
+
+        const running = client.runCpp({ code: 'b' })
+        compilers()[1].emit({ type: 'built', id: compilers()[1].sent[0].id, built: BUILT })
+        client.stopCpp()
+        expect(await running).toBe('stopped')
+        expect(programs()[0].ended).toBe(true)
+        expect(compilers()[1].ended).toBe(false)
+    })
+
+    it('gives up on a program that never starts', async () => {
+        const run = client.runCpp({ code: 'a' })
+        build()
+        vi.advanceTimersByTime(client.BUILD_LIMIT_MS)
+        expect(await run).toBe('slow-start')
+        expect(compilers()[0].ended).toBe(false)
+    })
+
     it('can try again after the compiler failed to download', async () => {
         const run = client.runCpp({ code: 'a' })
         compilers()[0].emit({ type: 'failed' })

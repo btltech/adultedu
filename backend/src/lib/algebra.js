@@ -417,6 +417,13 @@ export function isSameShape(a, b, { countTerms = true, countNumbers = false } = 
     return (!countTerms || a.terms === b.terms) && matched(a.brackets, b.brackets) && matched(b.brackets, a.brackets)
 }
 
+/** Whether two equations have the same two sides, laid out the same way. It tells xy − x = 2y + 5 from y(x − 2) = x + 5. */
+export function isLaidOutAs(a, b, layout = { countTerms: false }) {
+    const plain = (side) => !side.names.size
+    const fits = (one, other) => (plain(one) && plain(other) ? isSameNumbers(one, other) : alike(one, other) && isSameShape(one, other, layout))
+    return (fits(a.left, b.left) && fits(a.right, b.right)) || (fits(a.left, b.right) && fits(a.right, b.left))
+}
+
 /** An equation as one side, so its layout can be compared. */
 export const wholeOf = ({ left, right }) => ({
     names: new Set([...left.names, ...right.names]), functions: new Set([...left.functions, ...right.functions]),
@@ -427,18 +434,21 @@ export const wholeOf = ({ left, right }) => ({
  * Whether a side is made of exactly these terms, each multiplied by some
  * number. 5x² − 7x has the form of x² and x, and 5x² − 7 does not.
  */
-export function hasForm(side, terms) {
-    if (side.tuple || side.integral) return false
+export const hasForm = (side, terms) => amountsOf(side, terms) !== null
+
+/** The number in front of each term, or null when the side does not have that form. */
+export function amountsOf(side, terms) {
+    if (side.tuple || side.integral) return null
     const names = sorted(side.names, ...terms.map((term) => term.names))
     const rows = spots(names).map((env) => [...terms.map((term) => term.work(env)), side.work(env)]).filter((row) => row.every(Number.isFinite))
     const count = terms.length
-    if (rows.length < count + 3) return false
+    if (rows.length < count + 3) return null
     const grid = Array.from({ length: count }, (_, i) => Array.from({ length: count + 1 }, (__, j) => rows.reduce((total, row) => total + row[i] * row[j], 0)))
     for (let i = 0; i < count; i += 1) {
         let best = i
         for (let j = i + 1; j < count; j += 1) if (Math.abs(grid[j][i]) > Math.abs(grid[best][i])) best = j
         ;[grid[i], grid[best]] = [grid[best], grid[i]]
-        if (Math.abs(grid[i][i]) < 1e-12) return false
+        if (Math.abs(grid[i][i]) < 1e-12) return null
         for (let j = 0; j < count; j += 1) {
             if (j === i) continue
             const by = grid[j][i] / grid[i][i]
@@ -446,8 +456,8 @@ export function hasForm(side, terms) {
         }
     }
     const amounts = grid.map((row, i) => row[count] / row[i])
-    if (amounts.some((amount) => Math.abs(amount) < 1e-6)) return false
-    return rows.every((row) => near(row.slice(0, count).reduce((total, value, i) => total + value * amounts[i], 0), row[count], 1e-6))
+    if (amounts.some((amount) => Math.abs(amount) < 1e-6)) return null
+    return rows.every((row) => near(row.slice(0, count).reduce((total, value, i) => total + value * amounts[i], 0), row[count], 1e-6)) ? amounts : null
 }
 
 const isJoin = (token) => token === '+' || token === '-'
