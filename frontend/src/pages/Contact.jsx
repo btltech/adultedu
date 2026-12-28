@@ -1,5 +1,6 @@
 import { Mail, MessageSquare } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import CompanyDetails from '../components/CompanyDetails'
 
 const GENERAL_EMAIL = 'hello@adult-edu.org'
 const PRIVACY_EMAIL = 'privacy@adult-edu.org'
@@ -59,6 +60,11 @@ export default function Contact() {
                         <a href={`mailto:${GENERAL_EMAIL}`} className="text-primary-400 hover:text-primary-300">{GENERAL_EMAIL}</a> with
                         a brief description of your organisation and what you are looking for.
                     </p>
+                </div>
+
+                <div className="progress-panel mt-5">
+                    <h2 className="mb-3 text-base font-semibold text-dark-100">Who runs AdultEdu</h2>
+                    <CompanyDetails email={GENERAL_EMAIL} />
                 </div>
 
                 <div className="mt-10 pt-8 border-t border-dark-800/50 flex flex-col sm:flex-row gap-4 text-sm text-dark-400">

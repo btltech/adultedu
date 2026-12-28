@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import CompanyDetails from '../components/CompanyDetails'
+import { OPERATOR } from '../lib/operator'
 
-const LAST_UPDATED = '23 December 2026'
+const LAST_UPDATED = '28 December 2026'
 const CONTACT_EMAIL = 'privacy@adult-edu.org'
 
 function Section({ title, children }) {
@@ -30,10 +32,11 @@ export default function PrivacyPolicy() {
 
                 <Section title="1. Who we are">
                     <p>
-                        AdultEdu operates the platform at adult-edu.org. We are an independent learning platform
-                        supporting adult learners across the UK. For data protection purposes, AdultEdu is the data
-                        controller for the personal data described in this policy.
+                        {OPERATOR.name} runs AdultEdu, the learning platform at adult-edu.org. For data protection
+                        purposes, {OPERATOR.name} is the data controller for the personal data described in this policy.
+                        In this policy, &ldquo;AdultEdu&rdquo; and &ldquo;we&rdquo; mean {OPERATOR.name}.
                     </p>
+                    <CompanyDetails email={CONTACT_EMAIL} />
                     <p>
                         You can contact us about data matters at{' '}
                         <a href={`mailto:${CONTACT_EMAIL}`} className="text-primary-400 hover:text-primary-300">
