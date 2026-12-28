@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { BookOpenCheck, BriefcaseBusiness, Code2, GraduationCap, ShieldCheck, Users } from 'lucide-react'
+import CompanyDetails from '../components/CompanyDetails'
 
 export default function About() {
     return (
@@ -94,6 +95,14 @@ export default function About() {
                                 </div>
                             </div>
                         ))}
+                    </div>
+                </section>
+
+                {/* Company */}
+                <section className="mb-10">
+                    <h2 className="text-xl font-semibold text-dark-50 mb-4">Who runs AdultEdu</h2>
+                    <div className="progress-panel">
+                        <CompanyDetails email="hello@adult-edu.org" />
                     </div>
                 </section>
 

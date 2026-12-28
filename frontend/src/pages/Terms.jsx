@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import CompanyDetails from '../components/CompanyDetails'
+import { OPERATOR } from '../lib/operator'
 
-const LAST_UPDATED = '12 April 2026'
+const LAST_UPDATED = '28 December 2026'
 
 function Section({ title, children }) {
     return (
@@ -27,6 +29,11 @@ export default function Terms() {
                 </div>
 
                 <Section title="1. About AdultEdu">
+                    <p>
+                        AdultEdu is run by {OPERATOR.name}. In these Terms, &ldquo;AdultEdu&rdquo;, &ldquo;we&rdquo;,
+                        &ldquo;us&rdquo; and &ldquo;our&rdquo; mean {OPERATOR.name}.
+                    </p>
+                    <CompanyDetails email="hello@adult-edu.org" />
                     <p>
                         AdultEdu is an independent online learning platform at adult-edu.org, designed to support adult
                         learners across the UK with structured courses, guided practice, and progress tracking. The platform

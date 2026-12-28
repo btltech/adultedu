@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { OPERATOR } from '../lib/operator'
 
 export default function Footer() {
     const currentYear = new Date().getFullYear()
@@ -57,7 +58,7 @@ export default function Footer() {
 
                 <div className="pt-8 border-t border-dark-800/50 flex flex-col sm:flex-row justify-between items-center gap-4">
                     <p className="text-dark-500 text-xs">
-                        © {currentYear} AdultEdu. All rights reserved.
+                        © {currentYear} AdultEdu. Run by {OPERATOR.name}, company number {OPERATOR.number}.
                     </p>
                     <p className="text-dark-500 text-xs text-center sm:text-right max-w-lg">
                         Independent platform aligned to UK frameworks. Not affiliated with exam boards.
