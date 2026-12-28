@@ -19,10 +19,12 @@ const FIELDS = {
         ['model.text', 'text', 'Example answer'],
         ['model.notes', 'lines', 'Why the example works, one point per line'],
     ],
-    // The words the marker looks for are left out: changing them needs a test.
+    // The points and hints are left out: they come in pairs, and this form cannot keep them together.
     written_answer: [
         ['title', 'text', 'Question title'],
         ['prompt', 'text', 'Question'],
+        ['note', 'text', 'Note under the question'],
+        ['watch', 'lines', 'Things to get right, one per line'],
         ['model.text', 'text', 'Example answer'],
         ['model.notes', 'lines', 'Why the example works, one point per line'],
     ],

@@ -60,6 +60,15 @@ export default function About() {
                     </div>
                 </section>
 
+                <section className="mb-10">
+                    <h2 className="text-xl font-semibold text-dark-50 mb-4">How we check them</h2>
+                    <div className="progress-panel space-y-3 text-sm leading-7 text-dark-300">
+                        <p>We use automated tools to help write and check our lessons. We compare facts with official sources, such as exam board specifications, GOV.UK and the NHS. We work maths answers out a second time, build and run the example programs, and compare quotations with the full text when it is free to read.</p>
+                        <p>These checks have limits. They can miss a mistake, and they cannot tell how well a lesson works for a real class. We are asking teachers to review our courses, but most lessons have not yet been checked by a qualified teacher. We do not claim that they have.</p>
+                        <p>Some answers cannot be marked fairly by a computer. When you write an explanation or an essay, we show you what a good answer covers and you mark your own work. That is practice, not an exam mark.</p>
+                    </div>
+                </section>
+
                 {/* Tracks */}
                 <section className="mb-10">
                     <h2 className="text-xl font-semibold text-dark-50 mb-4">What we cover</h2>

@@ -49,6 +49,8 @@ const LANGUAGES = {
             mistake: 'The program was not built. Read the first message, fix that line, then try again.',
             'no-exceptions': 'This page cannot run try, throw and catch. Build this program on your own computer.',
             'no-threads': 'This page cannot run threads. Build this program on your own computer.',
+            'slow-start': 'The C++ compiler took too long to start, so it was stopped. Check your connection, then press Run again.',
+            'slow-build': 'Building the program took too long, so it was stopped. Press Run again. If it happens twice, try a smaller program, or a computer in place of a phone.',
             failed: 'The C++ compiler could not start. Check your connection, then press Run again. It needs an up-to-date browser and some free memory, so a computer may work better than an older phone.',
         },
     },

@@ -232,6 +232,7 @@ router.get('/tracks/:slug', optionalAuth, async (req, res, next) => {
                     include: {
                         ukLevel: true,
                         topicOutcomes: {
+                            orderBy: { outcome: { code: 'asc' } },
                             include: {
                                 outcome: true
                             }

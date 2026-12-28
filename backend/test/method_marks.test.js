@@ -117,3 +117,38 @@ describe('a step worth the same as the answer', () => {
         for (const working of ['4(4x-1)-1', '16x - 5', 'ff(x) = 16x - 5']) expect(attempt('4(4x − 1) − 1 = 16x − 5', 'x = 2', working), working).to.equal(2)
     })
 })
+
+describe('one piece of evidence, one mark', () => {
+    const marks = (method, working, extra = {}) => markMethod({ method, working, isCorrect: false, prompt: 'Find the answer.', answer: 'x = 99', ...extra }).steps.map((step) => (step.seen ? 1 : 0)).join('')
+    const expand = { routes: [[
+        { mark: 'M', why: 'Multiply out', show: '9x² + 12x + 4 − 5' },
+        { mark: 'A', why: 'Collect terms', show: '9x² + 12x − 1' },
+    ]] }
+
+    it('does not count one expansion as two steps', () => {
+        expect(marks(expand, '9x^2 + 12x + 4 - 5')).to.equal('10')
+        expect(marks(expand, '9x² + 6x + 6x + 4 − 5')).to.equal('10')
+        expect(marks(expand, '9x^2 + 12x + 4 - 5\n9x^2 + 12x - 1')).to.equal('11')
+    })
+    it('gives nothing for an expression that has nothing to do with the question', () => {
+        const proof = { routes: [[
+            { mark: 'M', why: 'Square', show: '4n² + 4n + 1' },
+            { mark: 'M', why: 'Take out 4', show: '4(n² + n) + 1' },
+        ]] }
+        for (const working of ['n² + 5n + 7', '4n', 'n² + n', '4 + 1', 'x² + 4x + 1']) expect(marks(proof, working), working).to.equal('00')
+    })
+    it('does not take clearing a fraction for collecting terms', () => {
+        const inverse = { routes: [[
+            { mark: 'M', why: 'Clear the fraction', show: 'y(x − 2) = x + 5', accept: ['x(y − 2) = y + 5'] },
+            { mark: 'M', why: 'Collect the terms', show: 'xy − x = 2y + 5', accept: ['xy − y = 2x + 5', 'x(y − 1) = 2y + 5', 'y(x − 1) = 2x + 5'] },
+        ]] }
+        expect(marks(inverse, 'y(x − 2) = x + 5')).to.equal('10')
+        expect(marks(inverse, 'y(x − 2) = x + 5\nxy − x = 2y + 5')).to.equal('11')
+        expect(marks(inverse, 'y(x − 2) = x + 5\nx(y − 1) = 2y + 5')).to.equal('11')
+        expect(marks(inverse, 'x(y − 2) = y + 5\ny(x − 1) = 2x + 5')).to.equal('11')
+    })
+    it('still accepts a shorter method that is right', () => {
+        // Going straight to the tidy line shows that the brackets were multiplied out.
+        expect(marks(expand, '9x² + 12x − 1')).to.equal('11')
+    })
+})

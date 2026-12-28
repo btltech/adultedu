@@ -8,10 +8,15 @@
  *   ]] }
  *
  * M is for a right method. `form` gives it to a line of the right shape even
- * when a number in it is wrong. A is for accuracy, so the line must be right.
+ * when one number in it is wrong. A is for accuracy, so the line must be right.
  * `accept` lists other ways to write a step, and each route is another method.
+ *
+ * Each mark needs its own evidence. When an earlier step would also pass for a
+ * later one, because it is the same equation before the work is done, the later
+ * step has to be laid out the way it is shown. A later step can still show an
+ * earlier one that the learner did in their head.
  */
-import { hasForm, isSame, isSameRelation, isSameShape, lettersIn, readAlgebra, wholeOf } from './algebra.js'
+import { amountsOf, isLaidOutAs, isSame, isSameRelation, isSameShape, lettersIn, readAlgebra, wholeOf } from './algebra.js'
 
 const MAX_LENGTH = 2000
 // "1 x 24 + 0" is still only 24.
@@ -51,11 +56,11 @@ function readRoutes(method, answer) {
     const options = { letters: `${method.letters || ''}${lettersIn(answer, ...texts)}`, degrees: !!method.degrees }
     return {
         options,
-        routes: method.routes.map((route) => route.map((step) => ({
-            ...step,
-            targets: readTargets(step, options),
-            terms: (step.form || []).map((term) => readAlgebra(term, options).expressions[0]),
-        }))),
+        routes: method.routes.map((route) => route.map((step) => {
+            const targets = readTargets(step, options)
+            const terms = (step.form || []).map((term) => readAlgebra(term, options).expressions[0])
+            return { ...step, targets, terms, amounts: terms.length ? targets.expressions.map((side) => amountsOf(side, terms)).filter(Boolean) : [] }
+        })),
     }
 }
 
@@ -69,8 +74,8 @@ export function methodOf(meta, explanation) {
     return sound && method.routes[0].every(({ show }) => String(explanation || '').includes(show)) ? method : null
 }
 
-export function markMethod({ method, working, isCorrect, prompt = '', answer = '' }) {
-    const { options, routes } = readRoutes(method, answer)
+/** Reads working once, and says what in it shows a step. */
+function readWorking(working, { options, prompt, answer }) {
     const asked = readAlgebra(prompt, options)
     const final = readAlgebra(answer, options)
     const givenNumbers = asked.expressions.filter(isNumber).map(valueOf)
@@ -96,24 +101,58 @@ export function markMethod({ method, working, isCorrect, prompt = '', answer = '
     // A step inside a longer line counts, but not when it is only a part of the question or the answer.
     const givenPieces = [...asked.pieces, ...final.pieces]
     const pieces = shown.pieces.filter((side) => !isNumber(side) && !isName(side) && !givenPieces.some((each) => parts(each.text) === parts(side.text)))
-    const isPart = (target) => {
+    const isPart = (target, layout) => {
         const rewrites = isGiven(target) || givenPieces.some((each) => isSame(each, target))
-        return pieces.some((side) => isSame(target, side) && (!rewrites || (!isCopied(side) && isSameShape(target, side, { countNumbers: true }))))
+        return pieces.some((side) => isSame(target, side) && (!layout || isSameShape(target, side, layout))
+            && (!rewrites || (!isCopied(side) && isSameShape(target, side, { countNumbers: true }))))
     }
-    const isSeen = ({ targets, terms, form }) => (
-        targets.expressions.some(isPart)
+    const isSeen = ({ targets }, layout = null) => (
+        targets.expressions.some((target) => isPart(target, layout))
         || targets.expressions.some((target) => {
             const rewrites = isGiven(target)
-            return expressions.some((side) => isSame(target, side) && (!rewrites || (!isCopied(side) && isSameShape(target, side))))
+            return expressions.some((side) => isSame(target, side) && (!layout || isSameShape(target, side, layout)) && (!rewrites || (!isCopied(side) && isSameShape(target, side))))
         })
         || targets.relations.some((target) => {
             const rewrites = given.relations.some((each) => isSameRelation(each, target))
-            return relations.some((relation) => isSameRelation(target, relation)
+            return relations.some((relation) => isSameRelation(target, relation) && (!layout || isLaidOutAs(target, relation, layout))
                 && (!rewrites || (!isCopied(wholeOf(relation)) && isSameShape(wholeOf(target), wholeOf(relation), { countTerms: false }))))
         })
-        || (!!form && expressions.some((side) => hasForm(side, terms) && !isGiven(side)))
     )
-    const marked = routes.map((route) => route.map((step) => ({ mark: step.mark || 'M', why: step.why, show: step.show, seen: isSeen(step) })))
+    // A slip: the right terms, with one of the numbers in front of them wrong.
+    const slips = ({ terms, amounts }) => (terms.length ? expressions.filter((side) => {
+        const own = !isGiven(side) && amountsOf(side, terms)
+        return own && (terms.length === 1 || amounts.some((right) => right.filter((amount, at) => !near(amount, own[at], 1e-6)).length <= 1))
+    }) : [])
+    return { isSeen, slips }
+}
+
+function markRoute(route, work, readAs) {
+    // How closely a line must follow the layout of each step, so that an earlier step does not pass for it
+    // before the work is done. Counting the terms tells 9x² + 12x + 4 − 5 from 9x² + 12x − 1.
+    const layouts = route.map((step, at) => {
+        const earlier = route.slice(0, at).filter(({ show }) => show !== step.show).map(({ show }) => readAs(show))
+        const passes = (layout) => earlier.some((line) => line.isSeen(step, layout))
+        if (!passes(null)) return null
+        return { countTerms: passes({ countTerms: false }) }
+    })
+    const seen = route.map((step, at) => work.isSeen(step, layouts[at]))
+    // A line with a slip in it can show one step only, and not one that another step is right about.
+    const used = route.flatMap((step, at) => (seen[at] ? step.targets.expressions : []))
+    route.forEach((step, at) => {
+        if (seen[at]) return
+        const slip = work.slips(step).find((side) => !used.some((each) => isSame(each, side)))
+        if (!slip) return
+        seen[at] = true
+        used.push(slip)
+    })
+    return route.map((step, at) => ({ mark: step.mark || 'M', why: step.why, show: step.show, seen: seen[at] }))
+}
+
+export function markMethod({ method, working, isCorrect, prompt = '', answer = '' }) {
+    const { options, routes } = readRoutes(method, answer)
+    const readAs = (text) => readWorking(text, { options, prompt, answer })
+    const work = readAs(working)
+    const marked = routes.map((route) => markRoute(route, work, readAs))
     const count = (route) => route.filter(({ seen }) => seen).length
     const best = marked.reduce((top, route) => (count(route) > count(top) ? route : top))
     return {

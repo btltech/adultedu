@@ -3,6 +3,9 @@
 import { notHere, showMessages } from './build'
 
 export const TIME_LIMIT_MS = 10_000
+// Before the program itself runs. The first is for silence, so a slow download that is still moving goes on.
+export const START_LIMIT_MS = 90_000
+export const BUILD_LIMIT_MS = 60_000
 
 let compiler = null
 let current = null
@@ -26,8 +29,20 @@ function finish(result) {
     run.resolve(result)
 }
 
+/** Ends the wait, and a compiler that is stuck, when nothing has happened for this long. */
+function waitFor(limit, result) {
+    const run = current
+    clearTimeout(run.timer)
+    run.timer = setTimeout(() => {
+        if (current !== run) return
+        if (!run.program) endCompiler()
+        finish(result)
+    }, limit)
+}
+
 function runBuilt(built) {
     const run = current
+    clearTimeout(run.timer)
     if (!run.checks && built.errors.length) {
         run.onOutput(`${showMessages(built.errors)}\n`)
         finish('mistake')
@@ -40,10 +55,11 @@ function runBuilt(built) {
         if (current !== run) return
         if (data.type === 'started') {
             run.onStart()
-            run.timer = setTimeout(() => finish('too-long'), TIME_LIMIT_MS)
+            waitFor(TIME_LIMIT_MS, 'too-long')
         } else if (data.type === 'output') run.onOutput(data.text)
         else if (data.type === 'finished') finish(data.result)
     }
+    waitFor(BUILD_LIMIT_MS, 'slow-start')
     run.program.postMessage({ id: run.id, built, code: run.code, answers: run.answers, ended: run.ended, seed: run.seed, checks: run.checks })
 }
 
@@ -51,18 +67,26 @@ function hearCompiler({ data }) {
     if (data.type === 'failed') {
         endCompiler()
         finish('failed')
-    } else if (data.type === 'progress') current?.onProgress(data.percent)
-    else if (!current || data.id !== current.id) return
-    else if (data.type === 'started') current.onBuild()
+    } else if (!current) return
+    else if (data.type === 'progress') {
+        waitFor(START_LIMIT_MS, 'slow-start')
+        current.onProgress(data.percent)
+    } else if (data.id !== current.id) return
+    else if (data.type === 'started') {
+        waitFor(BUILD_LIMIT_MS, 'slow-build')
+        current.onBuild()
+    }
     else if (data.type === 'built') {
         if (!current.checks) last = { code: current.code, built: data.built }
         try { runBuilt(data.built) } catch { finish('failed') }
     }
 }
 
-/** Ends the program that is running, or stops waiting for one that is being built. */
+/** Ends the program that is running. If it is still being built, that ends the compiler, which may be stuck. */
 export function stopCpp() {
-    if (current) finish('stopped')
+    if (!current) return
+    if (!current.program) endCompiler()
+    finish('stopped')
 }
 
 /**
@@ -70,7 +94,8 @@ export function stopCpp() {
  * `seed` keeps chance the same when a program carries on after an answer.
  * With `checks`, resolves to a list of results, one for each check.
  * Otherwise resolves to 'done', 'asking', 'error', 'mistake' (it could not be built), 'too-much',
- * 'too-long', 'stopped', 'no-exceptions', 'no-threads' or 'failed' (the compiler did not start).
+ * 'too-long', 'stopped', 'no-exceptions', 'no-threads', 'slow-start' or 'slow-build' (no word for too
+ * long before the program ran) or 'failed' (the compiler did not start).
  */
 export function runCpp({ code, answers = [], ended = false, seed = 0, checks = null, onProgress = () => {}, onBuild = () => {}, onStart = () => {}, onOutput = () => {}, onNote = () => {} }) {
     stopCpp()
@@ -86,6 +111,7 @@ export function runCpp({ code, answers = [], ended = false, seed = 0, checks = n
                 compiler.onmessage = hearCompiler
                 compiler.onerror = () => hearCompiler({ data: { type: 'failed' } })
             }
+            waitFor(START_LIMIT_MS, 'slow-start')
             compiler.postMessage({ id, code, checks })
         } catch {
             hearCompiler({ data: { type: 'failed' } })
