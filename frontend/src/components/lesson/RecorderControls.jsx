@@ -1,8 +1,9 @@
 import { Mic, Square, Trash2 } from 'lucide-react'
+import SaidWords from './SaidWords'
 
-/** Record, stop, play back and delete, for useRecorder. */
+/** Record, stop, play back, see the words and delete, for useRecorder. */
 export default function RecorderControls({ recorder, label = 'Record practice', onRemove }) {
-    const { status, url, error, start, stop, remove } = recorder
+    const { status, url, recording, error, start, stop, remove } = recorder
     return (
         <>
             <div className="flex flex-wrap gap-3">
@@ -19,6 +20,7 @@ export default function RecorderControls({ recorder, label = 'Record practice', 
                     <button type="button" className="btn-secondary min-h-11 px-3 py-2 text-sm" onClick={() => { remove(); onRemove?.() }}><Trash2 className="mr-2 h-4 w-4" aria-hidden="true" />Delete</button>
                 </div>
             )}
+            {recording && status === 'idle' && <SaidWords key={url} recording={recording} />}
         </>
     )
 }
