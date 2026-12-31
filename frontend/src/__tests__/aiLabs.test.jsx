@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import LessonBlock from '../components/lesson/LessonBlock'
 
 const press = (name) => fireEvent.click(screen.getByRole('button', { name }))
@@ -19,13 +19,13 @@ describe('Automation lab', () => {
             { id: 'new', title: 'Sent today', run: false, why: 'There is still time to pay.' },
         ],
     }
-    const pick = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
+    const pick = (part, option) => fireEvent.click(within(screen.getByRole('group', { name: part })).getByLabelText(option))
 
     it('needs every part, then shows which examples went wrong', () => {
         show(block)
         const test = screen.getByRole('button', { name: 'Test it on 3 examples' })
         expect(test.disabled).toBe(true)
-        pick('When this happens', 'late'); pick('Only if', 'any'); pick('Do this', 'draft')
+        pick('When this happens', 'An invoice is 7 days late'); pick('Only if', 'Always'); pick('Do this', 'Make a draft for me')
         fireEvent.click(test)
         expect(screen.getByRole('status')).toHaveTextContent('2 of 3 examples did what they should.')
         expect(screen.getByText(/Your automation ran\. That is wrong\. This person has paid\./)).toBeTruthy()
@@ -33,12 +33,12 @@ describe('Automation lab', () => {
 
     it('does not pass a rule that is right but unsafe, and clears the result after a change', () => {
         show(block)
-        pick('When this happens', 'late'); pick('Only if', 'unpaid'); pick('Do this', 'send')
+        pick('When this happens', 'An invoice is 7 days late'); pick('Only if', 'It is still unpaid'); pick('Do this', 'Send it now')
         press('Test it on 3 examples')
         expect(screen.getByRole('status')).toHaveTextContent('there is a safety problem to fix')
         expect(screen.getByText(/Read the first few yourself/)).toBeTruthy()
         expect(screen.queryByText('Now watch it for a week.')).toBeNull()
-        pick('Do this', 'draft')
+        pick('Do this', 'Make a draft for me')
         expect(screen.getByRole('status')).toBeEmptyDOMElement()
         press('Test it on 3 examples')
         expect(screen.getByRole('status')).toHaveTextContent('It works. All 3 examples')
@@ -47,7 +47,7 @@ describe('Automation lab', () => {
 
     it('says that nothing happened when a rule misses a case it should have run for', () => {
         show(block)
-        pick('When this happens', 'new'); pick('Only if', 'any'); pick('Do this', 'draft')
+        pick('When this happens', 'An invoice is sent'); pick('Only if', 'Always'); pick('Do this', 'Make a draft for me')
         press('Test it on 3 examples')
         expect(screen.getByText(/Your automation did nothing\. That is wrong\. This person needs a reminder\./)).toBeTruthy()
     })

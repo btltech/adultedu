@@ -35,20 +35,19 @@ export default function AutomationLab({ block = {} }) {
             {block.intro && <p className="mt-1 leading-7 text-dark-300">{block.intro}</p>}
             {block.goal && <p className="mt-3 leading-7 text-dark-100"><strong>Your goal:</strong> {block.goal}</p>}
 
-            <div className="mt-4 space-y-4">
+            <div className="mt-4 space-y-5">
                 {parts.map((part) => (
-                    <div key={part.key}>
-                        <label htmlFor={`${id}-${part.key}`} className="block font-semibold text-dark-50">{part.label}</label>
-                        <select
-                            id={`${id}-${part.key}`}
-                            value={picks[part.key] || ''}
-                            onChange={(event) => pick(part.key, event.target.value)}
-                            className="mt-1 min-h-11 w-full rounded-xl border border-dark-700 bg-dark-950 px-3 py-2 text-dark-50"
-                        >
-                            <option value="" disabled>Choose one</option>
-                            {part.options.map((option) => <option key={option.id} value={option.id}>{option.text}</option>)}
-                        </select>
-                    </div>
+                    <fieldset key={part.key}>
+                        <legend className="font-semibold text-dark-50">{part.label}</legend>
+                        <div className="mt-2 grid gap-2">
+                            {part.options.map((option) => (
+                                <label key={option.id} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border px-4 py-2 leading-6 ${picks[part.key] === option.id ? 'border-primary-400 bg-primary-500/20 text-dark-50' : 'border-dark-700 text-dark-200'}`}>
+                                    <input type="radio" name={`${id}-${part.key}`} className="shrink-0" checked={picks[part.key] === option.id} onChange={() => pick(part.key, option.id)} />
+                                    {option.text}
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
                 ))}
             </div>
 
