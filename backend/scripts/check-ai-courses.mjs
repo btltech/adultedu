@@ -16,7 +16,7 @@ const CLAIMS = /(government|DfE|GOV\.UK)[- ](approved|endorsed|accredited|backed
 let session
 async function python() {
     if (session) return session
-    const { loadPyodide } = await import(pathToFileURL(createRequire(path.join(frontend, 'package.json')).resolve('pyodide')))
+    const { loadPyodide } = await import(pathToFileURL(createRequire(path.join(frontend, 'package.json')).resolve('pyodide/pyodide.mjs')))
     const { createSession } = await import(pathToFileURL(path.join(frontend, 'src/lib/python/session.js')))
     session = createSession(await loadPyodide({ indexURL: `${path.join(frontend, 'node_modules/pyodide')}/` }))
     return session

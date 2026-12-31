@@ -279,7 +279,7 @@ export default function TrackDetail() {
 
             <div className="container-app">
                 <nav className="mb-6 text-sm" aria-label="Breadcrumb">
-                    <Link to="/tracks#pathway-finder" className="text-dark-400 hover:text-dark-200">Courses</Link>
+                    <Link to="/tracks#pathway-finder" className="text-dark-300 underline hover:text-dark-100">Courses</Link>
                     <span className="mx-2 text-dark-600">/</span>
                     <span className="text-dark-200">{track.title}</span>
                 </nav>
