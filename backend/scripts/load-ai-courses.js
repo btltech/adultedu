@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Adds the new AI lessons and activities to the live courses.
+// Adds the new AI lessons and activities to the live courses, and the plainer wording of older lessons.
 //   node scripts/load-ai-courses.js                 shows what would change, writes nothing
 //   node scripts/load-ai-courses.js --apply         saves a copy of what it changes, then writes
 //   node scripts/load-ai-courses.js --undo=<file>   puts back the lessons in that copy
@@ -29,9 +29,9 @@ async function load(spec, track, plan) {
             await db.topic.upsert({ where: { id }, create: { id, ...data }, update: data })
         }
         for (const { id, sortOrder } of plan.topicOrder) await db.topic.update({ where: { id }, data: { sortOrder } })
-        for (const { id, title, version, contentBlocks } of plan.updates) {
+        for (const { id, title, version, contentBlocks, summary } of plan.updates) {
             // Only if nobody has edited the lesson since it was read. New work means a new review.
-            const { count } = await db.lesson.updateMany({ where: { id, version }, data: { contentBlocks, version: { increment: 1 }, reviewedAt: null, reviewedBy: null } })
+            const { count } = await db.lesson.updateMany({ where: { id, version }, data: { contentBlocks, summary, version: { increment: 1 }, reviewedAt: null, reviewedBy: null } })
             if (count !== 1) throw new Error(`"${title}" was edited while this was running. Nothing was changed in ${spec.track}. Run it again.`)
         }
         for (const { id, topicId, title, summary, estMinutes, contentBlocks, questions } of plan.lessons) {
@@ -46,7 +46,7 @@ async function load(spec, track, plan) {
 async function putBack(file) {
     const { lessons } = JSON.parse(fs.readFileSync(file, 'utf8'))
     await prisma.$transaction(async (db) => {
-        for (const { id, contentBlocks, reviewedAt, reviewedBy } of lessons) await db.lesson.update({ where: { id }, data: { contentBlocks, reviewedAt, reviewedBy, version: { increment: 1 } } })
+        for (const { id, contentBlocks, summary, reviewedAt, reviewedBy } of lessons) await db.lesson.update({ where: { id }, data: { contentBlocks, summary, reviewedAt, reviewedBy, version: { increment: 1 } } })
     }, LIMITS)
     console.log(`Put back ${lessons.length} lessons. New lessons and topics were left in place: unpublish them in the admin pages if you need to.`)
 }

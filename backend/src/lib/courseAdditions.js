@@ -25,6 +25,26 @@ export function withActivities(blocks, added, source) {
     return [...kept.slice(0, at), ...added.map((block) => ({ ...block, addedBy: source })), ...kept.slice(at)]
 }
 
+/** A short name for a lesson's own words, leaving out added activities and draft keys. */
+export function fingerprint(blocks) {
+    const own = blocks.filter((block) => !block.addedBy).map(({ key: _key, ...block }) => block)
+    return crypto.createHash('sha256').update(JSON.stringify(own)).digest('hex').slice(0, 24)
+}
+
+/**
+ * Swaps a lesson's words for the plainer version, keeping the added activities before
+ * the closing task. Gives null if the lesson is neither the version that was reworded
+ * nor the new one, because then somebody has edited it since.
+ */
+export function withPlainWords(blocks, rewrite) {
+    const now = fingerprint(blocks)
+    if (now === fingerprint(rewrite.blocks)) return blocks
+    if (now !== rewrite.from) return null
+    const added = blocks.filter((block) => block.addedBy)
+    const at = rewrite.blocks.findLastIndex(isActivity)
+    return [...rewrite.blocks.slice(0, at), ...added, ...rewrite.blocks.slice(at)]
+}
+
 /** Puts new items after a named one, or at the end. Running it again gives the same order. */
 export function placed(existing, additions) {
     const order = existing.filter((item) => !additions.some((one) => one.id === item.id))
@@ -50,17 +70,26 @@ export function planCourse(spec, track, levels) {
 
     const lessonsNow = track.topics.flatMap((topic) => topic.lessons.map((lesson) => ({ ...lesson, topicId: topic.id })))
     const changed = new Map()
-    for (const { lessonId, lessonTitle, block } of spec.inserts || []) {
+    const open = (lessonId, lessonTitle) => {
         const lesson = lessonsNow.find(({ id }) => id === lessonId)
-        if (!lesson || lesson.title !== lessonTitle) { problems.push(`Lesson "${lessonTitle}" (${lessonId}) is not in the database under that name.`); continue }
-        if (!changed.has(lessonId)) changed.set(lessonId, { lesson, added: [] })
-        changed.get(lessonId).added.push(block)
+        if (!lesson || lesson.title !== lessonTitle) { problems.push(`Lesson "${lessonTitle}" (${lessonId}) is not in the database under that name.`); return null }
+        if (!changed.has(lessonId)) changed.set(lessonId, { lesson, blocks: JSON.parse(lesson.contentBlocks), summary: lesson.summary, added: [] })
+        return changed.get(lessonId)
     }
+    for (const rewrite of spec.rewrites || []) {
+        const change = open(rewrite.lessonId, rewrite.lessonTitle)
+        if (!change) continue
+        const blocks = withPlainWords(change.blocks, rewrite)
+        if (!blocks) { problems.push(`Lesson "${rewrite.lessonTitle}" has been edited since it was reworded.`); continue }
+        Object.assign(change, { blocks, summary: rewrite.summary })
+    }
+    for (const { lessonId, lessonTitle, block } of spec.inserts || []) open(lessonId, lessonTitle)?.added.push(block)
     const updates = []
-    for (const { lesson, added } of changed.values()) {
-        const contentBlocks = withActivities(JSON.parse(lesson.contentBlocks), added, source)
-        if (!contentBlocks) problems.push(`Lesson "${lesson.title}" has no closing task to put an activity before.`)
-        else if (JSON.stringify(contentBlocks) !== lesson.contentBlocks) updates.push({ id: lesson.id, title: lesson.title, version: lesson.version, contentBlocks: JSON.stringify(contentBlocks) })
+    for (const { lesson, blocks, summary, added } of changed.values()) {
+        const after = added.length ? withActivities(blocks, added, source) : blocks
+        if (!after) { problems.push(`Lesson "${lesson.title}" has no closing task to put an activity before.`); continue }
+        const contentBlocks = JSON.stringify(after)
+        if (contentBlocks !== lesson.contentBlocks || summary !== lesson.summary) updates.push({ id: lesson.id, title: lesson.title, version: lesson.version, contentBlocks, summary })
     }
 
     const lessons = (spec.newLessons || []).map((lesson) => {

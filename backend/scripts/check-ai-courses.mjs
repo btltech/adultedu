@@ -116,6 +116,15 @@ for (const slug of slugs) {
         if (!text(insert.lessonId)) bad('no lessonId')
         await checkBlock(insert.block, bad)
     }
+    for (const rewrite of spec.rewrites || []) {
+        const bad = say(`new wording for "${rewrite.lessonTitle}"`)
+        if (!text(rewrite.lessonId) || !text(rewrite.summary) || !/^[0-9a-f]{24}$/.test(rewrite.from || '')) bad('is missing an id, summary or fingerprint')
+        for (const block of rewrite.blocks) await checkBlock(block, bad)
+        if (rewrite.blocks.filter((b) => b.type === 'writing_activity').length !== 1 || rewrite.blocks.at(-1).type !== 'writing_activity' || !rewrite.blocks.at(-1).key) bad('should end with one closing task that has a key')
+        for (const sentence of rewrite.blocks.flatMap((b) => (b.type === 'code' ? [] : [b.content || b.prompt || '', ...(b.items || [])])).join('\n').split(/(?<=[.!?:])["”’)]?\s+|\n/)) {
+            if (sentence.split(/\s+/).length > 22) bad(`has a long sentence: ${sentence.slice(0, 60)}`)
+        }
+    }
     const prompts = []
     for (const lesson of spec.newLessons || []) {
         const bad = say(`lesson "${lesson.title}"`)
@@ -142,7 +151,7 @@ for (const slug of slugs) {
         if (longest > 5) bad(`the right answer is the longest in ${longest} questions`)
     }
     for (const prompt of repeated(prompts)) say('questions')(`repeated: ${prompt}`)
-    console.log(`${slug}: ${spec.newLessons?.length || 0} new lessons, ${spec.inserts?.length || 0} activities added to existing lessons`)
+    console.log(`${slug}: ${spec.newLessons?.length || 0} new lessons, ${spec.inserts?.length || 0} activities added to existing lessons, ${spec.rewrites?.length || 0} lessons reworded`)
 }
 console.log(problems ? `${problems} problems` : 'No problems')
 process.exitCode = problems ? 1 : 0
