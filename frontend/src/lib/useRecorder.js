@@ -17,6 +17,7 @@ const release = (stream) => stream?.getTracks().forEach((track) => track.stop())
 export function useRecorder({ onStart, onRecorded } = {}) {
     const [status, setStatus] = useState('idle') // idle, asking or recording
     const [url, setUrl] = useState(null)
+    const [recording, setRecording] = useState(null)
     const [error, setError] = useState(null)
     const now = useRef({ take: 0, busy: false, recorder: null, stream: null, url: null })
 
@@ -31,10 +32,11 @@ export function useRecorder({ onStart, onRecorded } = {}) {
         }
     }, [])
 
-    function keep(next) {
+    function keep(blob) {
         if (now.current.url) URL.revokeObjectURL(now.current.url)
-        now.current.url = next
-        setUrl(next)
+        now.current.url = blob && URL.createObjectURL(blob)
+        setUrl(now.current.url)
+        setRecording(blob)
     }
 
     function finish(problem = null) {
@@ -88,7 +90,7 @@ export function useRecorder({ onStart, onRecorded } = {}) {
                 }
                 finish()
                 const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' })
-                keep(URL.createObjectURL(blob))
+                keep(blob)
                 onRecorded?.(blob)
             }
             recorder.start()
@@ -103,5 +105,5 @@ export function useRecorder({ onStart, onRecorded } = {}) {
         if (now.current.recorder?.state === 'recording') now.current.recorder.stop()
     }
 
-    return { status, url, error, start, stop, remove: () => keep(null) }
+    return { status, url, recording, error, start, stop, remove: () => keep(null) }
 }
