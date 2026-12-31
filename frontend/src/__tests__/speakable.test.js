@@ -125,6 +125,13 @@ describe('lessonToSentences', () => {
         ])
     })
 
+    it('says help line numbers one digit at a time', () => {
+        expect(toSpeakable('Call NHS 111 today.')).toMatch(/ 1 1 1 today/)
+        expect(toSpeakable('Phone your doctor instead of 111.')).toMatch(/instead of 1 1 1\./)
+        expect(toSpeakable('Call Samaritans on 116 123, free at any time.')).toMatch(/on 1 1 6, 1 2 3, free/)
+        expect(toSpeakable('There were 90 chairs instead of 111 chairs.')).toMatch(/instead of 111 chairs/)
+    })
+
     it('copes with missing content', () => {
         expect(lessonToSentences({})).toEqual([])
         expect(lessonToSentences(null)).toEqual([])

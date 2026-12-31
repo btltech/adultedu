@@ -153,6 +153,8 @@ function expandNumbers(text) {
         .replace(/\b0\d{2,4} \d{3,4}(?: \d{3,4})?\b/g, (number) => number.split(' ').map(spellOut).join(', '))
         .replace(/\b(call|ring|dial|phone|calling|ringing|dialling|text) (999|112|111|101|105|159)\b/gi, (_, verb, number) => `${verb} ${spellOut(number)}`)
         .replace(/\bon (999|112|111|101|105|159)(?=[.,;) ]|$)/g, (_, number) => `on ${spellOut(number)}`)
+        .replace(/\b(NHS|N-H-S|N H S|instead of(?= \d{3}(?:[.,;)]|$))) (111|101|159)(?=[.,;) ]|$)/g, (_, before, number) => `${before} ${spellOut(number)}`)
+        .replace(/\b116 123\b/g, '1 1 6, 1 2 3')
         .replace(/\b7726\b/g, '7 7 2 6')
         .replace(/([£$€])\s?(\d+(?:,\d{3})*(?:\.\d+)?)(?:(bn|tn|k|K|m)\b|( (?:thousand|million|billion|trillion))\b)?/g, sayMoney)
         .replace(/\b(\d+)p\b/g, (_, coins) => (coins === '1' ? '1 penny' : `${coins} pence`))
