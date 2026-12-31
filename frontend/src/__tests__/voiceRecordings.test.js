@@ -21,6 +21,11 @@ describe('letters for the recorded voice', () => {
         expect(pronounce('part A, P(A) and vitamin A')).toBe('part eigh, P(eigh) and vitamin eigh')
         expect(pronounce('A 6 kilogram bucket')).toBe('A 6 kilogram bucket')
     })
+
+    it('says who owns something when the name is one letter', () => {
+        expect(pronounce("driver G's route")).toBe("driver Gee's route")
+        expect(pronounce("the T V's screen and grade B")).toBe("the T-V's screen and grade B")
+    })
 })
 
 describe('serving recordings', () => {
