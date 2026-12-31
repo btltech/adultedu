@@ -34,9 +34,13 @@ To record what is new, from `frontend/`:
 
 One lesson is about 10 minutes of sound and takes about 7 minutes to make on one processor core.
 
-To replace every recording, for example with another voice, raise `RECORDING_SET` in
-`recordingKey.js`. Browsers keep a recording for a year, so never upload different sound under
-an old name.
+Browsers and Cloudflare keep a recording for a year, so **never upload different sound under an old
+name**. To record a lesson again when its words have not changed, for example to fix how a word is
+said, add its key (the file name without `.mp3`) to `src/lib/speech/remade.js` first. Its new
+recording then goes in folder `2`. Upload it, then deploy the website.
+
+To replace every recording, for example with another voice, give `RECORDING_SET` in
+`recordingKey.js` a number that has not been used.
 
 The model files (`config.json`, `tokenizer.json`, `tokenizer_config.json`,
 `onnx/model_quantized.onnx`) and the recordings are kept outside git, in
