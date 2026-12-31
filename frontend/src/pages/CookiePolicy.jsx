@@ -93,7 +93,7 @@ export default function CookiePolicy() {
                         While you take a timed mock exam, its questions and your answers are kept in your browser&rsquo;s local storage, so you can carry on if the page closes. They are removed when the mock is marked. Your answers are sent to us only to be marked, and we do not keep them.
                     </p>
                     <p>
-                        If you choose to keep a draft of your writing or a written answer, it is saved in local storage on your device until you turn that choice off. Ticks on the digital skills checklist, and your record of finished tasks with any notes you add, are saved in the same way. You can clear them on that page. The level you choose for practice is remembered too. We never receive any of these. Voice recordings are not saved at all.
+                        If you choose to keep a draft of your writing or a written answer, it is saved in local storage on your device until you turn that choice off. Ticks on the digital skills checklist, and your record of finished tasks with any notes you add, are saved in the same way. You can clear them on that page. The level you choose for practice is remembered too. We never receive any of these. Voice recordings are not saved at all. If you use &ldquo;Show what I said&rdquo;, your browser keeps the program that does it (about 35 MB) so that it need not be downloaded again. It holds nothing about you.
                     </p>
                     <p>
                         You can export a backup from My Progress. Clearing AdultEdu site data in your browser removes local guest progress unless you have synced it to an account or exported a backup first.
