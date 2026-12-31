@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { fixedId, placed, planCourse, withActivities } from '../src/lib/courseAdditions.js'
+import { fingerprint, fixedId, placed, planCourse, withActivities, withPlainWords } from '../src/lib/courseAdditions.js'
 
 const levels = [{ code: 'L2', id: 'level-2' }]
 const closing = { type: 'writing_activity', title: 'Last task' }
@@ -51,5 +51,28 @@ describe('Adding lessons and activities to a course', () => {
         const wrong = { ...spec, inserts: [{ lessonId: 'a', lessonTitle: 'Old name', block: activity }], newLessons: [{ ...spec.newLessons[0], topic: 'Gone' }, { ...spec.newLessons[1], title: 'B' }] }
         const { problems } = planCourse(wrong, course(), levels)
         expect(problems.join(' ')).to.include('Old name').and.include('"Gone"').and.include('already has a lesson called "B"')
+    })
+
+    it('swaps in plainer words, keeps the activities, and stops if the lesson was edited', () => {
+        const hard = [{ type: 'paragraph', content: 'Utilise it' }, closing]
+        const rewrite = { lessonId: 'a', lessonTitle: 'A', from: fingerprint(hard), summary: 'Short', blocks: [{ type: 'paragraph', content: 'Use it' }, { type: 'paragraph', content: 'Well' }, { ...closing, key: '1' }] }
+        const live = withActivities(hard, [activity], 'x')
+        const plain = withPlainWords(live, rewrite)
+        expect(plain.map(({ title, content }) => title || content)).to.deep.equal(['Use it', 'Well', 'New', 'Last task'])
+        expect(plain[3].key).to.equal('1')
+        expect(withPlainWords(plain, rewrite)).to.equal(plain)
+        expect(withPlainWords([{ type: 'paragraph', content: 'Edited' }, closing], rewrite)).to.equal(null)
+
+        const track = course()
+        track.topics[0].lessons[0].contentBlocks = JSON.stringify(hard)
+        const both = { track: 'ai-at-work', rewrites: [rewrite], inserts: spec.inserts }
+        const { problems, updates } = planCourse(both, track, levels)
+        expect(problems).to.deep.equal([])
+        expect(updates).to.have.length(1)
+        expect(updates[0].summary).to.equal('Short')
+        Object.assign(track.topics[0].lessons[0], updates[0])
+        expect(planCourse(both, track, levels).updates).to.deep.equal([])
+        track.topics[0].lessons[0].contentBlocks = JSON.stringify([{ type: 'paragraph', content: 'Edited' }, closing])
+        expect(planCourse(both, track, levels).problems.join()).to.contain('edited since')
     })
 })
