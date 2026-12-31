@@ -1,0 +1,2409 @@
+{
+ "track": "intro-to-ai",
+ "newTopics": [],
+ "newLessons": [
+  {
+   "key": "project-investigate-an-ai-system",
+   "topic": "Future of AI Technology",
+   "after": "Societal Implications and Future Considerations",
+   "title": "Project: Investigate an AI System",
+   "summary": "Investigate an invented charity's message-sorting tool from a pack of evidence: check the claims, trace the weaknesses, compare the options and write a recommendation.",
+   "estMinutes": 60,
+   "blocks": [
+    {
+     "type": "heading",
+     "content": "Your brief"
+    },
+    {
+     "type": "paragraph",
+     "content": "Brackendale Energy Advice is a small charity that helps people who are struggling to heat their homes. Last autumn it began using an AI tool called MessageSort. The trustees have received a complaint, and the supplier has offered a three-year contract. They have asked you, a volunteer who had no part in choosing the tool, one question: should the charity go on using the tool, and if so, how?"
+    },
+    {
+     "type": "paragraph",
+     "content": "You will use the whole course: how a system learns, how it handles language and speech, how errors fall on different groups, and what privacy and accountability require. The charity, the tool, the people and all the figures are invented. Allow about an hour, and stop between stages if you like."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Stage 1: say what the system does and whom it affects.",
+      "Stage 2: check the claims against the results.",
+      "Stage 3: find the weaknesses and where each one comes from.",
+      "Stage 4: compare the options.",
+      "Stage 5: write your recommendation, and mark it with the guide."
+     ]
+    },
+    {
+     "type": "heading",
+     "content": "The investigation pack"
+    },
+    {
+     "type": "subheading",
+     "content": "Document 1: what the tool does"
+    },
+    {
+     "type": "paragraph",
+     "content": "People contact the charity by web form, text message or voicemail. MessageSort turns each voicemail into text, then reads every message and marks it urgent or routine. Urgent means that someone has no heating or hot water, or that cold could harm a person's health. Urgent messages are answered the same day. Routine ones are answered within five working days."
+    },
+    {
+     "type": "subheading",
+     "content": "Document 2: what it learned from"
+    },
+    {
+     "type": "code",
+     "content": "Channel     Past messages used   Share of       Share of\n            in training          training       messages now\nWeb form         7,200              90%            60%\nText               480               6%            15%\nVoicemail          320               4%            25%\nTotal            8,000             100%           100%"
+    },
+    {
+     "type": "paragraph",
+     "content": "The supplier needed a label for each past message, so it used the charity's records. A message counted as urgent if an adviser had replied on the same day. In those days voicemails were not played until 4 pm, so many urgent callers were rung the next morning."
+    },
+    {
+     "type": "subheading",
+     "content": "Document 3: test results"
+    },
+    {
+     "type": "paragraph",
+     "content": "Two experienced advisers read or listened to 1,000 recent messages and agreed which were urgent. This table compares their view with the tool's answers, before any adviser had changed them."
+    },
+    {
+     "type": "code",
+     "content": "                              Web form   Text   Voicemail   Total\nMessages                         600      150      250       1,000\nTruly urgent                     100       40       60         200\nUrgent, and marked urgent         90       34       33         157\nUrgent, but marked routine        10        6       27          43\nRoutine, but marked urgent        25       11       19          55"
+    },
+    {
+     "type": "subheading",
+     "content": "Document 4: how staff use it"
+    },
+    {
+     "type": "paragraph",
+     "content": "About 100 messages arrive each day, and the tool marks about 80 of them routine. One adviser has 60 minutes a day to confirm those 80. The advisers say that a proper check takes about 3 minutes. The charity has never measured how accurately the tool turns speech into text."
+    },
+    {
+     "type": "subheading",
+     "content": "Document 5: the complaint"
+    },
+    {
+     "type": "paragraph",
+     "content": "\"I left a voicemail on a Monday in January to say that our heating had failed and that my wife was recovering from an operation. Nobody rang until the following Monday. I was told that the computer had put us down as routine. I did not know a computer was involved, and nobody could tell me why it had decided that.\" Gwilym Pryce"
+    },
+    {
+     "type": "subheading",
+     "content": "Document 6: privacy note"
+    },
+    {
+     "type": "paragraph",
+     "content": "Every message goes to the supplier's computers. Messages often contain names, addresses and details of people's health. The supplier keeps them for 24 months \"to improve our service\". The charity's website says only, \"We use your information to arrange advice.\" Nobody can find a data protection impact assessment, or any note of whether one was needed."
+    },
+    {
+     "type": "heading",
+     "content": "Stage 1: the system and the people"
+    },
+    {
+     "type": "paragraph",
+     "content": "Start with a plain description. If you cannot say what goes in, what comes out and who decides, you are not ready to judge the tool. Then list the people it touches, including those who never chose to use it."
+    },
+    {
+     "type": "written_answer",
+     "key": "project-describe-the-system",
+     "title": "Describe MessageSort to a trustee",
+     "prompt": "In four to six sentences, explain to a trustee who knows nothing about AI what MessageSort takes in, what it gives out, what happens as a result, and who is affected. Include one person or group who could easily be forgotten.",
+     "points": [
+      {
+       "say": "It takes in web forms, texts and voicemails, and voicemails are turned into text first.",
+       "hint": "What goes in, and what extra step do some messages need?"
+      },
+      {
+       "say": "It gives out one of two labels, urgent or routine, based on patterns in past messages.",
+       "hint": "What comes out, and where did the pattern come from?"
+      },
+      {
+       "say": "The label decides how long someone waits: the same day, or up to five working days.",
+       "hint": "What changes for the person because of the label?"
+      },
+      {
+       "say": "Someone who is easily forgotten is affected, such as a person in the home who did not make the call, or a caller who does not know that a tool is used.",
+       "hint": "Who is affected without having sent a message?"
+      }
+     ],
+     "watch": [
+      "The tool does not decide who gets advice. It affects how soon they get it.",
+      "It estimates urgency from words. It does not know what is happening in the home."
+     ],
+     "model": {
+      "text": "MessageSort reads the messages that people send to the charity. Web forms and texts go straight in, while voicemails are first turned into text by speech recognition. It then marks each message urgent or routine, using patterns learned from 8,000 past messages. An urgent message is answered the same day, but a routine one may wait up to five working days. The people affected include everyone who contacts us and the advisers who check the results. They also include others in the home, such as Mr Pryce's wife, who never left a message herself.",
+      "notes": [
+       "It says what goes in, what comes out and what happens next.",
+       "It explains that voicemails go through an extra step.",
+       "It names someone affected who did not contact the charity."
+      ]
+     }
+    },
+    {
+     "type": "heading",
+     "content": "Stage 2: check the claims"
+    },
+    {
+     "type": "paragraph",
+     "content": "The supplier's letter says that MessageSort is \"90% accurate\". Find out what that figure hides by working out the results for each channel."
+    },
+    {
+     "type": "subheading",
+     "content": "Worked example 1: web forms"
+    },
+    {
+     "type": "code",
+     "content": "Share of urgent messages found    90 / 100          = 90%\nUrgent messages missed            100 - 90          = 10\nRoutine messages left as routine  600 - 100 - 25    = 475\nAccuracy                          (90 + 475) / 600  = 94.2%\nUrgent marks that were right      90 / (90 + 25)    = 78.3%"
+    },
+    {
+     "type": "paragraph",
+     "content": "The first line is recall, and it matters most here, because a missed urgent message can leave someone in a cold home. Work out the same five lines for texts and voicemails on paper before you go on."
+    },
+    {
+     "type": "interactive",
+     "widget": "fact-check-lab",
+     "title": "Check a briefing written by AI",
+     "intro": "A trustee pasted the test results into an approved AI tool and asked for a short briefing. The table contains no personal details. Compare each sentence with the table and with your own sums. The sentences are examples written for this lesson.",
+     "source": {
+      "title": "Test of 1,000 messages",
+      "columns": [
+       "Count",
+       "Web form",
+       "Text",
+       "Voicemail",
+       "Total"
+      ],
+      "rows": [
+       [
+        "Messages",
+        "600",
+        "150",
+        "250",
+        "1,000"
+       ],
+       [
+        "Truly urgent",
+        "100",
+        "40",
+        "60",
+        "200"
+       ],
+       [
+        "Urgent, marked urgent",
+        "90",
+        "34",
+        "33",
+        "157"
+       ],
+       [
+        "Urgent, marked routine",
+        "10",
+        "6",
+        "27",
+        "43"
+       ],
+       [
+        "Routine, marked urgent",
+        "25",
+        "11",
+        "19",
+        "55"
+       ]
+      ]
+     },
+     "sentences": [
+      {
+       "text": "MessageSort sorted about 90% of the messages correctly.",
+       "why": "It was right about 157 urgent and 745 routine messages. That is 902 of 1,000, or 90.2%. The supplier's figure is true, but it is not the whole story."
+      },
+      {
+       "text": "It finds about 90% of all urgent messages.",
+       "problem": true,
+       "why": "It found 157 of 200, which is 78.5%. Accuracy counts every message, and most messages are routine and easier to get right."
+      },
+      {
+       "text": "The tool works equally well however people get in touch.",
+       "problem": true,
+       "why": "It found 90% of urgent web forms (90 of 100), 85% of urgent texts (34 of 40) and only 55% of urgent voicemails (33 of 60)."
+      },
+      {
+       "text": "Voicemails are a quarter of the messages but more than half of the missed urgent ones.",
+       "why": "250 of 1,000 is a quarter, and 27 of the 43 missed messages is about 63%."
+      },
+      {
+       "text": "A tool that marked every message routine would still have scored 80% for accuracy.",
+       "why": "It would be right about all 800 routine messages and would find nobody in need. That is why accuracy alone cannot settle the question."
+      },
+      {
+       "text": "The results prove that poor speech recognition caused the missed voicemails.",
+       "problem": true,
+       "why": "The table shows a gap, not its cause. Speech recognition is one possible cause. Thin training data and faulty labels are others."
+      },
+      {
+       "text": "About a quarter of the messages marked urgent were really routine.",
+       "why": "55 of the 212 messages marked urgent is about 26%. These false alarms cost adviser time."
+      }
+     ],
+     "done": "You now have the central finding: a true headline that hides a serious gap for people who leave voicemails."
+    },
+    {
+     "type": "paragraph",
+     "content": "Here are the accuracy and the share of urgent marks that were right, so that you can check the rest of your sums."
+    },
+    {
+     "type": "code",
+     "content": "            Accuracy                     Urgent marks right\nText        (34 +  99) / 150 = 88.7%     34 / 45 = 75.6%\nVoicemail   (33 + 171) / 250 = 81.6%     33 / 52 = 63.5%"
+    },
+    {
+     "type": "heading",
+     "content": "Stage 3: find the weaknesses"
+    },
+    {
+     "type": "paragraph",
+     "content": "A gap in the results tells you where to look, not what went wrong. Go back through the pack and trace each weakness to its source. Keep a separate list of things you suspect but cannot show. In a real investigation, those become your questions."
+    },
+    {
+     "type": "interactive",
+     "widget": "decision-lab",
+     "title": "Where does each weakness come from?",
+     "intro": "Sort these findings. Two of them sound convincing but are not supported by anything in the pack.",
+     "choices": [
+      "What the tool learned from",
+      "How people check its work",
+      "How information is handled and explained",
+      "Not shown by the pack"
+     ],
+     "cases": [
+      {
+       "title": "Too little time",
+       "text": [
+        "The adviser has 60 minutes for 80 messages, which is 45 seconds each. A proper check takes about 3 minutes."
+       ],
+       "answer": 1,
+       "why": "At 3 minutes each, 60 minutes allows 20 proper checks, not 80. The person is there, but the check cannot work as it is meant to. The design is at fault, not the adviser."
+      },
+      {
+       "title": "Yesterday's urgent calls",
+       "text": [
+        "Urgent voicemails that were answered the next morning were stored as routine."
+       ],
+       "answer": 0,
+       "why": "The label recorded how quickly the charity replied, not how urgent the need was. The tool was taught that messages like these are routine."
+      },
+      {
+       "title": "Which accents fail",
+       "text": [
+        "The tool makes most of its mistakes with callers who have strong accents."
+       ],
+       "answer": 3,
+       "why": "It is a fair question, but the results are not split by accent, and nobody has measured the speech to text step. Write it down as something to test."
+      },
+      {
+       "title": "What people are told",
+       "text": [
+        "The website does not say that a tool sorts messages, or that a supplier receives and keeps them."
+       ],
+       "answer": 2,
+       "why": "People cannot question something that they do not know about. Keeping health details for 24 months to improve a supplier's service also needs a clear justification."
+      },
+      {
+       "title": "Few voicemails to learn from",
+       "text": [
+        "Voicemails were 4% of the training messages but are 25% of the messages now."
+       ],
+       "answer": 0,
+       "why": "The tool had only 320 voicemails to learn from, and some of those carried the wrong label. More examples would help only if the labels were put right too."
+      },
+      {
+       "title": "Advisers ignoring voicemails",
+       "text": [
+        "Advisers dislike voicemails and leave them until last."
+       ],
+       "answer": 3,
+       "why": "Nothing in the pack says this. In the old days voicemails were played at 4 pm, but we are not told why. Do not blame people without evidence."
+      }
+     ]
+    },
+    {
+     "type": "callout",
+     "variant": "info",
+     "content": "Mr Pryce's wait was within the five-day target for routine messages. The target was met and the service still failed him, because the label was wrong. A target can be met by a system that is letting people down."
+    },
+    {
+     "type": "heading",
+     "content": "Stage 4: compare the options"
+    },
+    {
+     "type": "paragraph",
+     "content": "A finding becomes useful when it leads to a choice that the charity can carry out. Compare the options using the same measures: the urgent messages missed, and the adviser time needed. An average day brings 100 messages, of which 25 are voicemails."
+    },
+    {
+     "type": "subheading",
+     "content": "Worked example 2: a person listens to every voicemail"
+    },
+    {
+     "type": "code",
+     "content": "Urgent messages the tool still misses, per 1,000 messages\n  Now                                10 + 6 + 27 = 43\n  If people sort all voicemails      10 + 6      = 16\n\nAdviser time each day, at 3 minutes a message\n  25 voicemails                      25 x 3      =  75 minutes\n  10 random checks of the messages\n  that the tool marked routine       10 x 3      =  30 minutes\n  Total                                            105 minutes\n  Extra compared with now            105 - 60    =  45 minutes\n\nSwitch the tool off and sort everything by hand\n  100 messages                       100 x 3     = 300 minutes"
+    },
+    {
+     "type": "paragraph",
+     "content": "The second option assumes that advisers judge voicemails correctly, which will not always be true, so present 16 as an estimate. The 10 random checks replace the rushed look at all 80 routine messages, and they can reveal mistakes that nobody expected. There are other options too, such as marking more messages urgent. That would probably find more people in need and add more false alarms, but the pack gives no figures, so you would have to ask the supplier for them."
+    },
+    {
+     "type": "heading",
+     "content": "Stage 5: decide and write"
+    },
+    {
+     "type": "paragraph",
+     "content": "Choose one course of action. Trustees need to know what you found, how sure you are, what to do first, who should do it, and what result would make them stop. A recommendation with a date and a measure can be checked. \"Monitor the situation\" cannot."
+    },
+    {
+     "type": "heading",
+     "content": "Common mistakes"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Quoting the 90% without the 55%. Both are true, but only one of them explains the complaint.",
+      "Treating one complaint as proof. It shows what happened to one household. The test results show the wider pattern that it fits.",
+      "Saying what caused the gap when the pack shows only that there is one.",
+      "Recommending \"more human oversight\" without finding the minutes for it.",
+      "Quoting the health details in Mr Pryce's complaint, or anyone else's, when the point can be made without them."
+     ]
+    },
+    {
+     "type": "heading",
+     "content": "Check yourself"
+    },
+    {
+     "type": "list",
+     "items": [
+      "1. What share of the urgent texts did the tool find, and how many did it miss?",
+      "2. In a later test there are 80 urgent voicemails and the tool finds 52. Has it improved, and has it caught up with web forms?",
+      "3. An adviser has 90 minutes a day, and a proper check takes 3 minutes. How many of 80 messages can be checked properly?",
+      "4. Why would adding thousands more old voicemails, with their old labels, not solve the problem?"
+     ]
+    },
+    {
+     "type": "subheading",
+     "content": "Answers"
+    },
+    {
+     "type": "list",
+     "items": [
+      "1. 34/40 = 85%, and it missed 40 − 34 = 6.",
+      "2. 52/80 = 65%, up from 55%. It is still well below the 90% for web forms.",
+      "3. 90/3 = 30, so 50 of the 80 would not be checked properly.",
+      "4. The old labels record how quickly somebody replied, not how urgent the message was. Urgent voicemails answered the next day would still be marked routine, so the tool would learn the same mistake more firmly."
+     ]
+    },
+    {
+     "type": "writing_activity",
+     "key": "project-recommendation-to-trustees",
+     "title": "Your recommendation to the trustees",
+     "prompt": "Write your recommendation to the trustees of Brackendale Energy Advice. Use short headings if they help.\n\nSay what the tool does and what you were asked. Give your main finding, with figures for each channel. Explain two or more weaknesses and where they come from, and say what is still unknown. Then recommend one course of action, with the staff time it needs, what people should be told, who is responsible, and a date and a result that would make the charity stop using the tool.\n\nKeep a copy. It shows how you investigate an AI system and use evidence.",
+     "wordGuide": "300 to 450 words",
+     "checklist": [
+      "I gave results for each channel, not only the overall figure",
+      "I recalculated every figure that I used",
+      "I separated what the pack shows from what I suspect",
+      "My recommendation says who does what, by when, and how much time it takes",
+      "I said what people should be told and how their information should be handled",
+      "I did not include health details that the trustees do not need"
+     ],
+     "criteria": [
+      {
+       "name": "Use of evidence",
+       "levels": [
+        [
+         "Not yet",
+         "The report repeats the 90% figure or describes the tool as good or bad without results. Some figures do not match the pack."
+        ],
+        [
+         "Secure",
+         "The report compares the channels with correct figures and explains why missed urgent messages matter more than accuracy."
+        ],
+        [
+         "Strong",
+         "It does this and also says how the results were obtained, what they cannot show, and why the complaint fits the pattern without proving it."
+        ]
+       ]
+      },
+      {
+       "name": "Weaknesses and causes",
+       "levels": [
+        [
+         "Not yet",
+         "The report says that the tool is biased, or that AI makes mistakes, without tracing where the problem comes from."
+        ],
+        [
+         "Secure",
+         "It explains at least two weaknesses, such as faulty labels and rushed checks, and links each one to a document in the pack."
+        ],
+        [
+         "Strong",
+         "It shows how the weaknesses add to one another and lists what must still be tested, such as the speech to text step."
+        ]
+       ]
+      },
+      {
+       "name": "Recommendation",
+       "levels": [
+        [
+         "Not yet",
+         "The advice is general, such as \"monitor it\" or \"add a human\", with no time, owner or measure."
+        ],
+        [
+         "Secure",
+         "It chooses one course of action, says who does it and by when, and shows that the staff time is possible."
+        ],
+        [
+         "Strong",
+         "It also compares that choice with another option and sets a result that would make the charity stop or think again."
+        ]
+       ]
+      },
+      {
+       "name": "People, privacy and accountability",
+       "levels": [
+        [
+         "Not yet",
+         "The report leaves out the people who contact the charity, or treats privacy as a separate problem for someone else."
+        ],
+        [
+         "Secure",
+         "It says what callers should be told, questions the 24 months, and names a person who answers for the system."
+        ],
+        [
+         "Strong",
+         "It also gives people a simple way to challenge a wrong label, and treats Mr Pryce's story with respect and without needless detail."
+        ]
+       ]
+      }
+     ],
+     "model": {
+      "text": "Recommendation on MessageSort\n\nYou asked whether we should go on using MessageSort, which marks each message urgent or routine. My advice is to keep it for web forms and texts for three months, to stop using it for voicemails now, and not to sign the three-year contract yet.\n\nWhat I found\nThe supplier's claim of 90% accuracy is correct, but it hides a gap. In a test of 1,000 messages, the tool found 90% of urgent web forms, 85% of urgent texts and only 55% of urgent voicemails. Of the 43 urgent messages it missed, 27 were voicemails. Mr Pryce's complaint is one case and proves little by itself, but it fits this pattern.\n\nLikely causes\nOnly 4% of the training messages were voicemails. Worse, a past message was labelled urgent only if we replied the same day. We used to play voicemails at 4 pm, so many urgent ones were stored as routine. Our own check is too rushed to rely on, because one adviser has 45 seconds for a job that takes 3 minutes. Nobody has measured how well speech is turned into text, so I cannot say how much that adds.\n\nWhat we should do\nFrom Monday, advisers should listen to every voicemail and check 10 random messages a day from those marked routine. This needs about 105 minutes a day, which is 45 more than now. Sorting everything by hand would take 300. If advisers judge voicemails correctly, the urgent messages that the sorting misses should fall from about 43 to about 16 in every 1,000.\n\nPeople and privacy\nOur website and phone message should say that a tool helps to sort messages, and how to ask for a person. The supplier should explain why it keeps messages for 24 months. Until it does, we should ask for a much shorter period. Whoever leads on data protection should decide this month whether an impact assessment is required.\n\nWho answers for it\nThe advice manager should own these actions and report to the trustees on 1 June with a new test for each channel. If the tool finds fewer than 80% of urgent messages in any channel where we use it, we should switch it off there. We also owe Mr Pryce an apology, an explanation and a named person to ring.",
+      "notes": [
+       "The advice comes first, so a busy trustee knows the answer at once.",
+       "Each claim about the tool has a figure, and each figure can be found in the pack or worked out from it.",
+       "It admits what is unknown and does not guess at the cause.",
+       "The plan names the time, the owner, the date and the result that would lead to switching off."
+      ]
+     }
+    }
+   ],
+   "questions": [
+    {
+     "prompt": "A test contains 50 urgent texts. A sorting tool marks 40 of them urgent. What share of the urgent texts did it find?",
+     "options": [
+      "20%",
+      "40%",
+      "80%",
+      "90%"
+     ],
+     "correct": 2,
+     "explanation": "It found 40 of the 50, and 40/50 = 80%. The other 20% are the ones it missed.",
+     "difficulty": 1,
+     "objective": "Calculate the share of urgent cases that a tool finds"
+    },
+    {
+     "prompt": "A tool is right about 760 of 800 online forms and 120 of 200 phone messages. What is its overall accuracy?",
+     "options": [
+      "88%",
+      "77.5%",
+      "95%",
+      "60%"
+     ],
+     "correct": 0,
+     "explanation": "It was right 760 + 120 = 880 times out of 1,000, which is 88%. Averaging 95% and 60% gives 77.5%, but that ignores the fact that there were four times as many forms.",
+     "difficulty": 2,
+     "objective": "Combine group results into an overall accuracy"
+    },
+    {
+     "prompt": "A tool is right about 95% of online forms and 60% of phone messages, and 88% overall. Which sentence would mislead a reader least?",
+     "options": [
+      "The tool is 88% accurate, so it can be relied on by everyone.",
+      "The tool is right for nearly all forms but wrong for two in five phone messages.",
+      "The tool is 95% accurate when it is used properly.",
+      "The tool fails most of the people who phone, so its results are useless."
+     ],
+     "correct": 1,
+     "explanation": "60% right means 40% wrong, or two in five, and the sentence gives the result for each group. Most phone messages were still sorted correctly, so saying that it fails most callers is wrong.",
+     "difficulty": 3,
+     "objective": "Report results by group without hiding or exaggerating"
+    },
+    {
+     "prompt": "A charity labelled past messages urgent only if staff had replied the same day. Voicemails were played late in the day. What is the likely effect on a tool trained with these labels?",
+     "options": [
+      "It will treat every voicemail as urgent, because the callers had to wait.",
+      "It will ignore the labels, because they are inconsistent.",
+      "It will learn to reply to voicemails more slowly.",
+      "It will tend to mark urgent voicemails as routine."
+     ],
+     "correct": 3,
+     "explanation": "Urgent voicemails answered the next day were stored as routine. The tool learns from the labels it is given, so it copies that mistake.",
+     "difficulty": 3,
+     "objective": "Explain how faulty labels lead to biased results"
+    },
+    {
+     "prompt": "Phone messages made up 5% of a tool's training data but are 30% of the messages it now sorts. It does badly on them. Which step is most likely to help?",
+     "options": [
+      "Train for longer on the same data until the training error is zero.",
+      "Report only the overall accuracy until the results improve.",
+      "Add phone messages with carefully checked labels, then test each channel again.",
+      "Add more web forms, so that the training set is larger."
+     ],
+     "correct": 2,
+     "explanation": "The gap is in the kind of examples, so the remedy is more examples of that kind, with correct labels. Testing by channel shows whether it worked.",
+     "difficulty": 3,
+     "objective": "Choose a remedy that fits a gap in the training data"
+    },
+    {
+     "prompt": "Staff have 60 minutes a day to check 120 results, and a proper check takes 4 minutes. How many results can they check properly?",
+     "options": [
+      "15",
+      "30",
+      "60",
+      "120"
+     ],
+     "correct": 0,
+     "explanation": "60/4 = 15. Checking all 120 would leave 30 seconds for each one, which is not a proper check.",
+     "difficulty": 2,
+     "objective": "Test whether a human check is realistic"
+    },
+    {
+     "prompt": "One person complains that an AI tool delayed their case. How should an investigator use the complaint?",
+     "options": [
+      "As proof that the tool is unfair to people like them",
+      "As a reason to look for the same fault in the results",
+      "As an exception that can be left out of the report",
+      "As evidence that the staff did not follow the rules"
+     ],
+     "correct": 1,
+     "explanation": "One case shows that something can go wrong. It does not show how often, so it should lead to a check of the results. Leaving it out would throw away a useful warning.",
+     "difficulty": 2,
+     "objective": "Use a single complaint as a lead and not as proof"
+    },
+    {
+     "prompt": "A table shows that a tool misses more urgent voicemails than urgent web forms. Which statement goes beyond the table?",
+     "options": [
+      "Urgent voicemails were missed more often in this test.",
+      "The tool did better with web forms than with voicemails.",
+      "The results for the two channels are different.",
+      "Callers' accents caused the missed voicemails."
+     ],
+     "correct": 3,
+     "explanation": "The table shows that there is a gap but not its cause. Accents may play a part, but someone would have to test that separately.",
+     "difficulty": 3,
+     "objective": "Separate a finding from a possible cause"
+    },
+    {
+     "prompt": "A supplier keeps people's messages, including health details, for two years \"to improve our service\". The organisation's website does not mention this. What should an investigator ask first?",
+     "options": [
+      "Why is this needed, and what have people been told?",
+      "Could the messages be kept for longer, to improve the tool faster?",
+      "Is the supplier's service cheaper than its competitors'?",
+      "Can the same messages be used to train other tools as well?"
+     ],
+     "correct": 0,
+     "explanation": "Keeping personal data needs a clear purpose and no more time than that purpose requires, and people should be told. Health details need extra protection.",
+     "difficulty": 3,
+     "objective": "Question how long data is kept and whether people know"
+    },
+    {
+     "prompt": "A team decides to have people sort all 30 daily voicemails and spot-check 12 other messages. Each takes 4 minutes. How long is needed each day?",
+     "options": [
+      "48 minutes",
+      "120 minutes",
+      "168 minutes",
+      "360 minutes"
+     ],
+     "correct": 2,
+     "explanation": "30 + 12 = 42 messages, and 42 × 4 = 168 minutes. The voicemails alone would take 120 minutes.",
+     "difficulty": 2,
+     "objective": "Work out the staff time that a recommendation needs"
+    },
+    {
+     "prompt": "Why should some of the messages that staff check be chosen at random from those marked routine?",
+     "options": [
+      "It means that every message will be checked in the end.",
+      "It can reveal mistakes in messages that nobody suspected.",
+      "It makes the tool more accurate without retraining it.",
+      "It removes the need to test each channel separately."
+     ],
+     "correct": 1,
+     "explanation": "If staff look only where they expect trouble, other errors stay hidden. A random sample gives an honest picture of the messages that seemed safe.",
+     "difficulty": 3,
+     "objective": "Explain the purpose of random checks"
+    },
+    {
+     "prompt": "Which recommendation could the trustees check later?",
+     "options": [
+      "Make sure that the tool is used responsibly from now on.",
+      "Keep a close eye on voicemails and act if there are problems.",
+      "Ask the supplier to do everything possible to improve the tool.",
+      "Retest by 1 June, and stop if fewer than 85% of urgent voicemails are found."
+     ],
+     "correct": 3,
+     "explanation": "It gives a date, a measure and a result that would lead to action, so anyone can see whether it was done. The others set no date and no result to check against.",
+     "difficulty": 4,
+     "objective": "Write a recommendation that can be checked"
+    }
+   ]
+  }
+ ],
+ "inserts": [
+  {
+   "lessonId": "d2b11984-d8d9-4bf4-9a7e-16233647e189",
+   "lessonTitle": "Algorithmic Thinking and Decision Making",
+   "block": {
+    "type": "interactive",
+    "widget": "fact-check-lab",
+    "title": "Read a table of right and wrong answers",
+    "intro": "A library tests a camera tool that looks for damaged books among returns. Staff check the same 500 books by hand, so the true state of each is known. An AI was then asked to describe the results. The figures and the AI's sentences are examples written for this lesson.",
+    "source": {
+     "title": "500 returned books",
+     "columns": [
+      "Tool's answer",
+      "Really damaged",
+      "Not damaged",
+      "Total"
+     ],
+     "rows": [
+      [
+       "Flagged",
+       "30",
+       "20",
+       "50"
+      ],
+      [
+       "Not flagged",
+       "10",
+       "440",
+       "450"
+      ],
+      [
+       "Total",
+       "40",
+       "460",
+       "500"
+      ]
+     ]
+    },
+    "sentences": [
+     {
+      "text": "The tool flagged 50 books, and 30 of them were damaged.",
+      "why": "The top row gives 30 damaged books out of 50 flagged."
+     },
+     {
+      "text": "Its precision is 75%, so three in every four flagged books really are damaged.",
+      "problem": true,
+      "why": "Precision starts from the flagged books: 30/50 = 60%, which is three in every five. The 75% is the recall."
+     },
+     {
+      "text": "It found 75% of the damaged books.",
+      "why": "This is recall: 30 of the 40 damaged books were flagged, and 30/40 = 75%."
+     },
+     {
+      "text": "It was right about 470 of the 500 books, an accuracy of 94%.",
+      "why": "It was right about 30 damaged books and 440 undamaged ones. That makes 470, and 470/500 = 94%."
+     },
+     {
+      "text": "Ten damaged books were not flagged.",
+      "why": "The second row shows 10 damaged books that the tool did not flag."
+     },
+     {
+      "text": "A tool that never flagged anything would score only about 50% for accuracy.",
+      "problem": true,
+      "why": "It would be right about all 460 undamaged books, and 460/500 = 92%. Damaged books are uncommon, so accuracy looks good even when a tool finds nothing."
+     },
+     {
+      "text": "Changing the threshold to flag more books would find every damaged one with no extra false alarms.",
+      "problem": true,
+      "why": "The table does not show this. Flagging more books usually finds more of the damaged ones, but it usually stops more good books as well."
+     }
+    ],
+    "done": "You kept precision and recall apart, and you did not let a high accuracy figure settle the question."
+   }
+  },
+  {
+   "lessonId": "19bfb845-4752-44bb-817f-d7f1acc088d4",
+   "lessonTitle": "Core AI Concepts: Machine Learning",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Which kind of learning fits?",
+    "intro": "For each project, ask what the system is given to learn from: examples with answers, examples without answers, or rewards for what it does. Open the details for a clue.",
+    "choices": [
+     "Supervised learning",
+     "Unsupervised learning",
+     "Reinforcement learning"
+    ],
+    "cases": [
+     {
+      "title": "A lift that waits in the right place",
+      "text": [
+       "In a simulated office block, a controller decides at which floor an empty lift should wait."
+      ],
+      "details": [
+       {
+        "label": "What it learns from",
+        "text": "A score after each trip: the shorter the wait for passengers, the higher the score"
+       }
+      ],
+      "answer": 2,
+      "why": "No one tells the controller the right floor. It acts, receives a score and gradually favours choices that lead to better scores. That is reinforcement learning."
+     },
+     {
+      "title": "Delivery times",
+      "text": [
+       "A courier firm wants to estimate how many minutes a new delivery will take."
+      ],
+      "details": [
+       {
+        "label": "What it learns from",
+        "text": "9,000 past deliveries, with the distance, the parcel size and the minutes each one took"
+       }
+      ],
+      "answer": 0,
+      "why": "Each past delivery comes with its answer, the time it took. Learning from examples with answers is supervised learning. Because the answer is a quantity, this is regression."
+     },
+     {
+      "title": "Paths through a museum",
+      "text": [
+       "A museum would like to know whether its visitors fall into a few natural types."
+      ],
+      "details": [
+       {
+        "label": "What it learns from",
+        "text": "The rooms visited and the minutes spent, for 4,000 visits, with no types recorded"
+       }
+      ],
+      "answer": 1,
+      "why": "Nobody has said which type each visitor belongs to, so there are no labels. Looking for groups in unlabelled data is clustering, a form of unsupervised learning. Staff must then decide what the groups mean."
+     },
+     {
+      "title": "Naming moths",
+      "text": [
+       "A nature group wants an app that suggests the species of a moth from a photo."
+      ],
+      "details": [
+       {
+        "label": "What it learns from",
+        "text": "3,000 photos, each named by an expert"
+       }
+      ],
+      "answer": 0,
+      "why": "Every training photo carries the correct name, so this is supervised learning. The answer is a category, which makes it classification."
+     },
+     {
+      "title": "Learning to grip",
+      "text": [
+       "A robot arm in a simulation practises picking up odd-shaped objects."
+      ],
+      "details": [
+       {
+        "label": "What it learns from",
+        "text": "Plus one for an object lifted, minus one for an object dropped"
+       }
+      ],
+      "answer": 2,
+      "why": "The arm tries a grip and finds out only how well it went. Learning from rewards and penalties for its own actions is reinforcement learning."
+     },
+     {
+      "title": "Kinds of shopping trip",
+      "text": [
+       "A charity shop wonders whether its sales fall into a few common patterns."
+      ],
+      "details": [
+       {
+        "label": "What it learns from",
+        "text": "Two years of till receipts: the time, the number of items and the total spent"
+       }
+      ],
+      "answer": 1,
+      "why": "The receipts have no labels and no right answer to copy. The method would look for structure in the data itself, so this is unsupervised learning."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "cd86c791-d9b4-42cb-bfc7-68162b6c2116",
+   "lessonTitle": "Introduction to Artificial Intelligence",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Written rules or learning from examples?",
+    "intro": "Choose the better starting point for each job. Ask yourself: could a person write down the exact rule, and would it stay right?",
+    "choices": [
+     "Rules written by a person",
+     "A system that learns from examples"
+    ],
+    "cases": [
+     {
+      "title": "Car park charges",
+      "text": [
+       "A machine must work out the charge: £1.50 for each hour or part of an hour, up to a limit of £9 a day."
+      ],
+      "answer": 0,
+      "why": "The rule is exact, known and stable. Once a traditional program has been written and tested, it gives the same correct charge every time, and anyone can check the sum."
+     },
+     {
+      "title": "Stains on donated coats",
+      "text": [
+       "A charity wants to sort photos of coats into stained and clean."
+      ],
+      "answer": 1,
+      "why": "Stains differ in shape, colour and place, and so do coats. Nobody can write a rule that covers them all, but people can label plenty of example photos."
+     },
+     {
+      "title": "Unhappy reviews",
+      "text": [
+       "A café wants to know which of its written reviews are complaints."
+      ],
+      "answer": 1,
+      "why": "People complain in countless ways, sometimes without a single negative word. Patterns learned from reviews that people have already sorted will usually do better than a list of banned words."
+     },
+     {
+      "title": "Book reminders",
+      "text": [
+       "A library sends a message three days before each book is due back."
+      ],
+      "answer": 0,
+      "why": "The date is known and the sum is simple: due date minus three days. There is nothing to learn from examples."
+     },
+     {
+      "title": "Turning speech into text",
+      "text": [
+       "A community radio station wants written versions of its interviews."
+      ],
+      "answer": 1,
+      "why": "Voices, accents and background noise vary far too much for hand-written rules. Speech recognition is learned from many recordings matched with accurate transcripts, and it still makes mistakes that a person should correct."
+     },
+     {
+      "title": "Checking a membership number",
+      "text": [
+       "A form should refuse any number that does not have eight digits beginning with 4."
+      ],
+      "answer": 0,
+      "why": "Two short rules settle it completely: count the digits and look at the first one. A learned system would be harder to check and could be wrong."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "a19aa673-a7df-4665-914c-6e93f0dd04df",
+   "lessonTitle": "Introduction to Machine Learning",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Would you have it on the day?",
+    "intro": "A community theatre wants to predict, at 9 am on the day of each show, which bookings are likely to be missed, so that staff can send those people a friendly reminder. Decide what to do with each possible feature.",
+    "choices": [
+     "Use it as a feature",
+     "Leave it out: it is not known at 9 am",
+     "Leave it out: there is no good reason to use it"
+    ],
+    "cases": [
+     {
+      "title": "Days since booking",
+      "text": [
+       "The number of days between the booking and the show."
+      ],
+      "answer": 0,
+      "why": "This is fixed as soon as the booking is made, so it is known at 9 am. It is also plausible that people forget bookings made long ago."
+     },
+     {
+      "title": "Time the ticket was scanned",
+      "text": [
+       "The time at which the ticket was scanned at the door."
+      ],
+      "answer": 1,
+      "why": "The ticket is scanned in the evening, and only for people who come. It gives the answer away. A model trained with it would look wonderful in testing and be useless at 9 am. This is data leakage."
+     },
+     {
+      "title": "Earlier missed bookings",
+      "text": [
+       "How many bookings the same person missed before today."
+      ],
+      "answer": 0,
+      "why": "Past behaviour is known at 9 am and may well help. When you build the training rows, count only the bookings missed before each show, not those missed later."
+     },
+     {
+      "title": "Access notes",
+      "text": [
+       "Notes about a health condition, given by a customer who asked for a ramp."
+      ],
+      "answer": 2,
+      "why": "The customer gave this so that the theatre could help them into the building. It is sensitive and it was given for another purpose. Using it to predict who will miss a show would be hard to justify, even if it helped a little."
+     },
+     {
+      "title": "A refund request the next day",
+      "text": [
+       "Whether the person asked for their money back on the day after the show."
+      ],
+      "answer": 1,
+      "why": "It happens after the show, so it cannot exist at 9 am on the day. It is another example of leakage."
+     },
+     {
+      "title": "This morning's weather forecast",
+      "text": [
+       "The forecast for the evening, as published at 8 am today."
+      ],
+      "answer": 0,
+      "why": "The forecast is available an hour before the prediction. In the past records, use the forecast as it stood that morning. The weather that really happened would be leakage."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "1dec6877-ceaf-4f1d-b91f-fef2b4d56c45",
+   "lessonTitle": "Unsupervised Learning Basics",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "What are you looking for?",
+    "intro": "None of these collections has labels. Decide what kind of structure each person needs to find.",
+    "choices": [
+     "Groups of similar items (clustering)",
+     "Odd ones out (anomaly detection)",
+     "Things that go together (association rules)",
+     "Fewer features (dimensionality reduction)"
+    ],
+    "cases": [
+     {
+      "title": "The server cupboard",
+      "text": [
+       "A school records the temperature of its server cupboard every minute. The caretaker wants a warning when a reading does not look normal."
+      ],
+      "answer": 1,
+      "why": "The method can learn what ordinary readings look like and flag any that lie far away. A flag means unusual, so someone still has to go and look."
+     },
+     {
+      "title": "Too many measurements",
+      "text": [
+       "A weather station records 45 measurements a day, and many of them rise and fall together. A volunteer wants to draw each day as one dot on a flat chart."
+      ],
+      "answer": 3,
+      "why": "Two new features that keep most of the variation would give each day a position on the chart. Some detail will be lost, so check that it does not matter for the question."
+     },
+     {
+      "title": "Gym visits",
+      "text": [
+       "A leisure centre has the time, length and day of every visit. It wants to find a few typical kinds of visitor so that it can plan its classes."
+      ],
+      "answer": 0,
+      "why": "Putting similar visits or visitors together is clustering. The centre must still choose how many groups to ask for and judge whether they are useful."
+     },
+     {
+      "title": "Borrowed seeds",
+      "text": [
+       "A seed library wants to know which packets people often borrow on the same visit, so that it can store them side by side."
+      ],
+      "answer": 2,
+      "why": "This asks which items occur together. Look at the lift as well as the confidence, because a very popular packet will appear alongside almost everything."
+     },
+     {
+      "title": "Sorting recordings",
+      "text": [
+       "A choir has 600 unlabelled recordings and wants to split them into a handful of sets that sound alike."
+      ],
+      "answer": 0,
+      "why": "Sets of similar items with no names given in advance are clusters. A person must listen to them and decide what each set has in common."
+     },
+     {
+      "title": "Sixty electricity bills",
+      "text": [
+       "A village hall has five years of monthly bills. The treasurer wants to know which months deserve a closer look."
+      ],
+      "answer": 1,
+      "why": "The treasurer is searching for months that do not fit the usual pattern. Winter bills are naturally higher, so what counts as normal should allow for the season."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "7826b42d-43be-41f7-b6f7-1e438d7b7003",
+   "lessonTitle": "Learning from Experience",
+   "block": {
+    "type": "interactive",
+    "widget": "settings-lab",
+    "title": "Keep the right version and report it honestly",
+    "intro": "A walking group has trained an app to name wildflowers from photos. The team saved three versions as training went on. Change the choices and watch what the team would tell its users. The figures are invented.",
+    "goal": "keep the version that will work best on new photos, give users an honest figure, and plan for what happens after launch.",
+    "request": "Write one sentence for the app's page saying how often it names a new photo wrongly.",
+    "changesAnswer": [
+     "version",
+     "report"
+    ],
+    "groups": [
+     {
+      "key": "version",
+      "label": "Which version to keep",
+      "start": "e9",
+      "hint": "Which version has the lowest error on photos that were not used for training?",
+      "options": [
+       {
+        "id": "e2",
+        "label": "After epoch 2",
+        "effect": "Training error 33%, validation error 35%."
+       },
+       {
+        "id": "e5",
+        "label": "After epoch 5",
+        "effect": "Training error 14%, validation error 21%."
+       },
+       {
+        "id": "e9",
+        "label": "After epoch 9",
+        "effect": "Training error 4%, validation error 29%."
+       }
+      ]
+     },
+     {
+      "key": "report",
+      "label": "Which figure to publish",
+      "start": "train",
+      "hint": "Publish the error on photos that were used neither to train the app nor to choose the version.",
+      "options": [
+       {
+        "id": "train",
+        "label": "Training error",
+        "effect": "Measured on the photos the app practised on."
+       },
+       {
+        "id": "val",
+        "label": "Validation error",
+        "effect": "Measured on photos kept back to compare the versions."
+       },
+       {
+        "id": "test",
+        "label": "Test error",
+        "effect": "Measured once, at the end, on photos not used for anything else."
+       }
+      ]
+     },
+     {
+      "key": "after",
+      "label": "After launch",
+      "start": "leave",
+      "hint": "Using a model does not improve it. Someone has to record results, check them and retrain it.",
+      "options": [
+       {
+        "id": "leave",
+        "label": "Leave it to improve through use",
+        "effect": "Nothing is checked, so nobody will notice if the app gets worse."
+       },
+       {
+        "id": "check",
+        "label": "Check a sample each month",
+        "effect": "An expert checks some new photos, including unusual ones, and the team retrains when needed."
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "e2|train": "\"This app names about 33 in every 100 new photos wrongly.\"\nBehind the sentence: that is the error on photos the app practised on. On photos it has never met, this version is wrong about 36 times in 100. This version stopped too early and has not learned enough.",
+     "e2|val": "\"This app names about 35 in every 100 new photos wrongly.\"\nBehind the sentence: the figure is close, but the validation photos were used to pick a version, so it tends to flatter the winner. On untouched photos the error is about 36 in 100. This version stopped too early and has not learned enough.",
+     "e2|test": "\"This app names about 36 in every 100 new photos wrongly.\"\nBehind the sentence: this comes from photos that played no part in training or choosing, so it is a fair estimate. This version stopped too early and has not learned enough.",
+     "e5|train": "\"This app names about 14 in every 100 new photos wrongly.\"\nBehind the sentence: that is the error on photos the app practised on. On photos it has never met, this version is wrong about 22 times in 100. Of the three versions, this one does best on new photos.",
+     "e5|val": "\"This app names about 21 in every 100 new photos wrongly.\"\nBehind the sentence: the figure is close, but the validation photos were used to pick a version, so it tends to flatter the winner. On untouched photos the error is about 22 in 100. Of the three versions, this one does best on new photos.",
+     "e5|test": "\"This app names about 22 in every 100 new photos wrongly.\"\nBehind the sentence: this comes from photos that played no part in training or choosing, so it is a fair estimate. Of the three versions, this one does best on new photos.",
+     "e9|train": "\"This app names about 4 in every 100 new photos wrongly.\"\nBehind the sentence: that is the error on photos the app practised on. On photos it has never met, this version is wrong about 30 times in 100. This version has begun to memorise its training photos.",
+     "e9|val": "\"This app names about 29 in every 100 new photos wrongly.\"\nBehind the sentence: the figure is close, but the validation photos were used to pick a version, so it tends to flatter the winner. On untouched photos the error is about 30 in 100. This version has begun to memorise its training photos.",
+     "e9|test": "\"This app names about 30 in every 100 new photos wrongly.\"\nBehind the sentence: this comes from photos that played no part in training or choosing, so it is a fair estimate. This version has begun to memorise its training photos."
+    },
+    "target": {
+     "version": "e5",
+     "report": "test",
+     "after": "check"
+    },
+    "done": "You stopped where validation error was lowest, reported the test error, and planned to keep checking."
+   }
+  },
+  {
+   "lessonId": "0f7565dd-f9e2-411d-8565-6bdd0be48557",
+   "lessonTitle": "Text Analysis and Language Understanding",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Match the technique to the need",
+    "intro": "Each organisation has a pile of text and one clear need. Choose the technique from this lesson that answers it most directly.",
+    "choices": [
+     "Named entity recognition",
+     "Semantic parsing",
+     "Text classification",
+     "Topic modelling"
+    ],
+    "cases": [
+     {
+      "title": "An index for old newspapers",
+      "text": [
+       "A local history society has 10,000 scanned articles. It wants a list of every person, place and date mentioned, so that members can search them."
+      ],
+      "answer": 0,
+      "why": "Finding mentions of people, places and dates and labelling their type is named entity recognition. It will not say what each person did."
+     },
+     {
+      "title": "What are people talking about?",
+      "text": [
+       "A charity has 6,000 survey comments. Nobody has read them, and there are no headings yet."
+      ],
+      "answer": 3,
+      "why": "With no headings and no labelled examples, topic modelling can look for groups of words that tend to occur together. A person must then read samples and name the themes."
+     },
+     {
+      "title": "Four folders",
+      "text": [
+       "A college gets hundreds of messages a day. Each must go into one of four folders: fees, timetable, computer help or other. Staff have sorted 5,000 past messages."
+      ],
+      "answer": 2,
+      "why": "The headings are fixed and there are labelled examples to learn from, so this is text classification."
+     },
+     {
+      "title": "Who lent what to whom?",
+      "text": [
+       "An archive holds shopkeepers' notebooks with lines such as \"Edith lent Joseph a ladder\". Researchers want to search for everyone who lent something to Joseph."
+      ],
+      "answer": 1,
+      "why": "Finding the two names is not enough, because the roles matter. Semantic parsing records the action, the lender, the borrower and the item."
+     },
+     {
+      "title": "Kinds of review",
+      "text": [
+       "A film festival wants each review marked as drama, comedy or documentary. Volunteers have marked 2,000 already."
+      ],
+      "answer": 2,
+      "why": "The labels were chosen in advance and examples exist. Learning to assign them to whole documents is text classification."
+     },
+     {
+      "title": "Who passed to whom?",
+      "text": [
+       "A football club has written match notes. The coach wants a table with one row for each pass, showing who passed and who received the ball."
+      ],
+      "answer": 1,
+      "why": "\"Asha found Mel\" and \"Mel found Asha\" contain the same names but describe opposite passes. The coach needs each person's role in the action, which is semantic parsing."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "875dff9b-d54d-4d59-8f58-6f2efe4d0559",
+   "lessonTitle": "Sentiment Detection and Language Translation",
+   "block": {
+    "type": "interactive",
+    "widget": "fact-check-lab",
+    "title": "Check a summary of customer comments",
+    "intro": "A garden centre café used a sentiment tool that splits comments by subject. One comment can count under more than one subject. An AI then turned the table into sentences for the manager. The figures and the sentences are examples written for this lesson.",
+    "source": {
+     "title": "Comments about the café, by subject",
+     "columns": [
+      "Subject",
+      "Positive",
+      "Neutral",
+      "Negative",
+      "Total"
+     ],
+     "rows": [
+      [
+       "Staff",
+       "60",
+       "10",
+       "10",
+       "80"
+      ],
+      [
+       "Food",
+       "40",
+       "20",
+       "20",
+       "80"
+      ],
+      [
+       "Waiting time",
+       "5",
+       "10",
+       "45",
+       "60"
+      ],
+      [
+       "Toilets",
+       "10",
+       "5",
+       "25",
+       "40"
+      ]
+     ]
+    },
+    "sentences": [
+     {
+      "text": "Staff had the largest share of positive comments, at 75%.",
+      "why": "60 of 80 is 75%. The next highest is food, with 40 of 80, or 50%."
+     },
+     {
+      "text": "Half of the comments about food were negative.",
+      "problem": true,
+      "why": "Only 20 of 80 were negative, which is a quarter. The half is the share that were positive."
+     },
+     {
+      "text": "Waiting time is the clearest problem, with 45 of its 60 comments negative.",
+      "why": "45 of 60 is 75%, the highest negative share in the table."
+     },
+     {
+      "text": "On toilets, negative comments outnumbered positive ones.",
+      "why": "There were 25 negative and 10 positive comments."
+     },
+     {
+      "text": "Most of the café's customers are unhappy about the wait.",
+      "problem": true,
+      "why": "The table counts comments, not customers. People who write comments are not a fair sample of everyone who visits."
+     },
+     {
+      "text": "The people behind the 10 neutral comments about staff had no feelings about the staff.",
+      "problem": true,
+      "why": "The tool judges the wording of a text. A neutral score does not show what a person felt."
+     },
+     {
+      "text": "Across the four subjects, 260 mentions were scored.",
+      "why": "80 + 80 + 60 + 40 = 260. As one comment can count under several subjects, there may be fewer than 260 comments."
+     }
+    ],
+    "done": "You checked the shares, and you kept what was written apart from what people feel."
+   }
+  },
+  {
+   "lessonId": "55e4f778-724e-4cbb-addf-7ad59cc025b3",
+   "lessonTitle": "Chatbots and Voice Assistants",
+   "block": {
+    "type": "interactive",
+    "widget": "settings-lab",
+    "title": "Set up a library chatbot",
+    "intro": "An invented library service is setting up a chatbot. The Elmhurst branch really shuts at 1 pm on Saturdays. Change the settings and see how the same visitor would be treated.",
+    "goal": "give a checked closing time, let the visitor reach a person, and measure whether the bot really helps.",
+    "request": "What time does Elmhurst shut on Saturday? And can I talk to somebody about a fine?",
+    "changesAnswer": [
+     "source",
+     "person"
+    ],
+    "groups": [
+     {
+      "key": "source",
+      "label": "Where opening times come from",
+      "start": "memory",
+      "hint": "A likely sentence is not a checked fact. Give the bot a trusted, current page to answer from.",
+      "options": [
+       {
+        "id": "memory",
+        "label": "The language model's own prediction",
+        "effect": "The model writes whatever is most likely to come next. It checks nothing."
+       },
+       {
+        "id": "page",
+        "label": "The library's current opening times page",
+        "effect": "The bot finds the page first and answers from it. Staff should still test it, because it could misread the page."
+       }
+      ]
+     },
+     {
+      "key": "person",
+      "label": "When a visitor asks for a person",
+      "start": "stall",
+      "hint": "A request for a person, in any words, should lead to a person.",
+      "options": [
+       {
+        "id": "stall",
+        "label": "Offer more automatic help first",
+        "effect": "Fewer chats reach staff, partly because some people give up."
+       },
+       {
+        "id": "pass",
+        "label": "Pass the chat to staff, with what has been said",
+        "effect": "The visitor does not have to start again."
+       }
+      ]
+     },
+     {
+      "key": "unsure",
+      "label": "When two meanings are almost equally likely",
+      "start": "guess",
+      "hint": "One short question costs less than acting on the wrong meaning.",
+      "options": [
+       {
+        "id": "guess",
+        "label": "Act on the likelier one",
+        "effect": "Quick, but nearly half of these guesses could be wrong."
+       },
+       {
+        "id": "ask",
+        "label": "Ask a short question",
+        "effect": "Adds a few seconds and avoids acting on the wrong meaning."
+       }
+      ]
+     },
+     {
+      "key": "measure",
+      "label": "How success is counted",
+      "start": "avoid",
+      "hint": "Some people who never reach staff have been given a wrong answer or have given up. Choose a measure that would show that.",
+      "options": [
+       {
+        "id": "avoid",
+        "label": "Every chat that never reaches staff",
+        "effect": "Counts people who gave up as successes."
+       },
+       {
+        "id": "review",
+        "label": "Chats that a review finds were answered correctly",
+        "effect": "Takes staff time, but shows wrong answers and people giving up."
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "memory|stall": "\"Elmhurst shuts at 5 pm on Saturday. I can help with fines. Would you like to read our page about fines?\"\nWhat happens next: the visitor arrives at 3 pm to a locked door, and still has not spoken to anyone.",
+     "memory|pass": "\"Elmhurst shuts at 5 pm on Saturday. I am passing you to a member of staff about the fine, with a copy of this chat.\"\nWhat happens next: the visitor gets help with the fine, but arrives at 3 pm to a locked door.",
+     "page|stall": "\"Elmhurst shuts at 1 pm on Saturday, according to our opening times page. I can help with fines. Would you like to read our page about fines?\"\nWhat happens next: the time is right, but the visitor asked for a person and did not get one.",
+     "page|pass": "\"Elmhurst shuts at 1 pm on Saturday, according to our opening times page. I am passing you to a member of staff about the fine, with a copy of this chat.\"\nWhat happens next: the visitor has the right time and a person to talk to."
+    },
+    "target": {
+     "source": "page",
+     "person": "pass",
+     "unsure": "ask",
+     "measure": "review"
+    },
+    "done": "The bot now answers from a trusted page, asks when it is unsure, and hands over when someone wants a person. The review will show whether that is enough."
+   }
+  },
+  {
+   "lessonId": "64eb83a7-2d0c-4a9c-9992-9c06d26c803e",
+   "lessonTitle": "Introduction to Computer Vision",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Choose the simplest task that answers the question",
+    "intro": "Each person has photos or video and one question. Pick the vision task that answers it without doing more than is needed.",
+    "choices": [
+     "Classification",
+     "Detection",
+     "Segmentation",
+     "Tracking"
+    ],
+    "cases": [
+     {
+      "title": "Moss on a roof",
+      "text": [
+       "A surveyor photographs roofs from directly above and wants to know what percentage of each roof is covered by moss."
+      ],
+      "answer": 2,
+      "why": "A percentage of the area needs every pixel to be labelled as moss, bare roof or background. A box around each patch would include clean tiles as well."
+     },
+     {
+      "title": "Lock gates",
+      "text": [
+       "A canal charity receives one photo of each lock every morning. It wants to know whether the gate in the photo is open or closed."
+      ],
+      "answer": 0,
+      "why": "Each photo needs one label from a short list, so classification is enough."
+     },
+     {
+      "title": "One trolley's journey",
+      "text": [
+       "A supermarket has car park video and wants to see the route taken by a single abandoned trolley."
+      ],
+      "answer": 3,
+      "why": "The same object has to be followed from frame to frame. Finding a trolley in each frame separately would not show that it is the same one."
+     },
+     {
+      "title": "Swans on a lake",
+      "text": [
+       "A warden has one photo of a lake and wants to know how many swans there are and where each one is. The birds are well spread out."
+      ],
+      "answer": 1,
+      "why": "Detection puts a labelled box around each swan, which gives both a count and the positions. The exact outlines are not needed."
+     },
+     {
+      "title": "Old photographs",
+      "text": [
+       "A family has 4,000 scanned photos and wants them split into indoors and outdoors."
+      ],
+      "answer": 0,
+      "why": "One label for the whole image answers the question. Nothing has to be located within the picture."
+     },
+     {
+      "title": "Parcels on a table",
+      "text": [
+       "A robot arm needs to know which items on a table are parcels and roughly where each one lies."
+      ],
+      "answer": 1,
+      "why": "A labelled box around each parcel gives its type and its rough position. If the arm needed the precise shape in order to grip, segmentation might be worth the extra work."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "86afe5f9-c2fb-49cc-9c10-927c120d03f9",
+   "lessonTitle": "Object Detection in Images",
+   "block": {
+    "type": "interactive",
+    "widget": "settings-lab",
+    "title": "Count walkers on a footbridge",
+    "intro": "A parks team points a camera at a footbridge. To test the system, a volunteer stood there for one hour and counted 120 walkers by hand. Change the settings and compare the system's count with the volunteer's. The figures are invented.",
+    "goal": "get close to the hand count, and keep no more information than the job needs.",
+    "request": "How many walkers crossed between 10 am and 11 am?",
+    "changesAnswer": [
+     "limit",
+     "count"
+    ],
+    "groups": [
+     {
+      "key": "limit",
+      "label": "Lowest confidence that counts as a walker",
+      "start": "low",
+      "hint": "Too low lets in shadows and bushes. Too high throws away real walkers. Compare each count with the 120.",
+      "options": [
+       {
+        "id": "low",
+        "label": "0.10",
+        "effect": "Almost every box is kept, including false alarms."
+       },
+       {
+        "id": "mid",
+        "label": "0.50",
+        "effect": "Weak guesses are dropped and most real walkers are kept."
+       },
+       {
+        "id": "high",
+        "label": "0.95",
+        "effect": "Only the most certain boxes are kept, so many real walkers are lost."
+       }
+      ]
+     },
+     {
+      "key": "count",
+      "label": "How walkers are counted",
+      "start": "boxes",
+      "hint": "One walker appears in many frames. How could each be counted once?",
+      "options": [
+       {
+        "id": "boxes",
+        "label": "Add up the boxes in every frame",
+        "effect": "Someone in view for 50 frames is counted about 50 times."
+       },
+       {
+        "id": "line",
+        "label": "Track each walker and count once at a line",
+        "effect": "Boxes are linked from frame to frame, and each track counts when it crosses the line."
+       }
+      ]
+     },
+     {
+      "key": "keep",
+      "label": "What is kept afterwards",
+      "start": "video",
+      "hint": "The question is how many, not who.",
+      "options": [
+       {
+        "id": "video",
+        "label": "The full video, in case it is useful",
+        "effect": "Recognisable people stay on file for no stated purpose."
+       },
+       {
+        "id": "counts",
+        "label": "The hourly counts, with the video deleted quickly",
+        "effect": "The team keeps what it needs and nothing about individuals."
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "low|boxes": "9,300. Each walker was counted again and again, and so were shadows and a waving branch.",
+     "mid|boxes": "5,800. The false alarms have mostly gone, but each walker is still counted in dozens of frames.",
+     "high|boxes": "2,600. Many real boxes were thrown away, and the rest are still counted in frame after frame.",
+     "low|line": "171. Each track is counted once, but some of the tracks are shadows and branches. The volunteer counted 120.",
+     "mid|line": "117. This is within 3 of the volunteer's 120. Two people side by side may have been counted as one.",
+     "high|line": "64. Nearly half of the walkers were missed, because the system was rarely certain enough."
+    },
+    "target": {
+     "limit": "mid",
+     "count": "line",
+     "keep": "counts"
+    },
+    "done": "A count of 117 against 120 is 2.5% low. Before trusting it, the team should repeat the test in rain, at dusk and on a crowded day."
+   }
+  },
+  {
+   "lessonId": "fbf4be83-9c47-4baa-83ee-47d6c96ae118",
+   "lessonTitle": "Medical Imaging with AI",
+   "block": {
+    "type": "interactive",
+    "widget": "fact-check-lab",
+    "title": "What does a flag really mean?",
+    "intro": "An imaginary screening service tested a tool on 5,000 people whose true condition was later confirmed. An AI wrote these sentences about the results. The figures and the sentences are examples written for this lesson, and nothing here is medical advice.",
+    "source": {
+     "title": "Results for 5,000 people",
+     "columns": [
+      "Tool's answer",
+      "Have the condition",
+      "Do not have it",
+      "Total"
+     ],
+     "rows": [
+      [
+       "Flagged",
+       "85",
+       "490",
+       "575"
+      ],
+      [
+       "Cleared",
+       "15",
+       "4,410",
+       "4,425"
+      ],
+      [
+       "Total",
+       "100",
+       "4,900",
+       "5,000"
+      ]
+     ]
+    },
+    "sentences": [
+     {
+      "text": "Someone who is flagged has an 85% chance of having the condition.",
+      "problem": true,
+      "why": "Start from the people who were flagged: 85 of 575 have the condition, which is about 15%. The sentence has confused sensitivity with the positive predictive value."
+     },
+     {
+      "text": "The tool flagged 85 of the 100 people who have the condition.",
+      "why": "This is its sensitivity, 85%. It describes the tool, starting from people who have the condition."
+     },
+     {
+      "text": "Of the 575 people flagged, 490 do not have the condition.",
+      "why": "The top row shows this. It is why a flag leads to further checks and is not a diagnosis."
+     },
+     {
+      "text": "The tool cleared 90% of the people who do not have the condition.",
+      "why": "This is its specificity: 4,410 of 4,900 is 90%."
+     },
+     {
+      "text": "Everybody who was cleared can be certain that they do not have the condition.",
+      "problem": true,
+      "why": "Fifteen people were cleared and do have it. A clear result is reassuring but not a promise."
+     },
+     {
+      "text": "In a clinic where 30% of patients have the condition, a flag would be right just as often as it is here.",
+      "problem": true,
+      "why": "Predictive values depend on how common the condition is. Here 2% have it. At 30%, with the same sensitivity and specificity, about 78% of flags would be right."
+     }
+    ],
+    "done": "You asked which group each percentage starts from. That one habit prevents most mistakes about medical tests."
+   }
+  },
+  {
+   "lessonId": "be12ec4a-7e85-48da-be22-1b0698c9d880",
+   "lessonTitle": "Smart Assistants: Your Digital Companions",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Which step went wrong?",
+    "intro": "Something has gone wrong in each home. Check what the app's history shows, then decide which step in the chain failed first.",
+    "choices": [
+     "Wake word",
+     "Speech to text",
+     "Meaning",
+     "Action"
+    ],
+    "cases": [
+     {
+      "title": "Leeks",
+      "text": [
+       "Rhian says, \"Add leeks to my shopping list.\" Her list now says something odd."
+      ],
+      "details": [
+       {
+        "label": "History shows",
+        "text": "Heard: \"add leaks to my shopping list\""
+       }
+      ],
+      "answer": 1,
+      "why": "The device woke and the request was heard, but the words were written down wrongly. The two sound the same, and the shopping list was the clue that the system missed."
+     },
+     {
+      "title": "A drama on the television",
+      "text": [
+       "Nobody has spoken to the speaker, but its light comes on during a play."
+      ],
+      "details": [
+       {
+        "label": "History shows",
+        "text": "A six-second recording of the television"
+       }
+      ],
+      "answer": 0,
+      "why": "Something in the play sounded like the device's name, so the detector on the device made a false match. Everything after that followed from the first step."
+     },
+     {
+      "title": "Ten minutes too soon",
+      "text": [
+       "Kofi says, \"Turn the lamp off in ten minutes.\" The lamp goes off at once."
+      ],
+      "details": [
+       {
+        "label": "History shows",
+        "text": "Heard: \"turn the lamp off in ten minutes\". Understood: lamp, off, now"
+       }
+      ],
+      "answer": 2,
+      "why": "The words were written down correctly, but the detail \"in ten minutes\" was lost when the system worked out what was wanted."
+     },
+     {
+      "title": "A cold hall",
+      "text": [
+       "Mo asks for the heating to be turned on. A voice says, \"Turning the heating on,\" but the hall stays cold."
+      ],
+      "details": [
+       {
+        "label": "History shows",
+        "text": "Heard and understood: heating, on. Heating control: not connected"
+       }
+      ],
+      "answer": 3,
+      "why": "The request was heard and understood. The last link, from the assistant to the heating control, failed. Checking the control's connection is a better first step than repeating the request."
+     },
+     {
+      "title": "Silence in the kitchen",
+      "text": [
+       "With the extractor fan on full, Ola says the speaker's name three times. Nothing happens."
+      ],
+      "details": [
+       {
+        "label": "History shows",
+        "text": "Nothing at all for that time"
+       }
+      ],
+      "answer": 0,
+      "why": "There is no recording, so the device never noticed its name. Noise can drown out the wake word."
+     },
+     {
+      "title": "A late start",
+      "text": [
+       "Beth asks for an alarm at seven. It goes off at eleven."
+      ],
+      "details": [
+       {
+        "label": "History shows",
+        "text": "Heard: \"set an alarm for eleven\". Alarm set: 11 am"
+       }
+      ],
+      "answer": 1,
+      "why": "The time was already wrong in the written version, so the steps that followed did as they were told. Listening to the spoken confirmation would have caught it."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "f264f86e-daa1-4634-a99f-cd30e3e8ef2a",
+   "lessonTitle": "Recommendation Systems: Personalising Your Experience",
+   "block": {
+    "type": "interactive",
+    "widget": "settings-lab",
+    "title": "Take back a shared account",
+    "intro": "Ifor likes gardening and history shows. His grandson uses the same streaming profile for cartoons, and last month Ifor watched nine short videos about mending a tap. Change the settings and see what the service suggests to him.",
+    "goal": "make the suggestions reflect Ifor's own taste, and leave him to decide when to stop watching.",
+    "request": "What shall I watch tonight?",
+    "changesAnswer": [
+     "profile",
+     "history"
+    ],
+    "groups": [
+     {
+      "key": "profile",
+      "label": "Profiles",
+      "start": "shared",
+      "hint": "Two people's viewing is being treated as one person's taste.",
+      "options": [
+       {
+        "id": "shared",
+        "label": "One profile for both of them",
+        "effect": "The service sees one viewer who likes everything they both watch."
+       },
+       {
+        "id": "own",
+        "label": "A separate profile each",
+        "effect": "The cartoons no longer count as clues about Ifor."
+       }
+      ]
+     },
+     {
+      "key": "history",
+      "label": "The tap-mending videos",
+      "start": "keep",
+      "hint": "The tap is mended. What does that burst of viewing tell the service now?",
+      "options": [
+       {
+        "id": "keep",
+        "label": "Leave them in the viewing history",
+        "effect": "Nine videos in one month look like a strong interest."
+       },
+       {
+        "id": "remove",
+        "label": "Delete them from the viewing history",
+        "effect": "A one-off need stops looking like a lasting interest."
+       }
+      ]
+     },
+     {
+      "key": "autoplay",
+      "label": "When a show ends",
+      "start": "on",
+      "hint": "Ifor would like to be the one who chooses the next show.",
+      "options": [
+       {
+        "id": "on",
+        "label": "Play the next one automatically",
+        "effect": "This helps to raise minutes watched, which may be the service's goal but is not Ifor's."
+       },
+       {
+        "id": "off",
+        "label": "Stop and wait",
+        "effect": "Ifor chooses whether to carry on."
+       }
+      ]
+     }
+    ],
+    "answers": {
+     "shared|keep": "1. A cartoon about dragons\n2. Fixing a dripping shower\n3. A garden makeover\n4. Another cartoon about dragons",
+     "shared|remove": "1. A cartoon about dragons\n2. A garden makeover\n3. The story of a Roman road\n4. Another cartoon about dragons",
+     "own|keep": "1. Fixing a dripping shower\n2. A garden makeover\n3. Ten plumbing mistakes\n4. The story of a Roman road",
+     "own|remove": "1. A garden makeover\n2. The story of a Roman road\n3. A year in a walled garden\n4. How castles were built"
+    },
+    "target": {
+     "profile": "own",
+     "history": "remove",
+     "autoplay": "off"
+    },
+    "done": "The list now reflects Ifor's own choices. He could still search for something different now and then, because the feedback loop has not gone away."
+   }
+  },
+  {
+   "lessonId": "22aedfa3-ef4e-4427-b4c7-543ea8bd91b2",
+   "lessonTitle": "Autonomous Vehicles: The Future of Transportation",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Who is doing the driving?",
+    "intro": "These vehicles are imaginary. Decide who does the driving in each one, using the levels in this lesson. The levels describe who does which job. They do not say what the law allows.",
+    "choices": [
+     "The person, with or without some help (levels 0 to 2)",
+     "The system, but the person must take over when asked (level 3)",
+     "The system, and it can make itself safe with nobody taking over (level 4)"
+    ],
+    "cases": [
+     {
+      "title": "Hands resting on the motorway",
+      "text": [
+       "The car steers, keeps its lane and keeps its distance. The handbook says that the driver must watch the road all the time."
+      ],
+      "answer": 0,
+      "why": "The car does both jobs, but the person has to supervise throughout. That is level 2, and the person is still driving."
+     },
+     {
+      "title": "A shuttle in the fog",
+      "text": [
+       "A minibus runs without a driver on five mapped streets. When fog comes down, it pulls in, stops safely and calls the control room."
+      ],
+      "answer": 2,
+      "why": "The system drives within set limits and makes itself safe without anyone taking the wheel. That is level 4."
+     },
+     {
+      "title": "Slow traffic",
+      "text": [
+       "In slow motorway traffic the car does all the driving, and the person may look away. When the road clears, it sounds a signal and they must take over within a set time."
+      ],
+      "answer": 1,
+      "why": "The system drives in set conditions, but it relies on a person being ready to take over when asked. That is level 3."
+     },
+     {
+      "title": "The SelfPilot badge",
+      "text": [
+       "A car carries a large SelfPilot badge. Its handbook says, \"Keep your hands ready and your eyes on the road at all times.\""
+      ],
+      "answer": 0,
+      "why": "Go by the job, not the name. If the person has to watch the road all the time, the person is driving."
+     },
+     {
+      "title": "Roadworks ahead",
+      "text": [
+       "On a ring road the car is driving itself. It spots roadworks that it cannot handle, sounds a warning and relies on the person to take the wheel within a set time."
+      ],
+      "answer": 1,
+      "why": "The plan depends on the person taking over, so this is level 3. A level 4 vehicle would have to reach a safe stop by itself if nobody responded."
+     },
+     {
+      "title": "Linen round the hospital",
+      "text": [
+       "A small vehicle carries linen around a closed hospital site at walking pace. If a sensor fails, it stops in a safe place. Nobody is on board."
+      ],
+      "answer": 2,
+      "why": "It works only within its site, but there it drives and deals with trouble by itself. That is level 4."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "a43c53b1-1ea6-4109-921f-f89ec50daf84",
+   "lessonTitle": "Bias in AI Systems",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Trace the bias to its source",
+    "intro": "Each case has one main cause, taken from four of the five entry points in this lesson. The details tell you what an investigation has already ruled out.",
+    "choices": [
+     "The question",
+     "The data",
+     "The labels",
+     "The use"
+    ],
+    "cases": [
+     {
+      "title": "Voices over seventy",
+      "text": [
+       "A tool that writes down what callers say makes four times as many errors with callers over 70."
+      ],
+      "details": [
+       {
+        "label": "Training recordings",
+        "text": "2,000 callers, of whom 40 were over 70"
+       },
+       {
+        "label": "Ruled out",
+        "text": "The transcripts were checked and are accurate for every age"
+       }
+      ],
+      "answer": 1,
+      "why": "The goal and the transcripts are sound, but older voices are hardly present, so the tool had little chance to learn them. This is sampling or representation bias."
+     },
+     {
+      "title": "Marks for essays",
+      "text": [
+       "An essay tool gives lower marks to writers who use regional words, even when their arguments are just as good."
+      ],
+      "details": [
+       {
+        "label": "Training essays",
+        "text": "Plenty from every region"
+       },
+       {
+        "label": "What the review found",
+        "text": "The people who marked the training essays had taken off marks for regional words"
+       }
+      ],
+      "answer": 2,
+      "why": "The tool learned faithfully from right answers that were not right. More essays with the same kind of marks would not help. The marks themselves need review."
+     },
+     {
+      "title": "Who needs a visit?",
+      "text": [
+       "A care service wants to visit people at risk of a fall. Its model predicts who will telephone the service most often, and it does that accurately."
+      ],
+      "details": [
+       {
+        "label": "Records of calls",
+        "text": "Complete and correct for everyone"
+       },
+       {
+        "label": "Ruled out",
+        "text": "No group is missing from the data"
+       }
+      ],
+      "answer": 0,
+      "why": "Telephoning often and being likely to fall are different things. A quiet person at high risk is overlooked, however good the model is. The team chose the wrong thing to predict."
+     },
+     {
+      "title": "From help to penalty",
+      "text": [
+       "A tool was built to suggest which topics a learner should revise. A college starts using its scores to decide who loses their place on the course."
+      ],
+      "details": [
+       {
+        "label": "The tool's original test",
+        "text": "It chose useful revision topics for learners of all backgrounds"
+       },
+       {
+        "label": "Tested for removing people from a course?",
+        "text": "No"
+       }
+      ],
+      "answer": 3,
+      "why": "Nothing inside the tool has changed. It is being used for a serious decision that it was never designed or tested for."
+     },
+     {
+      "title": "Promising staff",
+      "text": [
+       "A firm trains a tool to spot promising staff, using past promotions as the right answers. It rarely picks people who work part time."
+      ],
+      "details": [
+       {
+        "label": "Staff in the data",
+        "text": "Many part-time and full-time workers"
+       },
+       {
+        "label": "What a review found",
+        "text": "Managers had often passed over part-time staff who performed equally well"
+       }
+      ],
+      "answer": 2,
+      "why": "The records show who was promoted, not who deserved to be. The old habit has been passed on as if it were fact. This is historical bias in the labels."
+     },
+     {
+      "title": "A fall detector moves house",
+      "text": [
+       "A wrist device spots falls well for people who walk without help. A care home gives it to residents who use wheelchairs, and it misses most of their falls."
+      ],
+      "details": [
+       {
+        "label": "What the maker says",
+        "text": "Designed for adults who walk without help"
+       },
+       {
+        "label": "Tested with wheelchair users?",
+        "text": "No, and the maker says so"
+       }
+      ],
+      "answer": 3,
+      "why": "The device may be sound for the people it was built for. The fault lies in relying on it for people whose movements are quite different, without testing it with them first."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "b57d14b6-4d2f-4f95-ae16-284d06797c10",
+   "lessonTitle": "Privacy and Data Protection",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Trim the data request",
+    "intro": "A swimming club wants to forecast how busy each session will be so that it can plan its lifeguards. A supplier has asked for the items below. For each one, choose the least personal option that still does the job.",
+    "choices": [
+     "Send it as it is",
+     "Send a less detailed version",
+     "Leave it out"
+    ],
+    "cases": [
+     {
+      "title": "Entry records",
+      "text": [
+       "Each swimmer's membership number and the exact second they came in."
+      ],
+      "details": [
+       {
+        "label": "What the plan uses",
+        "text": "The number of swimmers in the pool in each half hour"
+       }
+      ],
+      "answer": 1,
+      "why": "The forecast needs to know how many people came and roughly when. The club can work out totals for each half hour itself and send those. Nobody's movements need to leave the building."
+     },
+     {
+      "title": "Past attendance",
+      "text": [
+       "The total number of swimmers at each session over the last two years."
+      ],
+      "answer": 0,
+      "why": "This is exactly what the forecast needs, and a session total does not single anyone out. If some sessions had only one or two swimmers, the club should think again about those."
+     },
+     {
+      "title": "Session details",
+      "text": [
+       "The day, the start time and the type of session, such as lanes or lessons."
+      ],
+      "answer": 0,
+      "why": "These facts describe the timetable, not people, and they are likely to be the most useful clues to demand."
+     },
+     {
+      "title": "Medical notes",
+      "text": [
+       "Notes from members who need a hoist or who have a heart condition."
+      ],
+      "answer": 2,
+      "why": "People gave these notes for their own safety, not for forecasting. Health information needs extra protection, and the plan does not use it."
+     },
+     {
+      "title": "Home addresses",
+      "text": [
+       "The full address of every member."
+      ],
+      "details": [
+       {
+        "label": "What the plan uses",
+        "text": "The share of members who travel in from outside the town, because bad weather may keep them away"
+       }
+      ],
+      "answer": 1,
+      "why": "The plan needs one figure, the share of members from outside the town. The club can work that out and send the percentage. The addresses can stay where they are."
+     },
+     {
+      "title": "Entrance camera",
+      "text": [
+       "Six months of video from the front door. The supplier says that AI always works better with more data."
+      ],
+      "answer": 2,
+      "why": "The attendance totals already say how many people came. Video of recognisable people, including children, adds risk and nothing that the plan needs. \"More data\" is not a purpose."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "91bb0e07-0df9-4e38-8da5-9f788592e4ed",
+   "lessonTitle": "Algorithmic Fairness and Accountability",
+   "block": {
+    "type": "interactive",
+    "widget": "fact-check-lab",
+    "title": "Check a claim of fairness",
+    "intro": "A training scheme used a tool to choose people for interview. Later it found out who had really been suited. An AI was asked to write a short report on fairness. The figures and the sentences are examples written for this lesson. Work out the rates before you mark the sentences.",
+    "source": {
+     "title": "Interview invitations",
+     "columns": [
+      "Count",
+      "Group A",
+      "Group B"
+     ],
+     "rows": [
+      [
+       "Applicants",
+       "200",
+       "100"
+      ],
+      [
+       "Suited",
+       "80",
+       "40"
+      ],
+      [
+       "Suited and invited",
+       "64",
+       "24"
+      ],
+      [
+       "Not suited but invited",
+       "12",
+       "6"
+      ],
+      [
+       "Invited altogether",
+       "76",
+       "30"
+      ]
+     ]
+    },
+    "sentences": [
+     {
+      "text": "The selection rate was 38% for Group A and 30% for Group B.",
+      "why": "76/200 = 38% and 30/100 = 30%. In both groups 40% of applicants were suited, so the gap does not come from a difference there."
+     },
+     {
+      "text": "A suited person had the same chance of an invitation in either group.",
+      "problem": true,
+      "why": "The true positive rates differ: 64/80 = 80% for Group A and 24/40 = 60% for Group B."
+     },
+     {
+      "text": "In each group 16 suited people were turned away, so the harm was shared equally.",
+      "problem": true,
+      "why": "The counts match but the groups do not. It was 16 of 80 suited people in Group A, or 20%, and 16 of 40 in Group B, or 40%."
+     },
+     {
+      "text": "Unsuited people were invited at the same rate, 10%, in both groups.",
+      "why": "Group A had 120 unsuited applicants and 12 were invited. Group B had 60 and 6 were invited. Both are 10%. Equalised odds needs the true positive rates to match as well, and they do not."
+     },
+     {
+      "text": "About 84% of the invitations in Group A and 80% in Group B went to suited people.",
+      "why": "64/76 is about 84%, and 24/30 is 80%. This is the precision in each group."
+     },
+     {
+      "text": "The gap in selection rates proves that the scheme broke equality law.",
+      "problem": true,
+      "why": "The table cannot prove that. The Equality Act does not set a percentage gap that is automatically unlawful. The gap is a strong reason to investigate and to take advice."
+     }
+    ],
+    "done": "You worked out rates as well as counts, and you separated a warning sign from a legal conclusion."
+   }
+  },
+  {
+   "lessonId": "bcfb244a-9488-4547-93ab-a7a0b564dc14",
+   "lessonTitle": "Edge AI and Distributed Intelligence",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Device, cloud or both?",
+    "intro": "Test each design with the questions from this lesson: how fast, how much data, and what happens when the connection fails? The figures are invented.",
+    "choices": [
+     "On the device",
+     "In the cloud",
+     "Both: urgent work on the device, a summary to the cloud"
+    ],
+    "cases": [
+     {
+      "title": "Falls on the hill",
+      "text": [
+       "A walker's wristband must sound an alarm when it detects a fall. The rescue team would also like to see which paths have the most falls."
+      ],
+      "details": [
+       {
+        "label": "Signal on the hill",
+        "text": "Often none"
+       },
+       {
+        "label": "What the team wants",
+        "text": "Weekly totals for each path, with no names"
+       }
+      ],
+      "answer": 2,
+      "why": "The alarm cannot wait for a signal, so the band must make that decision itself. The path totals are not urgent and need results from many bands, so they can be sent when there is a connection."
+     },
+     {
+      "title": "A saw that must stop",
+      "text": [
+       "A sensor on a bench saw must stop the blade when it detects a hand."
+      ],
+      "details": [
+       {
+        "label": "Time allowed",
+        "text": "20 ms"
+       },
+       {
+        "label": "Time to the cloud and back",
+        "text": "80 ms on a good day"
+       },
+       {
+        "label": "Who else needs the result?",
+        "text": "Nobody"
+       }
+      ],
+      "answer": 0,
+      "why": "Sending the signal away and back takes longer than the whole time allowed, even when the network is working well. The decision has to be made on the machine, and nothing here needs to be sent elsewhere."
+     },
+     {
+      "title": "What customers say",
+      "text": [
+       "Sixty garden centres send in their comment cards, with no names, and a large model groups all the comments into themes once a month."
+      ],
+      "details": [
+       {
+        "label": "Time allowed",
+        "text": "Until the next morning"
+       },
+       {
+        "label": "Data from each shop",
+        "text": "3 MB a month"
+       },
+       {
+        "label": "Model size",
+        "text": "Too large for the computers in each shop"
+       }
+      ],
+      "answer": 1,
+      "why": "Nobody is harmed by a delay, the model is large, and the comments have to be combined from many places. All three point to the cloud."
+     },
+     {
+      "title": "Handwritten letters",
+      "text": [
+       "An archive wants a large language model to transcribe 900 scanned letters from the 1890s."
+      ],
+      "details": [
+       {
+        "label": "Time allowed",
+        "text": "Several weeks"
+       },
+       {
+        "label": "Connection",
+        "text": "Fast and reliable"
+       },
+       {
+        "label": "Model size",
+        "text": "Too large for the archive's computers"
+       },
+       {
+        "label": "Who can see the letters now?",
+        "text": "Anyone: they are on public display"
+       }
+      ],
+      "answer": 1,
+      "why": "The work can wait, the connection is good and the model is large. The letters are already on public display, so there is little reason to keep the work on site. People should still check the transcripts."
+     },
+     {
+      "title": "A clearer conversation",
+      "text": [
+       "A hearing aid separates speech from background noise while someone is talking."
+      ],
+      "details": [
+       {
+        "label": "Time allowed",
+        "text": "A few milliseconds"
+       },
+       {
+        "label": "Who else needs the result?",
+        "text": "Nobody"
+       }
+      ],
+      "answer": 0,
+      "why": "Even a short delay would be distracting, and the sound is a private conversation. Doing the work on the device avoids both the wait and the need to send it anywhere."
+     },
+     {
+      "title": "Bus doors",
+      "text": [
+       "A camera on each of 200 buses stops the doors from closing on someone. Planners also want to know how many people use each route."
+      ],
+      "details": [
+       {
+        "label": "Time allowed for the doors",
+        "text": "A fraction of a second"
+       },
+       {
+        "label": "What the planners want",
+        "text": "Daily totals for each route"
+       }
+      ],
+      "answer": 2,
+      "why": "The doors need an answer at once, whether or not there is a signal. The planners need daily totals from all 200 buses, and small counts can be sent later without any pictures."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "9a94a38d-3900-4db0-bf52-1c1c55384864",
+   "lessonTitle": "Human-AI Collaboration Evolution",
+   "block": {
+    "type": "interactive",
+    "widget": "fact-check-lab",
+    "title": "Is the human check earning its keep?",
+    "intro": "A records office uses AI to choose the right department for each of 400 letters. A reviewer accepts or overrules each choice, and the correct department is known. When the reviewer overrules a wrong choice, they always pick the right one. An AI wrote this summary. The figures and the sentences are examples written for this lesson.",
+    "source": {
+     "title": "Results for 400 letters",
+     "columns": [
+      "AI's choice",
+      "Reviewer accepts",
+      "Reviewer overrules",
+      "Total"
+     ],
+     "rows": [
+      [
+       "Right",
+       "325",
+       "15",
+       "340"
+      ],
+      [
+       "Wrong",
+       "24",
+       "36",
+       "60"
+      ],
+      [
+       "Total",
+       "349",
+       "51",
+       "400"
+      ]
+     ]
+    },
+    "sentences": [
+     {
+      "text": "Every change that the reviewer made was an improvement.",
+      "problem": true,
+      "why": "Of the 51 changes, 15 replaced a choice that was already right."
+     },
+     {
+      "text": "The AI alone was right for 85% of the letters.",
+      "why": "340 of 400 is 85%."
+     },
+     {
+      "text": "With the reviewer, 361 of the 400 letters went to the right department.",
+      "why": "Count the right choices that were accepted and the wrong ones that were put right: 325 + 36 = 361, which is about 90%."
+     },
+     {
+      "text": "The check fixed 36 errors and added 15, a net gain of 21.",
+      "why": "36 − 15 = 21, which matches the rise from 340 to 361."
+     },
+     {
+      "text": "The reviewer caught 60% of the AI's errors.",
+      "why": "The AI made 60 errors and the reviewer overruled 36 of them. 36/60 = 60%."
+     },
+     {
+      "text": "The 24 wrong choices that slipped through are a sign of under-trust.",
+      "problem": true,
+      "why": "Accepting output that is wrong is over-trust. Under-trust is the other corner of the table: the 15 right choices that were overruled."
+     },
+     {
+      "text": "The pair did better than the reviewer would have done alone.",
+      "problem": true,
+      "why": "The table does not say how the reviewer does without the AI. To find out, the office would have to test that too."
+     }
+    ],
+    "done": "You counted the errors added as well as the errors fixed, and you noticed what had not been tested."
+   }
+  },
+  {
+   "lessonId": "d8d14fb0-6b9b-4a50-a86f-7b57a454ca17",
+   "lessonTitle": "Societal Implications and Future Considerations",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Measurement, forecast or fog?",
+    "intro": "Sort these claims. They are all invented. For each one ask: has it already happened, could it be proved wrong later, or could it never fail?",
+    "choices": [
+     "A measurement of something that has happened",
+     "A forecast that could be proved wrong",
+     "Too vague to be proved wrong"
+    ],
+    "cases": [
+     {
+      "title": "From a survey report",
+      "text": [
+       "\"In our spring survey of 1,200 UK firms, 28% said that staff had used an AI tool in the previous month.\""
+      ],
+      "answer": 0,
+      "why": "It reports what was found, from whom and when. You can still ask how the firms were chosen and whether the people who answered knew what their staff were using."
+     },
+     {
+      "title": "From a conference speech",
+      "text": [
+       "\"AI will transform the way we care for one another.\""
+      ],
+      "answer": 2,
+      "why": "There is no measure, no amount and no date. Whatever happens, the speaker could claim to have been right."
+     },
+     {
+      "title": "From a consultant",
+      "text": [
+       "\"By the end of 2035, at least 40% of calls to UK councils will be answered first by an automated voice.\""
+      ],
+      "answer": 1,
+      "why": "It names a measure, an amount and a deadline, so it can fail. That makes it checkable, not likely. Ask what it assumes and what the consultant sells."
+     },
+     {
+      "title": "From a magazine",
+      "text": [
+       "\"Experts believe that AI could soon have a major effect on the high street.\""
+      ],
+      "answer": 2,
+      "why": "\"Could\", \"soon\" and \"major\" leave nothing to test, and the experts are not named."
+     },
+     {
+      "title": "From a delivery firm",
+      "text": [
+       "\"Our depot used 12% less electricity for each parcel this year than last year.\""
+      ],
+      "answer": 0,
+      "why": "This compares two years that have already happened. It says nothing about the total: if the depot handled far more parcels, its total use may have gone up."
+     },
+     {
+      "title": "From a trade paper",
+      "text": [
+       "\"In March 2034, fewer than half of the UK bank branches open at the end of 2026 will still be open.\""
+      ],
+      "answer": 1,
+      "why": "Someone could count the branches on that date and find the claim right or wrong. It is a forecast, however certain it sounds."
+     }
+    ]
+   }
+  }
+ ]
+}

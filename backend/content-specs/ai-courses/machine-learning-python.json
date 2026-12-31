@@ -1,0 +1,1793 @@
+{
+ "track": "machine-learning-python",
+ "newTopics": [],
+ "newLessons": [
+  {
+   "key": "build-and-defend-a-model",
+   "topic": "Neural Networks and Real Projects",
+   "after": "Fairness, Documentation and Monitoring",
+   "title": "Project: Build and Defend a Model",
+   "summary": "Build a small model for a tool library, test it once against a simple rule, count the mistakes for each place, and defend your decision in a one-page report.",
+   "estMinutes": 90,
+   "blocks": [
+    {
+     "type": "heading",
+     "content": "A library of drills and ladders"
+    },
+    {
+     "type": "paragraph",
+     "content": "Fennick Vale Tool Library lends drills, ladders and hedge trimmers. When a tool comes back late, the next borrower's weekend is spoiled, and a volunteer spends time on messages and apologies. A phone call the day before the due date helps, but nobody has time to phone everybody. Could a model suggest whom to phone? In this project you will build one, test it honestly and defend a decision about it. The library, its loans and all the figures are invented for practice."
+    },
+    {
+     "type": "paragraph",
+     "content": "The project uses ideas from the whole course. Expect to spend an hour or two on it, perhaps in several sittings. You will finish with something to keep: a one-page report that you could show to somebody."
+    },
+    {
+     "type": "list",
+     "items": [
+      "Stage 1: settle the rules before you look at any score.",
+      "Stage 2: study the training loans and put a price on some simple policies.",
+      "Stage 3: train the model.",
+      "Stage 4: open the test, once, and count the mistakes for each place.",
+      "Stage 5: check a draft summary against the results.",
+      "Stage 6: decide, and write the report."
+     ]
+    },
+    {
+     "type": "heading",
+     "content": "Stage 1: settle the rules first"
+    },
+    {
+     "type": "paragraph",
+     "content": "The question is: on the day a tool goes out, how likely is it to come back late? One row is one loan. Two facts are known by then: the number of days booked, and how many of the member's last few loans came back late. The table also records the place, S for the shed in town and V for the van. The van stops for an hour in each village on weekday mornings."
+    },
+    {
+     "type": "paragraph",
+     "content": "The committee asked us to keep the place out of the model, hoping that this would make it even-handed. We agreed on one condition: we would still measure the results for each place."
+    },
+    {
+     "type": "paragraph",
+     "content": "The volunteers estimated the costs. A call takes 4 minutes. A late tool costs 20 minutes of chasing. A call prevents about half of the late returns, so a late loan that was phoned costs 10 minutes on average, besides the call itself."
+    },
+    {
+     "type": "subheading",
+     "content": "Worked example: the price of four loans"
+    },
+    {
+     "type": "paragraph",
+     "content": "One experienced volunteer already has a rule: phone anybody with an earlier late return. Here is what it would cost on four loans."
+    },
+    {
+     "type": "code",
+     "content": "Days  Earlier lates  Came back   Phoned?   Minutes\n  7         1          late        yes      4 + 10 = 14\n 14         0          late        no                20\n  3         2          on time     yes                4\n  5         0          on time     no                 0\n                                   Total             38\n\nPhone nobody:    20 + 20 = 40\nPhone everybody: 14 + 14 + 4 + 4 = 36"
+    },
+    {
+     "type": "paragraph",
+     "content": "The costs also give the threshold. A call always costs 4 minutes and saves 10 on average if the loan would have been late. As in the lesson \"Thresholds and ROC Curves\", phoning pays when the chance is above 4/10 = 0.4."
+    },
+    {
+     "type": "paragraph",
+     "content": "Last, the bar. A model has to be looked after, so the committee will consider it only if it saves at least half a minute a loan compared with the rule. On 32 test loans that is 16 minutes. We write this down now, because after seeing the result it is tempting to move the bar."
+    },
+    {
+     "type": "heading",
+     "content": "Stage 2: study the training loans"
+    },
+    {
+     "type": "paragraph",
+     "content": "There are 80 loans, each by a different member, with no names. The first 48 are for training and the 32 that followed are the test. We split by time because the model will be used on future loans. No borrower was phoned in that period, so the outcomes show what happens without calls. Here is the whole table as Python data. Save it as loans.py if you want to repeat the project on your own computer."
+    },
+    {
+     "type": "code",
+     "content": "# (days booked, earlier late returns, place, came back late)\nTRAIN = [\n    (4, 0, \"S\", 0), (21, 0, \"S\", 0), (3, 0, \"S\", 0), (14, 0, \"S\", 0),\n    (7, 1, \"S\", 1), (14, 0, \"S\", 0), (3, 1, \"V\", 0), (14, 0, \"S\", 0),\n    (4, 3, \"S\", 1), (14, 1, \"S\", 1), (21, 0, \"V\", 1), (2, 0, \"S\", 0),\n    (7, 0, \"V\", 0), (14, 0, \"V\", 0), (14, 1, \"V\", 1), (10, 0, \"S\", 1),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (5, 0, \"V\", 0), (7, 3, \"S\", 0),\n    (3, 1, \"S\", 0), (5, 1, \"S\", 1), (3, 2, \"V\", 0), (3, 1, \"S\", 0),\n    (14, 2, \"S\", 1), (14, 1, \"S\", 0), (14, 0, \"V\", 1), (7, 1, \"V\", 1),\n    (21, 1, \"V\", 1), (3, 3, \"V\", 1), (5, 1, \"V\", 0), (2, 0, \"V\", 1),\n    (5, 0, \"S\", 0), (10, 2, \"S\", 1), (14, 0, \"S\", 0), (7, 0, \"S\", 0),\n    (7, 0, \"S\", 0), (3, 3, \"V\", 1), (14, 0, \"V\", 1), (7, 0, \"V\", 0),\n    (2, 0, \"V\", 0), (14, 0, \"S\", 0), (7, 0, \"V\", 0), (21, 0, \"S\", 0),\n    (14, 1, \"V\", 1), (10, 0, \"S\", 0), (7, 2, \"S\", 0), (4, 3, \"S\", 1),\n]\n\nTEST = [\n    (3, 0, \"S\", 0), (4, 0, \"V\", 0), (2, 1, \"S\", 0), (10, 0, \"V\", 0),\n    (7, 2, \"V\", 1), (14, 0, \"S\", 0), (14, 0, \"V\", 1), (7, 3, \"S\", 1),\n    (21, 1, \"S\", 1), (21, 0, \"S\", 1), (7, 1, \"S\", 1), (3, 3, \"V\", 1),\n    (7, 0, \"V\", 0), (4, 0, \"S\", 0), (4, 2, \"S\", 0), (14, 3, \"S\", 1),\n    (7, 1, \"V\", 1), (5, 2, \"V\", 0), (7, 3, \"S\", 0), (10, 0, \"V\", 1),\n    (14, 0, \"S\", 0), (14, 2, \"S\", 1), (7, 1, \"S\", 0), (7, 0, \"S\", 0),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (4, 0, \"V\", 0), (7, 1, \"S\", 0),\n    (7, 2, \"V\", 1), (7, 1, \"S\", 0), (7, 0, \"S\", 0), (5, 1, \"S\", 0),\n]"
+    },
+    {
+     "type": "paragraph",
+     "content": "Try not to study the test loans now. In the training loans, 18 of 48 came back late. For people with no earlier late return it was 5 of 26, and for the others 13 of 22. At the shed it was 8 of 29, and at the van 10 of 19. That last pair is worth remembering."
+    },
+    {
+     "type": "code_exercise",
+     "title": "Put a price on three policies",
+     "prompt": "The 48 training loans are in the program. A policy is a function that takes one loan and returns True for \"phone this borrower\" and False for \"do not phone\". Three policies are written for you.\n\nFinish minutes(loans, call). It returns the total cost of a policy over a list of loans, using the library's figures:\n- phoned: 4 minutes for the call, and 10 more if the loan was late\n- not phoned: 20 minutes if the loan was late, and nothing if it was on time.",
+     "starter": "# (days booked, earlier late returns, place, came back late)\nTRAIN = [\n    (4, 0, \"S\", 0), (21, 0, \"S\", 0), (3, 0, \"S\", 0), (14, 0, \"S\", 0),\n    (7, 1, \"S\", 1), (14, 0, \"S\", 0), (3, 1, \"V\", 0), (14, 0, \"S\", 0),\n    (4, 3, \"S\", 1), (14, 1, \"S\", 1), (21, 0, \"V\", 1), (2, 0, \"S\", 0),\n    (7, 0, \"V\", 0), (14, 0, \"V\", 0), (14, 1, \"V\", 1), (10, 0, \"S\", 1),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (5, 0, \"V\", 0), (7, 3, \"S\", 0),\n    (3, 1, \"S\", 0), (5, 1, \"S\", 1), (3, 2, \"V\", 0), (3, 1, \"S\", 0),\n    (14, 2, \"S\", 1), (14, 1, \"S\", 0), (14, 0, \"V\", 1), (7, 1, \"V\", 1),\n    (21, 1, \"V\", 1), (3, 3, \"V\", 1), (5, 1, \"V\", 0), (2, 0, \"V\", 1),\n    (5, 0, \"S\", 0), (10, 2, \"S\", 1), (14, 0, \"S\", 0), (7, 0, \"S\", 0),\n    (7, 0, \"S\", 0), (3, 3, \"V\", 1), (14, 0, \"V\", 1), (7, 0, \"V\", 0),\n    (2, 0, \"V\", 0), (14, 0, \"S\", 0), (7, 0, \"V\", 0), (21, 0, \"S\", 0),\n    (14, 1, \"V\", 1), (10, 0, \"S\", 0), (7, 2, \"S\", 0), (4, 3, \"S\", 1),\n]\n\ndef never(loan):\n    return False\n\ndef always(loan):\n    return True\n\ndef rule(loan):              # the volunteer's rule\n    return loan[1] >= 1\n\ndef minutes(loans, call):\n    total = 0\n    for loan in loans:\n        late = loan[3] == 1\n        # Add the cost of this loan to total\n\n    return total\n\nfor name, call in [(\"never\", never), (\"always\", always),\n                   (\"rule\", rule)]:\n    print(name, minutes(TRAIN, call))",
+     "solution": "# (days booked, earlier late returns, place, came back late)\nTRAIN = [\n    (4, 0, \"S\", 0), (21, 0, \"S\", 0), (3, 0, \"S\", 0), (14, 0, \"S\", 0),\n    (7, 1, \"S\", 1), (14, 0, \"S\", 0), (3, 1, \"V\", 0), (14, 0, \"S\", 0),\n    (4, 3, \"S\", 1), (14, 1, \"S\", 1), (21, 0, \"V\", 1), (2, 0, \"S\", 0),\n    (7, 0, \"V\", 0), (14, 0, \"V\", 0), (14, 1, \"V\", 1), (10, 0, \"S\", 1),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (5, 0, \"V\", 0), (7, 3, \"S\", 0),\n    (3, 1, \"S\", 0), (5, 1, \"S\", 1), (3, 2, \"V\", 0), (3, 1, \"S\", 0),\n    (14, 2, \"S\", 1), (14, 1, \"S\", 0), (14, 0, \"V\", 1), (7, 1, \"V\", 1),\n    (21, 1, \"V\", 1), (3, 3, \"V\", 1), (5, 1, \"V\", 0), (2, 0, \"V\", 1),\n    (5, 0, \"S\", 0), (10, 2, \"S\", 1), (14, 0, \"S\", 0), (7, 0, \"S\", 0),\n    (7, 0, \"S\", 0), (3, 3, \"V\", 1), (14, 0, \"V\", 1), (7, 0, \"V\", 0),\n    (2, 0, \"V\", 0), (14, 0, \"S\", 0), (7, 0, \"V\", 0), (21, 0, \"S\", 0),\n    (14, 1, \"V\", 1), (10, 0, \"S\", 0), (7, 2, \"S\", 0), (4, 3, \"S\", 1),\n]\n\ndef never(loan):\n    return False\n\ndef always(loan):\n    return True\n\ndef rule(loan):              # the volunteer's rule\n    return loan[1] >= 1\n\ndef minutes(loans, call):\n    total = 0\n    for loan in loans:\n        late = loan[3] == 1\n        if call(loan):\n            total += 4\n            if late:\n                total += 10\n        elif late:\n            total += 20\n    return total\n\nfor name, call in [(\"never\", never), (\"always\", always),\n                   (\"rule\", rule)]:\n    print(name, minutes(TRAIN, call))",
+     "hints": [
+      "Ask the policy first: if call(loan): starts the branch for the borrowers who are phoned.",
+      "In the first branch, add 4 every time, and 10 more if late is True.",
+      "In the other branch, add 20 if late is True. An on-time loan without a call costs nothing."
+     ],
+     "checks": [
+      {
+       "say": "One late loan with a call costs 4 + 10",
+       "expr": "minutes([(7, 1, \"S\", 1)], always)",
+       "value": "14"
+      },
+      {
+       "say": "One late loan without a call",
+       "expr": "minutes([(7, 1, \"S\", 1)], never)",
+       "value": "20"
+      },
+      {
+       "say": "One on-time loan with a call",
+       "expr": "minutes([(7, 1, \"S\", 0)], always)",
+       "value": "4"
+      },
+      {
+       "say": "Never phoning, over the training loans",
+       "expr": "minutes(TRAIN, never)",
+       "value": "360"
+      },
+      {
+       "say": "Always phoning, over the training loans",
+       "expr": "minutes(TRAIN, always)",
+       "value": "372"
+      },
+      {
+       "say": "The volunteer's rule, over the training loans",
+       "expr": "minutes(TRAIN, rule)",
+       "value": "318"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "content": "You should have 360 minutes for phoning nobody, 372 for phoning everybody and 318 for the rule. So the rule is the rival to beat. The policy that ignores the data completely is not."
+    },
+    {
+     "type": "heading",
+     "content": "Stage 3: train the model"
+    },
+    {
+     "type": "paragraph",
+     "content": "With 48 loans and two features, a small model is the sensible choice. Logistic regression gives a probability, which the threshold needs, and its weights can be explained to a committee."
+    },
+    {
+     "type": "code_exercise",
+     "title": "Train the model on the training loans",
+     "prompt": "This is logistic regression in plain Python. Four pieces are missing, and each place is marked with a numbered comment.\n\n1. scale(values) returns the mean and the standard deviation. Divide by the number of values.\n2. chance(loan, model) works out the score b + w1 × x1 + w2 × x2 and returns its sigmoid, 1 / (1 + exp(-score)).\n3. For each loan, add error × x1 / n to slope_1 and error × x2 / n to slope_2.\n4. After each round, take rate × slope away from w1 and from w2, as the line for b does.\n\nThe test loans are not in this program, so it cannot learn from them by accident.",
+     "starter": "from math import exp, sqrt\n\n# (days booked, earlier late returns, place, came back late)\nTRAIN = [\n    (4, 0, \"S\", 0), (21, 0, \"S\", 0), (3, 0, \"S\", 0), (14, 0, \"S\", 0),\n    (7, 1, \"S\", 1), (14, 0, \"S\", 0), (3, 1, \"V\", 0), (14, 0, \"S\", 0),\n    (4, 3, \"S\", 1), (14, 1, \"S\", 1), (21, 0, \"V\", 1), (2, 0, \"S\", 0),\n    (7, 0, \"V\", 0), (14, 0, \"V\", 0), (14, 1, \"V\", 1), (10, 0, \"S\", 1),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (5, 0, \"V\", 0), (7, 3, \"S\", 0),\n    (3, 1, \"S\", 0), (5, 1, \"S\", 1), (3, 2, \"V\", 0), (3, 1, \"S\", 0),\n    (14, 2, \"S\", 1), (14, 1, \"S\", 0), (14, 0, \"V\", 1), (7, 1, \"V\", 1),\n    (21, 1, \"V\", 1), (3, 3, \"V\", 1), (5, 1, \"V\", 0), (2, 0, \"V\", 1),\n    (5, 0, \"S\", 0), (10, 2, \"S\", 1), (14, 0, \"S\", 0), (7, 0, \"S\", 0),\n    (7, 0, \"S\", 0), (3, 3, \"V\", 1), (14, 0, \"V\", 1), (7, 0, \"V\", 0),\n    (2, 0, \"V\", 0), (14, 0, \"S\", 0), (7, 0, \"V\", 0), (21, 0, \"S\", 0),\n    (14, 1, \"V\", 1), (10, 0, \"S\", 0), (7, 2, \"S\", 0), (4, 3, \"S\", 1),\n]\n\ndef scale(values):\n    # 1. Return the mean and the standard deviation\n    return 0, 1\n\ndef chance(loan, model):\n    (mean_1, sd_1), (mean_2, sd_2), b, w1, w2 = model\n    x1 = (loan[0] - mean_1) / sd_1       # days booked, scaled\n    x2 = (loan[1] - mean_2) / sd_2       # earlier lates, scaled\n    # 2. Work out the score, then return its sigmoid\n    return 0.5\n\ndef train(loans, rounds, rate=0.5):\n    days = scale([loan[0] for loan in loans])\n    past = scale([loan[1] for loan in loans])\n    b = w1 = w2 = 0.0\n    n = len(loans)\n    for turn in range(rounds):\n        slope_b = slope_1 = slope_2 = 0.0\n        for loan in loans:\n            error = chance(loan, (days, past, b, w1, w2)) - loan[3]\n            x1 = (loan[0] - days[0]) / days[1]\n            x2 = (loan[1] - past[0]) / past[1]\n            slope_b += error / n\n            # 3. Add this loan's share to slope_1 and slope_2\n\n        b -= rate * slope_b\n        # 4. Move w1 and w2 in the same way\n\n    return days, past, b, w1, w2\n\nmodel = train(TRAIN, 500)\ndays, past, b, w1, w2 = model\nprint(\"days: mean\", round(days[0], 3), \" sd\", round(days[1], 3))\nprint(\"past: mean\", round(past[0], 3), \" sd\", round(past[1], 3))\nprint(\"start\", round(b, 3), \" weights\", round(w1, 3), round(w2, 3))\nprint(\"14 days, 1 late:\", round(chance((14, 1), model), 2))",
+     "solution": "from math import exp, sqrt\n\n# (days booked, earlier late returns, place, came back late)\nTRAIN = [\n    (4, 0, \"S\", 0), (21, 0, \"S\", 0), (3, 0, \"S\", 0), (14, 0, \"S\", 0),\n    (7, 1, \"S\", 1), (14, 0, \"S\", 0), (3, 1, \"V\", 0), (14, 0, \"S\", 0),\n    (4, 3, \"S\", 1), (14, 1, \"S\", 1), (21, 0, \"V\", 1), (2, 0, \"S\", 0),\n    (7, 0, \"V\", 0), (14, 0, \"V\", 0), (14, 1, \"V\", 1), (10, 0, \"S\", 1),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (5, 0, \"V\", 0), (7, 3, \"S\", 0),\n    (3, 1, \"S\", 0), (5, 1, \"S\", 1), (3, 2, \"V\", 0), (3, 1, \"S\", 0),\n    (14, 2, \"S\", 1), (14, 1, \"S\", 0), (14, 0, \"V\", 1), (7, 1, \"V\", 1),\n    (21, 1, \"V\", 1), (3, 3, \"V\", 1), (5, 1, \"V\", 0), (2, 0, \"V\", 1),\n    (5, 0, \"S\", 0), (10, 2, \"S\", 1), (14, 0, \"S\", 0), (7, 0, \"S\", 0),\n    (7, 0, \"S\", 0), (3, 3, \"V\", 1), (14, 0, \"V\", 1), (7, 0, \"V\", 0),\n    (2, 0, \"V\", 0), (14, 0, \"S\", 0), (7, 0, \"V\", 0), (21, 0, \"S\", 0),\n    (14, 1, \"V\", 1), (10, 0, \"S\", 0), (7, 2, \"S\", 0), (4, 3, \"S\", 1),\n]\n\ndef scale(values):\n    mean = sum(values) / len(values)\n    squares = sum((v - mean) ** 2 for v in values)\n    return mean, sqrt(squares / len(values))\n\ndef chance(loan, model):\n    (mean_1, sd_1), (mean_2, sd_2), b, w1, w2 = model\n    x1 = (loan[0] - mean_1) / sd_1       # days booked, scaled\n    x2 = (loan[1] - mean_2) / sd_2       # earlier lates, scaled\n    z = b + w1 * x1 + w2 * x2\n    return 1 / (1 + exp(-z))\n\ndef train(loans, rounds, rate=0.5):\n    days = scale([loan[0] for loan in loans])\n    past = scale([loan[1] for loan in loans])\n    b = w1 = w2 = 0.0\n    n = len(loans)\n    for turn in range(rounds):\n        slope_b = slope_1 = slope_2 = 0.0\n        for loan in loans:\n            error = chance(loan, (days, past, b, w1, w2)) - loan[3]\n            x1 = (loan[0] - days[0]) / days[1]\n            x2 = (loan[1] - past[0]) / past[1]\n            slope_b += error / n\n            slope_1 += error * x1 / n\n            slope_2 += error * x2 / n\n        b -= rate * slope_b\n        w1 -= rate * slope_1\n        w2 -= rate * slope_2\n    return days, past, b, w1, w2\n\nmodel = train(TRAIN, 500)\ndays, past, b, w1, w2 = model\nprint(\"days: mean\", round(days[0], 3), \" sd\", round(days[1], 3))\nprint(\"past: mean\", round(past[0], 3), \" sd\", round(past[1], 3))\nprint(\"start\", round(b, 3), \" weights\", round(w1, 3), round(w2, 3))\nprint(\"14 days, 1 late:\", round(chance((14, 1), model), 2))",
+     "hints": [
+      "Do the pieces in order and press Check my code after each one. The first check that fails tells you where to look.",
+      "Pieces 3 and 4 copy the pattern of the lines above them. slope_b has no x, because b is not multiplied by a feature.",
+      "The line that changes w1 must stand level with the one that changes b, outside the loop over the loans."
+     ],
+     "checks": [
+      {
+       "say": "The scaling figures for three values",
+       "expr": "[round(v, 3) for v in scale([2, 4, 6])]",
+       "value": "[4.0, 1.633]"
+      },
+      {
+       "say": "The chance for a model with easy numbers, where the score is 0.5 + 1 × 2 - 1 × 1",
+       "expr": "round(chance((9, 3), ((5, 2), (1, 2), 0.5, 1, -1)), 3)",
+       "value": "0.818"
+      },
+      {
+       "say": "After one round, the start and both weights have moved",
+       "expr": "[round(v, 3) for v in train(TRAIN, 1)[2:]]",
+       "value": "[-0.062, 0.039, 0.1]"
+      },
+      {
+       "say": "After 500 rounds they have settled",
+       "expr": "[round(v, 3) for v in model[2:]]",
+       "value": "[-0.646, 0.768, 1.196]"
+      },
+      {
+       "say": "A loan of 14 days by somebody with 1 earlier late return",
+       "expr": "round(chance((14, 1), model), 2)",
+       "value": "0.59"
+      }
+     ]
+    },
+    {
+     "type": "subheading",
+     "content": "Worked example: one loan through the model"
+    },
+    {
+     "type": "paragraph",
+     "content": "The trained model scales days with a mean of 8.875 and a standard deviation of 5.644, and earlier late returns with 0.75 and 0.990. Its starting number is −0.646, with weights of 0.768 and 1.196. Take a loan of 14 days by somebody with one earlier late return."
+    },
+    {
+     "type": "code",
+     "content": "days, scaled    (14 - 8.875) / 5.644 = 0.908\nlates, scaled   (1 - 0.75) / 0.990   = 0.253\nscore           -0.646 + 0.768 x 0.908 + 1.196 x 0.253 = 0.354\nchance          1 / (1 + e^-0.354)   = 0.59\n0.59 is above 0.4, so the advice is to phone."
+    },
+    {
+     "type": "paragraph",
+     "content": "Now a sobering fact. If you price the model on the training loans, it costs 318 minutes, exactly the same as the rule. It has two weights and very little room to memorise, so do not expect a miracle from the test."
+    },
+    {
+     "type": "heading",
+     "content": "Stage 4: open the test once"
+    },
+    {
+     "type": "paragraph",
+     "content": "Everything is fixed: the features, the weights, the threshold and the bar. Now, and only now, we use the 32 later loans."
+    },
+    {
+     "type": "code_exercise",
+     "title": "Open the test, once, place by place",
+     "prompt": "The model is now fixed, with its numbers rounded to three decimals. The 32 test loans are in the program.\n\nFinish tally(loans, place, call). For the loans from one place it returns three counts, in this order:\n- late: the loans that came back late\n- found: the late loans whose borrower was phoned\n- needless: the calls about loans that came back on time.\n\nBoth policies are functions that return True for \"phone\".",
+     "starter": "from math import exp\n\n# (days booked, earlier late returns, place, came back late)\nTEST = [\n    (3, 0, \"S\", 0), (4, 0, \"V\", 0), (2, 1, \"S\", 0), (10, 0, \"V\", 0),\n    (7, 2, \"V\", 1), (14, 0, \"S\", 0), (14, 0, \"V\", 1), (7, 3, \"S\", 1),\n    (21, 1, \"S\", 1), (21, 0, \"S\", 1), (7, 1, \"S\", 1), (3, 3, \"V\", 1),\n    (7, 0, \"V\", 0), (4, 0, \"S\", 0), (4, 2, \"S\", 0), (14, 3, \"S\", 1),\n    (7, 1, \"V\", 1), (5, 2, \"V\", 0), (7, 3, \"S\", 0), (10, 0, \"V\", 1),\n    (14, 0, \"S\", 0), (14, 2, \"S\", 1), (7, 1, \"S\", 0), (7, 0, \"S\", 0),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (4, 0, \"V\", 0), (7, 1, \"S\", 0),\n    (7, 2, \"V\", 1), (7, 1, \"S\", 0), (7, 0, \"S\", 0), (5, 1, \"S\", 0),\n]\n\ndef model(loan):             # trained earlier, now fixed\n    x1 = (loan[0] - 8.875) / 5.644\n    x2 = (loan[1] - 0.75) / 0.990\n    z = -0.646 + 0.768 * x1 + 1.196 * x2\n    return 1 / (1 + exp(-z)) > 0.4\n\ndef rule(loan):              # the volunteer's rule\n    return loan[1] >= 1\n\ndef tally(loans, place, call):\n    late = found = needless = 0\n    # Count the loans from this place only\n\n    return late, found, needless\n\nfor place in (\"S\", \"V\"):\n    for name, call in [(\"rule\", rule), (\"model\", model)]:\n        late, found, needless = tally(TEST, place, call)\n        print(place, name, \"found\", found, \"of\", late,\n              \" needless calls\", needless)",
+     "solution": "from math import exp\n\n# (days booked, earlier late returns, place, came back late)\nTEST = [\n    (3, 0, \"S\", 0), (4, 0, \"V\", 0), (2, 1, \"S\", 0), (10, 0, \"V\", 0),\n    (7, 2, \"V\", 1), (14, 0, \"S\", 0), (14, 0, \"V\", 1), (7, 3, \"S\", 1),\n    (21, 1, \"S\", 1), (21, 0, \"S\", 1), (7, 1, \"S\", 1), (3, 3, \"V\", 1),\n    (7, 0, \"V\", 0), (4, 0, \"S\", 0), (4, 2, \"S\", 0), (14, 3, \"S\", 1),\n    (7, 1, \"V\", 1), (5, 2, \"V\", 0), (7, 3, \"S\", 0), (10, 0, \"V\", 1),\n    (14, 0, \"S\", 0), (14, 2, \"S\", 1), (7, 1, \"S\", 0), (7, 0, \"S\", 0),\n    (3, 0, \"S\", 0), (5, 1, \"S\", 0), (4, 0, \"V\", 0), (7, 1, \"S\", 0),\n    (7, 2, \"V\", 1), (7, 1, \"S\", 0), (7, 0, \"S\", 0), (5, 1, \"S\", 0),\n]\n\ndef model(loan):             # trained earlier, now fixed\n    x1 = (loan[0] - 8.875) / 5.644\n    x2 = (loan[1] - 0.75) / 0.990\n    z = -0.646 + 0.768 * x1 + 1.196 * x2\n    return 1 / (1 + exp(-z)) > 0.4\n\ndef rule(loan):              # the volunteer's rule\n    return loan[1] >= 1\n\ndef tally(loans, place, call):\n    late = found = needless = 0\n    for loan in loans:\n        if loan[2] != place:\n            continue\n        if loan[3] == 1:\n            late += 1\n            if call(loan):\n                found += 1\n        elif call(loan):\n            needless += 1\n    return late, found, needless\n\nfor place in (\"S\", \"V\"):\n    for name, call in [(\"rule\", rule), (\"model\", model)]:\n        late, found, needless = tally(TEST, place, call)\n        print(place, name, \"found\", found, \"of\", late,\n              \" needless calls\", needless)",
+     "hints": [
+      "loan[2] is the place and loan[3] is 1 if the loan came back late. Skip the loans from the other place.",
+      "A late loan always adds 1 to late. It adds 1 to found only if call(loan) is True.",
+      "A needless call is one where call(loan) is True and loan[3] is 0."
+     ],
+     "checks": [
+      {
+       "say": "The model at the shed: late, found, needless",
+       "expr": "tuple(tally(TEST, \"S\", model))",
+       "value": "(6, 5, 2)"
+      },
+      {
+       "say": "The model at the van",
+       "expr": "tuple(tally(TEST, \"V\", model))",
+       "value": "(6, 3, 1)"
+      },
+      {
+       "say": "The rule at the shed",
+       "expr": "tuple(tally(TEST, \"S\", rule))",
+       "value": "(6, 5, 8)"
+      },
+      {
+       "say": "The rule at the van",
+       "expr": "tuple(tally(TEST, \"V\", rule))",
+       "value": "(6, 4, 1)"
+      },
+      {
+       "say": "A list with no loans from that place gives three zeros",
+       "expr": "tuple(tally([(7, 1, \"S\", 1)], \"V\", rule))",
+       "value": "(0, 0, 0)"
+      }
+     ]
+    },
+    {
+     "type": "code",
+     "content": "On the 32 test loans     Calls   Late found   Needless   Minutes\nPhone nobody                0      0 of 12        0         240\nPhone everybody            32     12 of 12       20         248\nVolunteer's rule           18      9 of 12        9         222\nModel above 0.4            11      8 of 12        3         204\n\nBy place, late loans found:      Shed      Van\nVolunteer's rule                5 of 6    4 of 6\nModel above 0.4                 5 of 6    3 of 6"
+    },
+    {
+     "type": "paragraph",
+     "content": "The model saves 18 minutes compared with the rule, or about 0.56 a loan. That passes the bar of 16, but only just. If one late loan moves from found to missed, the cost rises by 20 − 14 = 6 minutes. Three such loans would wipe out the whole saving."
+    },
+    {
+     "type": "paragraph",
+     "content": "Why count by place, and not only in minutes? The call is a help, so the harm falls on the people it misses. Their tool goes back late, and the next borrower waits. A total can improve while one group is missed more often, and you see that only if you count each group by itself."
+    },
+    {
+     "type": "paragraph",
+     "content": "Now look at the places. At the van the model misses half of the late loans. The Wilson interval from \"Data Leakage and Honest Results\" gives about 0.44 to 0.97 for the shed and 0.19 to 0.81 for the van. The ranges overlap widely, so this is no proof. But the training loans pointed the same way: van loans were late more often, and the model has no means of knowing it. There may be a plain reason. Somebody who is at work when the van stops cannot hand a tool back that day. That is only a guess. The borrowers and the van's volunteers can tell you."
+    },
+    {
+     "type": "callout",
+     "variant": "warning",
+     "content": "You may now think of a better model, for example one that uses the place. Good. But these 32 loans have given you the idea, so they can no longer test it fairly. A new version needs new loans."
+    },
+    {
+     "type": "heading",
+     "content": "Stage 5: check the words as well as the numbers"
+    },
+    {
+     "type": "paragraph",
+     "content": "A careful test can still end in a careless summary. Practise on this draft before you write your own."
+    },
+    {
+     "type": "interactive",
+     "widget": "fact-check-lab",
+     "title": "Check the draft before it goes to the committee",
+     "intro": "A volunteer gave the results to an AI assistant and asked for a summary. The draft below was written for this lesson. Which sentences do the results not support?",
+     "done": "You recomputed the figures, looked at each place by itself, and did not let a pattern turn into a cause. Your own report should pass the same check.",
+     "source": {
+      "title": "Results on 32 loans that came after the training loans and were kept back",
+      "text": [
+       "Loans: 21 from the shed (6 late) and 11 from the van (6 late). No borrower was phoned in that period.",
+       "The model does not use the place. Its weights for days booked and for earlier late returns are both above 0."
+      ],
+      "columns": [
+       "Policy and place",
+       "Calls",
+       "Late loans found",
+       "Needless calls",
+       "Minutes"
+      ],
+      "rows": [
+       [
+        "Rule, shed",
+        "13",
+        "5 of 6",
+        "8",
+        "122"
+       ],
+       [
+        "Rule, van",
+        "5",
+        "4 of 6",
+        "1",
+        "100"
+       ],
+       [
+        "Model, shed",
+        "7",
+        "5 of 6",
+        "2",
+        "98"
+       ],
+       [
+        "Model, van",
+        "4",
+        "3 of 6",
+        "1",
+        "106"
+       ]
+      ]
+     },
+     "sentences": [
+      {
+       "text": "The model would have cost 204 minutes and the rule 222, so the model saves 18.",
+       "why": "98 + 106 = 204, and 122 + 100 = 222. The difference is 18 minutes."
+      },
+      {
+       "text": "The model is 67% accurate.",
+       "problem": true,
+       "why": "8 of the 12 late loans were found, and 8/12 is the recall. For accuracy, count the 17 on-time loans that were left alone as well: 25 of 32, or 78%."
+      },
+      {
+       "text": "Of the model's 11 calls, 8 were about loans that came back late.",
+       "why": "7 + 4 = 11 calls, and 5 + 3 = 8 of them were about late loans. That is a precision of 0.73."
+      },
+      {
+       "text": "The model treats both places equally well, because it is never told the place.",
+       "problem": true,
+       "why": "It found 5 of 6 late loans at the shed and 3 of 6 at the van. Leaving a column out does not make the results even. It only makes the difference harder to see."
+      },
+      {
+       "text": "At the van, the rule cost less than the model.",
+       "why": "100 minutes against 106. The whole saving comes from fewer needless calls at the shed."
+      },
+      {
+       "text": "If the library cut all loans to one week, late returns would fall.",
+       "problem": true,
+       "why": "Longer loans went with more late returns in these data. Nobody tested what happens when the loan length is changed. People with a big job might simply return things later."
+      },
+      {
+       "text": "With 6 late loans from each place, the comparison between them is uncertain.",
+       "why": "One different loan would move either figure by 17 percentage points."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "content": "Stage 6: decide"
+    },
+    {
+     "type": "paragraph",
+     "content": "Three choices are open. You could start using the model, run it silently beside the rule, or keep the rule alone. The second and the third can both be defended with these figures. The first is hard to defend: the gain is small, it rests on 32 loans, and van borrowers might lose by it. If you run both side by side, record every call. Calls made under the rule will prevent some late returns, so the new records will no longer show what happens without calls. If a call prevents about half, each late return after a call stands for about two. Whatever you choose, two things hold. A late tool is a small matter, so a score should lead to nothing more than a friendly call. And loan records are personal data, so members should be told how they are used, and only the people who need them should see them."
+    },
+    {
+     "type": "heading",
+     "content": "Repeat it with scikit-learn"
+    },
+    {
+     "type": "paragraph",
+     "content": "On your own computer, put this program in the same folder as loans.py and run it in the environment from the first lesson."
+    },
+    {
+     "type": "code",
+     "content": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import confusion_matrix\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom loans import TRAIN, TEST\n\ndef table(rows):\n    X = np.array([[days, past] for days, past, _, _ in rows])\n    y = np.array([late for _, _, _, late in rows])\n    place = np.array([where for _, _, where, _ in rows])\n    return X, y, place\n\nX_train, y_train, _ = table(TRAIN)\nX_test, y_test, place = table(TEST)\n\nmodel = make_pipeline(StandardScaler(), LogisticRegression())\nmodel.fit(X_train, y_train)\nprint(\"weights:\", model[-1].coef_[0].round(2),\n      \" start:\", model[-1].intercept_.round(2))\n\ncalls = model.predict_proba(X_test)[:, 1] > 0.4\nprint(confusion_matrix(y_test, calls.astype(int)))\nfor name in [\"S\", \"V\"]:\n    late = (place == name) & (y_test == 1)\n    print(name, \"found\", (calls & late).sum(), \"of\", late.sum())"
+    },
+    {
+     "type": "code",
+     "content": "weights: [0.63 1.01]  start: [-0.61]\n[[17  3]\n [ 4  8]]\nS found 5 of 6\nV found 3 of 6"
+    },
+    {
+     "type": "paragraph",
+     "content": "The matrix has the true classes in its rows, so it says 3 needless calls, 4 late loans missed and 8 found, as before. The weights are a little smaller than ours. scikit-learn applies regularisation by default, a gentle pull towards 0, and our plain version has none. Here it changes no decision. When two programs written in different ways agree, you can trust both a little more."
+    },
+    {
+     "type": "paragraph",
+     "content": "There is more to try on your own computer. Price the policy at thresholds of 0.3 and 0.5 on the training loans, and see how much the choice matters. Or suppose that a call saved 15 minutes and not 10. Work out the new threshold and the new costs, and run everything again. Treat whatever you find on the test loans as practice. They have now been used."
+    },
+    {
+     "type": "heading",
+     "content": "Common mistakes"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Setting the bar after seeing the result. Then every model passes.",
+      "Comparing the model only with phoning nobody. The real rival is the volunteer's rule, which nobody has to look after.",
+      "Reporting 204 minutes without saying that the cost figures are estimates. If a call prevented only a quarter of late returns, both the threshold and the totals would change.",
+      "Improving the model on the test loans and testing it on the same loans again.",
+      "Leaving out the place and calling the model fair. The place was never in the model, and the results still differ."
+     ]
+    },
+    {
+     "type": "heading",
+     "content": "Check yourself"
+    },
+    {
+     "type": "paragraph",
+     "content": "1. In another library a call takes 3 minutes, chasing takes 24, and a call prevents one late return in three. Above what chance does a call pay?"
+    },
+    {
+     "type": "paragraph",
+     "content": "2. With the costs in this lesson, a policy phones 10 of 20 borrowers. Six of those loans come back late, and so do two others. What does it cost, and what would phoning nobody cost?"
+    },
+    {
+     "type": "paragraph",
+     "content": "3. A friend adds the place to the model, tests it on the same 32 loans and gets 190 minutes. What would you say?"
+    },
+    {
+     "type": "paragraph",
+     "content": "4. The model found 3 of 6 late van loans, and the rule found 4 of 6. Does that prove the model is worse for van borrowers?"
+    },
+    {
+     "type": "subheading",
+     "content": "Answers"
+    },
+    {
+     "type": "paragraph",
+     "content": "1. A call saves 24/3 = 8 minutes on average if the loan would have been late, so it pays above 3/8 = 0.375."
+    },
+    {
+     "type": "paragraph",
+     "content": "2. 10 × 4 + 6 × 10 + 2 × 20 = 140 minutes. Phoning nobody would cost 8 × 20 = 160."
+    },
+    {
+     "type": "paragraph",
+     "content": "3. The idea may be good, but it came from looking at these loans, so the 190 is flattering. Test the new version on loans that nobody has used."
+    },
+    {
+     "type": "paragraph",
+     "content": "4. No. The difference is one loan. It is a reason to collect more cases and to ask why van loans are late, not a finding."
+    },
+    {
+     "type": "writing_activity",
+     "key": "tool-library-model-report",
+     "title": "Your one-page report to the committee",
+     "prompt": "Write the report for the library's committee. They are busy, and none of them has studied statistics. Use these headings: Purpose and limits, Data, Result, By place, Decision, Next check. Say what the scores must not be used for. Give counts as well as shares. Compare the model with the volunteer's rule. Then recommend one thing: start using the model, run it silently beside the rule, or keep the rule alone. Defend your choice, and say what result would change your mind.",
+     "wordGuide": "250 to 350 words",
+     "checklist": [
+      "The first lines say what the scores are for and what they must never be used for",
+      "I compared the model with the rule in minutes and in late loans found",
+      "I gave the results for each place with their counts",
+      "I said how small the test was and what that means",
+      "My decision follows from the figures, and I named a result that would change it",
+      "I named who checks what, and when"
+     ],
+     "criteria": [
+      {
+       "name": "Evidence",
+       "levels": [
+        [
+         "Not yet",
+         "Gives one overall figure, or a share without its count. The rule is not mentioned."
+        ],
+        [
+         "Secure",
+         "Gives the 18 minutes saved and the late loans found, 8 of 12 against 9 of 12, all from the test loans."
+        ],
+        [
+         "Strong",
+         "Also explains where the saving comes from, and shows how few loans it rests on."
+        ]
+       ]
+      },
+      {
+       "name": "Fairness by place",
+       "levels": [
+        [
+         "Not yet",
+         "Says that the model is fair because it does not know the place, or leaves the places out."
+        ],
+        [
+         "Secure",
+         "Reports 5 of 6 at the shed and 3 of 6 at the van, and says that the numbers are small."
+        ],
+        [
+         "Strong",
+         "Also compares each place with the rule, suggests a possible reason, and says how to find out if it is true."
+        ]
+       ]
+      },
+      {
+       "name": "Decision",
+       "levels": [
+        [
+         "Not yet",
+         "Recommends something that the figures do not support, or gives no reason."
+        ],
+        [
+         "Secure",
+         "Recommends one option and links it to the figures and to the bar that was set beforehand."
+        ],
+        [
+         "Strong",
+         "Also answers the best argument against the choice, and names a date, a person and a result that would change it."
+        ]
+       ]
+      },
+      {
+       "name": "Clear and careful writing",
+       "levels": [
+        [
+         "Not yet",
+         "Uses words such as recall or threshold without explaining them, or claims that something is proved."
+        ],
+        [
+         "Secure",
+         "A committee member could follow every line. Limits on use are stated."
+        ],
+        [
+         "Strong",
+         "The decision can be found in ten seconds, and the bad news is as easy to find as the good."
+        ]
+       ]
+      }
+     ],
+     "model": {
+      "text": "Purpose and limits\nThe scores help the desk choose whom to phone before a tool is due back. A person makes every call. The scores must not be used to refuse a loan, to charge anyone or to judge a borrower.\n\nData\n80 past loans, each by a different member, with no names. The model learned from the first 48. We tested it once, on the 32 that followed. Nobody was phoned in that period.\n\nResult\nOn the 32 test loans the model would have cost us 204 minutes, and the volunteer's rule 222. Never phoning would have cost 240. The model found 8 of the 12 late loans and the rule found 9. It saves time because it makes fewer needless calls: 3 against 9. The saving of 18 minutes just passes the 16 that we asked for. If we had missed three of the late loans that we found, the saving would be gone.\n\nBy place\nAt the shed the model found 5 of 6 late loans, the same as the rule. At the van it found 3 of 6, and the rule found 4. These numbers are too small to prove a difference. Van loans may be late because the van stops on weekday mornings, when many borrowers are at work. We have not checked this.\n\nDecision\nKeep using the rule. Run the model silently beside it for three months. The saving is too small, and too uncertain, to accept a possible loss for van borrowers. Some will say that 18 minutes is still a saving. True, but in three months we can learn whether it is real. Meanwhile, ask van borrowers what makes returns difficult.\n\nNext check\nThe desk manager compares both lists on 31 March, place by place, on new loans only. We will record every call and allow for it, because calls prevent some late returns. We will switch to the model if it saves at least half a minute a loan again and finds as many late van loans as the rule. If not, we stop and keep the rule.",
+      "notes": [
+       "The limits come first, before any figure.",
+       "Every share has its count, and the reader can see that the test was small.",
+       "The bad news about the van has its own heading.",
+       "It repeats the bar that was set before the test, and does not move it.",
+       "The next check names a person, a date and a result that would change the decision."
+      ]
+     }
+    }
+   ],
+   "questions": [
+    {
+     "prompt": "Why does the tool library write down the saving it needs before the test loans are opened?",
+     "options": [
+      "So that the model can use the figure during training",
+      "So that the result cannot tempt anyone to move the bar",
+      "Because the test loans cannot be read without it",
+      "So that the test needs fewer loans to be reliable"
+     ],
+     "correct": 1,
+     "explanation": "A bar chosen after the result can be placed wherever the model happens to pass. Fixing it first keeps the judgement honest.",
+     "difficulty": 2,
+     "objective": "Explain why success criteria are fixed before testing"
+    },
+    {
+     "prompt": "A call costs 4 minutes and saves 10 minutes on average if the loan would have been late. When is a call worth making?",
+     "options": [
+      "When the chance of a late return is above 0.4",
+      "When the chance of a late return is above 0.5",
+      "When the chance of a late return is above 0.25",
+      "When the member has had at least one late return before"
+     ],
+     "correct": 0,
+     "explanation": "The expected saving is the chance times 10. It is larger than 4 when the chance is above 4/10 = 0.4.",
+     "difficulty": 2,
+     "objective": "Derive a threshold from costs"
+    },
+    {
+     "prompt": "Using the lesson's costs, what does this policy cost: 5 calls, 3 of them about loans that came back late, and 1 late loan that was not phoned?",
+     "options": [
+      "40 minutes",
+      "50 minutes",
+      "70 minutes",
+      "100 minutes"
+     ],
+     "correct": 2,
+     "explanation": "The calls cost 5 × 4 = 20, the three phoned late loans 3 × 10 = 30, and the missed one 20. The total is 70.",
+     "difficulty": 3,
+     "objective": "Work out the cost of a policy"
+    },
+    {
+     "prompt": "No borrower was phoned while the 80 loans were recorded. Why does that matter?",
+     "options": [
+      "It proves that calls make no difference to borrowers",
+      "It means that the loans do not count as personal data",
+      "It makes the two classes the same size",
+      "The outcomes were not already changed by calls"
+     ],
+     "correct": 3,
+     "explanation": "If some borrowers had been phoned, some late returns would have been prevented, and the records would no longer show what happens without a call.",
+     "difficulty": 4,
+     "objective": "Recognise how an intervention can distort recorded outcomes"
+    },
+    {
+     "prompt": "Why are the 32 test loans the latest ones, and not 32 chosen at random?",
+     "options": [
+      "The model will be used on future loans, so the test copies that",
+      "Later loans are always easier to predict than earlier ones",
+      "A random choice would give the test set too many late returns",
+      "The scaler works only when the rows are in order of date"
+     ],
+     "correct": 0,
+     "explanation": "A test should copy the way the model will be used. Here that means training on the past and testing on what came next.",
+     "difficulty": 2,
+     "objective": "Choose a split that matches the real use"
+    },
+    {
+     "prompt": "On the training loans, the model and the volunteer's rule both cost 318 minutes. What is the best reading of that?",
+     "options": [
+      "The training program must contain an error",
+      "The model may bring little or no gain over the rule",
+      "The model has memorised the training loans",
+      "The rule and the model phone exactly the same people"
+     ],
+     "correct": 1,
+     "explanation": "Equal cost on the rows used for fitting is a warning against high hopes. Two policies can cost the same and still phone different people, and a memorising model would have done much better here.",
+     "difficulty": 3,
+     "objective": "Interpret equal training performance"
+    },
+    {
+     "prompt": "The model saves 18 minutes on the test loans, and the bar was 16. Why is the lesson still cautious?",
+     "options": [
+      "A saving counts only when the model finds every late loan",
+      "The bar should be raised to 20 now that the result is known",
+      "The saving was measured on loans that the model had trained on",
+      "Three late loans missed instead of found would cancel the saving"
+     ],
+     "correct": 3,
+     "explanation": "Each such change adds 6 minutes, so three of them add 18. A result that so few loans can overturn is weak evidence.",
+     "difficulty": 3,
+     "objective": "Judge how fragile a small gain is"
+    },
+    {
+     "prompt": "The place was left out of the model, yet it found 5 of 6 late loans at the shed and 3 of 6 at the van. What does this show?",
+     "options": [
+      "The model must have been given the place by mistake",
+      "It is proved that the model works worse for van borrowers",
+      "Leaving out a column does not guarantee equal results",
+      "The test loans from the van should be removed as unusual"
+     ],
+     "correct": 2,
+     "explanation": "Results can differ between groups even when the group is not an input. With 6 late loans in each place the gap is uncertain, so it is a reason to look and not a proof.",
+     "difficulty": 3,
+     "objective": "Explain why omitting a group column does not ensure fairness"
+    },
+    {
+     "prompt": "After seeing the test result, a colleague adds the place to the model. What is needed to judge the new version?",
+     "options": [
+      "Loans that have played no part in any choice so far",
+      "The same 32 loans, so that the two versions can be compared fairly",
+      "The 48 training loans, because the test loans are used up",
+      "A lower threshold, so that the van borrowers are phoned more often"
+     ],
+     "correct": 0,
+     "explanation": "The test loans suggested the change, so they would flatter it. Only rows that took no part in the choice can give a fair figure.",
+     "difficulty": 3,
+     "objective": "Know when a test set is used up"
+    },
+    {
+     "prompt": "scikit-learn gives weights of 0.63 and 1.01, while the plain Python version gives 0.77 and 1.20. What is the main reason?",
+     "options": [
+      "scikit-learn trains on the test loans as well",
+      "scikit-learn pulls the weights towards 0 by default",
+      "The plain version forgot to scale the features",
+      "scikit-learn uses the threshold of 0.4 while it trains"
+     ],
+     "correct": 1,
+     "explanation": "Its logistic regression applies regularisation unless told otherwise, and that shrinks the weights slightly. The plain version has no such pull.",
+     "difficulty": 4,
+     "objective": "Explain the effect of default regularisation"
+    },
+    {
+     "prompt": "Which sentence belongs in an honest report on this project?",
+     "options": [
+      "The model is right about late returns in 67% of all loans",
+      "The model is fair, because it was never told the place",
+      "Longer loans cause late returns, so shorter loans would cure them",
+      "The model found 8 of 12 late loans, and the simple rule found 9"
+     ],
+     "correct": 3,
+     "explanation": "It gives counts and names the rival, even where the rival does better. The others confuse recall with accuracy, claim fairness without measuring it, or turn a pattern into a cause.",
+     "difficulty": 2,
+     "objective": "Report results with counts and a comparison"
+    },
+    {
+     "prompt": "The library runs the model silently beside the rule for three months. What does that let it do?",
+     "options": [
+      "Retrain the model on the 32 test loans every night",
+      "Skip the check by place, because no calls are being made",
+      "Compare both on new loans while borrowers notice no change",
+      "Prove that calls prevent half of all late returns"
+     ],
+     "correct": 2,
+     "explanation": "In a silent run the model's suggestions are recorded and not acted on, so the library can compare them with the rule on fresh loans while borrowers notice no change. The comparison must allow for the late returns that the rule's calls prevent.",
+     "difficulty": 2,
+     "objective": "Describe the purpose of a shadow run"
+    }
+   ]
+  }
+ ],
+ "inserts": [
+  {
+   "lessonId": "f6a6b317-48fa-56c8-badb-770a6cf5a111",
+   "lessonTitle": "Questions, Features and Labels",
+   "block": {
+    "type": "code_exercise",
+    "title": "Two baselines for a lunch club",
+    "prompt": "A lunch club wants to predict how many meals to cook. Six past lunches served 34, 28, 31, 90, 29 and 33 meals. The 90 was a birthday party. Four later lunches are kept apart for testing.\n\nFinish three functions:\n- mean_of(values) returns the mean.\n- median_of(values) returns the middle value once the list is in order. With an even number of values, return the point halfway between the two middle ones.\n- average_miss(guess, actual) returns the average size of the misses when the same guess is used for every lunch. Ignore the direction of each miss.",
+    "starter": "past = [34, 28, 31, 90, 29, 33]\nlater = [30, 35, 27, 32]\n\ndef mean_of(values):\n    return 0\n\ndef median_of(values):\n    return 0\n\ndef average_miss(guess, actual):\n    return 0\n\nfor name, guess in [(\"mean\", mean_of(past)),\n                    (\"median\", median_of(past))]:\n    print(name, round(guess, 1), \"misses by\",\n          round(average_miss(guess, later), 1))",
+    "solution": "past = [34, 28, 31, 90, 29, 33]\nlater = [30, 35, 27, 32]\n\ndef mean_of(values):\n    return sum(values) / len(values)\n\ndef median_of(values):\n    ordered = sorted(values)\n    half = len(ordered) // 2\n    if len(ordered) % 2 == 1:\n        return ordered[half]\n    return (ordered[half - 1] + ordered[half]) / 2\n\ndef average_miss(guess, actual):\n    return sum(abs(guess - a) for a in actual) / len(actual)\n\nfor name, guess in [(\"mean\", mean_of(past)),\n                    (\"median\", median_of(past))]:\n    print(name, round(guess, 1), \"misses by\",\n          round(average_miss(guess, later), 1))",
+    "hints": [
+     "sorted(values) gives a new list in order. len(values) // 2 is the position of the middle value when the count is odd.",
+     "For six values, the two in the middle are at positions 2 and 3, because Python counts from 0.",
+     "abs(guess - a) is the size of one miss. Add them up and divide by the number of later lunches."
+    ],
+    "checks": [
+     {
+      "say": "The mean of the past lunches",
+      "expr": "round(mean_of(past), 2)",
+      "value": "40.83"
+     },
+     {
+      "say": "The median of six values is halfway between the middle two",
+      "expr": "median_of(past)",
+      "value": "32.0"
+     },
+     {
+      "say": "The median of an odd number of values, given out of order",
+      "expr": "median_of([9, 2, 5])",
+      "value": "5"
+     },
+     {
+      "say": "Misses above and below do not cancel",
+      "expr": "average_miss(32, [30, 35, 27, 32])",
+      "value": "2.5"
+     },
+     {
+      "say": "The mean baseline, tested on the later lunches",
+      "expr": "round(average_miss(mean_of(past), later), 2)",
+      "value": "9.83"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "eb6de374-dbc7-5047-8cd9-5a641d8ce653",
+   "lessonTitle": "Loading and Exploring Data with pandas",
+   "block": {
+    "type": "interactive",
+    "widget": "fact-check-lab",
+    "title": "Did the summary read the table?",
+    "intro": "A community café wants to predict its takings. An AI assistant was given the summaries below and asked to describe the table. Its description was written for this lesson. Check every sentence against the figures.",
+    "done": "You read the counts, the median and the quarter lines, and did not accept a guess as a fact.",
+    "source": {
+     "title": "What pandas printed about 40 days at the café",
+     "text": [
+      "Shape: 40 rows, 3 columns (takings in pounds, customers, weather).",
+      "value_counts for weather: dry 25, wet 13, Wet 2.",
+      "describe for the two number columns:"
+     ],
+     "columns": [
+      "Measure",
+      "takings",
+      "customers"
+     ],
+     "rows": [
+      [
+       "count",
+       "38",
+       "40"
+      ],
+      [
+       "mean",
+       "229.5",
+       "62.6"
+      ],
+      [
+       "std",
+       "290.0",
+       "14.0"
+      ],
+      [
+       "min",
+       "65.4",
+       "24.0"
+      ],
+      [
+       "25%",
+       "154.6",
+       "52.8"
+      ],
+      [
+       "50%",
+       "190.6",
+       "64.0"
+      ],
+      [
+       "75%",
+       "209.3",
+       "74.2"
+      ],
+      [
+       "max",
+       "1950.0",
+       "85.0"
+      ]
+     ]
+    },
+    "sentences": [
+     {
+      "text": "The takings are missing for two of the 40 days.",
+      "why": "The count for takings is 38, and the table has 40 rows."
+     },
+     {
+      "text": "On half of the recorded days the café took more than £229.50.",
+      "problem": true,
+      "why": "229.5 is the mean. The 75% line is 209.3, so only about a quarter of the days were above even that. The median is 190.6."
+     },
+     {
+      "text": "The highest takings are more than ten times the median, so that day needs checking.",
+      "why": "1950 / 190.6 is about 10.2. A value like that is a question to ask, whatever the answer turns out to be."
+     },
+     {
+      "text": "The highest takings are a typing slip for £195.",
+      "problem": true,
+      "why": "That is possible, but nothing in the summary shows it. It could have been a wedding party. Someone has to look at the records for that day."
+     },
+     {
+      "text": "Of the 40 days, 13 were wet.",
+      "problem": true,
+      "why": "The spelling Wet, with a capital letter, holds two more wet days. That makes 15."
+     },
+     {
+      "text": "Grouping by weather now would give three groups, because of a difference in spelling.",
+      "why": "To a computer, wet and Wet are different words. Tidy the spelling before you group."
+     },
+     {
+      "text": "Every day has a number of customers.",
+      "why": "The count for customers is 40, the same as the number of rows. That says no cell is empty. It does not say that every number is right."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "fc93e85e-ce04-506b-a311-8464601ad072",
+   "lessonTitle": "Cleaning Missing and Messy Values",
+   "block": {
+    "type": "code_exercise",
+    "title": "Fill the gaps from the training rows",
+    "prompt": "A charity collects sofas and wants to predict how long each collection takes. One column is the floor that the flat is on, where 0 is the ground floor and None is a gap. The training rows and the new rows are kept apart.\n\n- learn_fill(values) returns the median of the known values. Leave out None. With an even number of known values, return the point halfway between the two middle ones.\n- fill_and_flag(values, middle) returns a list of pairs. Each pair holds the value, or middle if the value was None, and then a flag: 1 if it was filled in and 0 if not.\n\nFill the new rows with the median learned from the training rows. Take care: 0 is a real floor, not a gap.",
+    "starter": "train = [0, 2, None, 3, 1, 4, None]\nnew = [None, 9, 7]\n\ndef learn_fill(values):\n    return 0\n\ndef fill_and_flag(values, middle):\n    pairs = []\n    return pairs\n\nmiddle = learn_fill(train)\nprint(\"Fill value:\", middle)\nprint(\"Training:\", fill_and_flag(train, middle))\nprint(\"New rows:\", fill_and_flag(new, middle))",
+    "solution": "train = [0, 2, None, 3, 1, 4, None]\nnew = [None, 9, 7]\n\ndef learn_fill(values):\n    known = sorted(v for v in values if v is not None)\n    half = len(known) // 2\n    if len(known) % 2 == 1:\n        return known[half]\n    return (known[half - 1] + known[half]) / 2\n\ndef fill_and_flag(values, middle):\n    pairs = []\n    for v in values:\n        if v is None:\n            pairs.append((middle, 1))\n        else:\n            pairs.append((v, 0))\n    return pairs\n\nmiddle = learn_fill(train)\nprint(\"Fill value:\", middle)\nprint(\"Training:\", fill_and_flag(train, middle))\nprint(\"New rows:\", fill_and_flag(new, middle))",
+    "hints": [
+     "Test for a gap with v is None. A test such as if not v would treat floor 0 as a gap as well.",
+     "Make a sorted list of the known values first, then find its middle.",
+     "In fill_and_flag, go through the values one at a time and append a pair such as (middle, 1) or (v, 0)."
+    ],
+    "checks": [
+     {
+      "say": "The median of the training floors",
+      "expr": "learn_fill(train)",
+      "value": "2"
+     },
+     {
+      "say": "Halfway between the middle two when the count is even",
+      "expr": "learn_fill([6, None, 1, 2, 8])",
+      "value": "4.0"
+     },
+     {
+      "say": "Floor 0 is kept and a gap is filled and flagged",
+      "expr": "[tuple(p) for p in fill_and_flag([0, None], 5)]",
+      "value": "[(0, 0), (5, 1)]"
+     },
+     {
+      "say": "The new rows use the median of the training rows",
+      "expr": "[tuple(p) for p in fill_and_flag(new, middle)]",
+      "value": "[(2, 1), (9, 0), (7, 0)]"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "9b535913-7187-56c2-80ff-8ce8699a2c59",
+   "lessonTitle": "Training, Validation and Test Sets",
+   "block": {
+    "type": "code_exercise",
+    "title": "Keep each rider on one side",
+    "prompt": "A bike hire scheme has several trips for each rider. Each row holds a rider's code and the length of a trip in minutes. The model will be used for new riders, so no rider may be on both sides of the split.\n\n- riders_in(rows) returns a list of the different codes, in the order in which they first appear.\n- split_by_rider(rows, test_riders) returns two lists of rows, training and then test. The last test_riders codes in the list from riders_in go to the test set, with all their rows. Keep the rows in their original order. If test_riders is 0, the test set is empty.",
+    "starter": "rows = [(\"R1\", 12), (\"R2\", 30), (\"R1\", 14), (\"R3\", 9),\n        (\"R2\", 28), (\"R4\", 17), (\"R3\", 11), (\"R4\", 19)]\n\ndef riders_in(rows):\n    return []\n\ndef split_by_rider(rows, test_riders):\n    return rows, rows\n\ntrain, test = split_by_rider(rows, 1)\nprint(\"Training riders:\", riders_in(train))\nprint(\"Test riders:\", riders_in(test))",
+    "solution": "rows = [(\"R1\", 12), (\"R2\", 30), (\"R1\", 14), (\"R3\", 9),\n        (\"R2\", 28), (\"R4\", 17), (\"R3\", 11), (\"R4\", 19)]\n\ndef riders_in(rows):\n    codes = []\n    for code, minutes in rows:\n        if code not in codes:\n            codes.append(code)\n    return codes\n\ndef split_by_rider(rows, test_riders):\n    codes = riders_in(rows)\n    held_back = codes[len(codes) - test_riders:]\n    train = [row for row in rows if row[0] not in held_back]\n    test = [row for row in rows if row[0] in held_back]\n    return train, test\n\ntrain, test = split_by_rider(rows, 1)\nprint(\"Training riders:\", riders_in(train))\nprint(\"Test riders:\", riders_in(test))",
+    "hints": [
+     "Choose the riders first. Then send each row to the side that its rider belongs to.",
+     "codes[len(codes) - n:] gives the last n codes. The shorter codes[-n:] goes wrong when n is 0, because it gives the whole list.",
+     "Two list comprehensions with if row[0] in held_back, and the same with not in, build the two sides."
+    ],
+    "checks": [
+     {
+      "say": "Each rider is listed once, in order of first appearance",
+      "expr": "list(riders_in([(\"R7\", 5), (\"R2\", 8), (\"R7\", 6)]))",
+      "value": "['R7', 'R2']"
+     },
+     {
+      "say": "With one test rider, both trips by R4 are in the test set",
+      "expr": "list(split_by_rider(rows, 1)[1])",
+      "value": "[('R4', 17), ('R4', 19)]"
+     },
+     {
+      "say": "With two test riders, the training rows are those of R1 and R2",
+      "expr": "list(split_by_rider(rows, 2)[0])",
+      "value": "[('R1', 12), ('R2', 30), ('R1', 14), ('R2', 28)]"
+     },
+     {
+      "say": "No rider is on both sides",
+      "expr": "set(riders_in(split_by_rider(rows, 2)[0])) & set(riders_in(split_by_rider(rows, 2)[1]))",
+      "value": "set()"
+     },
+     {
+      "say": "With 0 test riders, the test set is empty",
+      "expr": "list(split_by_rider(rows, 0)[1])",
+      "value": "[]"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "e1163bf3-4b1b-5e47-850f-584cf20a6065",
+   "lessonTitle": "Gradient Descent by Hand and in Code",
+   "block": {
+    "type": "code_exercise",
+    "title": "One step down the hill",
+    "prompt": "Three candles were weighed after burning for 1, 2 and 4 hours. They had lost 5, 9 and 14 grams. The model is grams = m × hours + c, and the loss is the mean squared error.\n\n- slopes(m, c) returns two numbers: the slope of the loss for m and the slope for c. Use error = predicted minus actual, as in the lesson.\n- step(m, c, rate) takes one gradient descent step and returns the new m and the new c. Work out both slopes at the old position before you change either number.\n\nThe loop at the end then does the walking for you.",
+    "starter": "hours = [1, 2, 4]\ngrams = [5, 9, 14]\n\ndef slopes(m, c):\n    return 0, 0\n\ndef step(m, c, rate):\n    return m, c\n\nm, c = 0, 0\nfor count in range(3000):\n    m, c = step(m, c, 0.05)\nprint(\"grams per hour:\", round(m, 2), \" start:\", round(c, 2))",
+    "solution": "hours = [1, 2, 4]\ngrams = [5, 9, 14]\n\ndef slopes(m, c):\n    errors = [m * h + c - g for h, g in zip(hours, grams)]\n    n = len(hours)\n    for_m = 2 * sum(e * h for e, h in zip(errors, hours)) / n\n    for_c = 2 * sum(errors) / n\n    return for_m, for_c\n\ndef step(m, c, rate):\n    for_m, for_c = slopes(m, c)\n    return m - rate * for_m, c - rate * for_c\n\nm, c = 0, 0\nfor count in range(3000):\n    m, c = step(m, c, 0.05)\nprint(\"grams per hour:\", round(m, 2), \" start:\", round(c, 2))",
+    "hints": [
+     "Work out the three errors first. At m = 0 and c = 0 they are -5, -9 and -14.",
+     "The slope for m is 2 times the mean of error × hours. The slope for c is 2 times the mean of the errors.",
+     "In step, call slopes once, keep both answers, and subtract rate × slope from each number."
+    ],
+    "checks": [
+     {
+      "say": "Both slopes at m = 0, c = 0",
+      "expr": "[round(s, 2) for s in slopes(0, 0)]",
+      "value": "[-52.67, -18.67]"
+     },
+     {
+      "say": "Both slopes at m = 5, c = 1, where the line is too high",
+      "expr": "[round(s, 2) for s in slopes(5, 1)]",
+      "value": "[22.0, 6.67]"
+     },
+     {
+      "say": "One step from 0 and 0 with a rate of 0.03",
+      "expr": "[round(v, 2) for v in step(0, 0, 0.03)]",
+      "value": "[1.58, 0.56]"
+     },
+     {
+      "say": "One step from m = 5, c = 1 with a rate of 0.1",
+      "expr": "[round(v, 2) for v in step(5, 1, 0.1)]",
+      "value": "[2.8, 0.33]"
+     },
+     {
+      "say": "After 3,000 steps the line has settled",
+      "expr": "[round(m, 2), round(c, 2)]",
+      "value": "[2.93, 2.5]"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "29c4466c-ed27-5446-aa23-41b5d47ba71c",
+   "lessonTitle": "Several Features and Scaling",
+   "block": {
+    "type": "code_exercise",
+    "title": "Scale new rows with the training figures",
+    "prompt": "A letting agent has the floor areas of four flats for training, in square metres, and two new flats to predict for.\n\n- learn_scale(values) returns the mean and the standard deviation. Divide by the number of values, as scikit-learn's scaler does. If every value is the same, the standard deviation is 0, and dividing by it would fail. In that case return 1 in its place.\n- scale(values, mean, sd) returns a list with each value scaled: subtract the mean, then divide by sd.\n\nThe new flats must be scaled with the mean and the standard deviation of the training flats.",
+    "starter": "from math import sqrt\n\ntrain = [36, 48, 52, 64]\nnew = [70, 45]\n\ndef learn_scale(values):\n    return 0, 1\n\ndef scale(values, mean, sd):\n    return values\n\nmean, sd = learn_scale(train)\nprint(\"mean\", mean, \" standard deviation\", sd)\nnew_scaled = scale(new, mean, sd)\nprint(\"new flats:\", new_scaled)",
+    "solution": "from math import sqrt\n\ntrain = [36, 48, 52, 64]\nnew = [70, 45]\n\ndef learn_scale(values):\n    mean = sum(values) / len(values)\n    squares = [(v - mean) ** 2 for v in values]\n    sd = sqrt(sum(squares) / len(values))\n    if sd == 0:\n        sd = 1\n    return mean, sd\n\ndef scale(values, mean, sd):\n    return [(v - mean) / sd for v in values]\n\nmean, sd = learn_scale(train)\nprint(\"mean\", mean, \" standard deviation\", sd)\nnew_scaled = scale(new, mean, sd)\nprint(\"new flats:\", new_scaled)",
+    "hints": [
+     "Find the mean, then the distance of each value from it, then the mean of the squared distances. The square root of that is the standard deviation.",
+     "The training mean is 50 and the squared distances are 196, 4, 4 and 196.",
+     "A flat of 70 square metres should come out at 2: two standard deviations above the training mean."
+    ],
+    "checks": [
+     {
+      "say": "The mean and the standard deviation of the training flats",
+      "expr": "list(learn_scale(train))",
+      "value": "[50.0, 10.0]"
+     },
+     {
+      "say": "A column where every value is the same gives 1 as the second figure",
+      "expr": "list(learn_scale([7, 7, 7]))",
+      "value": "[7.0, 1]"
+     },
+     {
+      "say": "Values below the mean come out negative",
+      "expr": "list(scale([10, 40], 20, 5))",
+      "value": "[-2.0, 4.0]"
+     },
+     {
+      "say": "The new flats are scaled with the training figures",
+      "expr": "list(new_scaled)",
+      "value": "[2.0, -0.5]"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "d076fb0c-4845-52ff-aac9-4964178b674b",
+   "lessonTitle": "Overfitting and Regularisation",
+   "block": {
+    "type": "code_exercise",
+    "title": "Three measures for a delivery round",
+    "prompt": "A delivery round predicts its length in minutes. Write three functions. Each takes the actual values and the guesses, as two lists in the same order.\n\n- mae(actual, guesses): the average size of a miss.\n- rmse(actual, guesses): the square root of the mean squared miss.\n- r2(actual, guesses): 1 minus (the total of the squared misses, divided by the total of the squared distances of the actual values from their own mean).\n\nThe example has four rounds of 12, 15, 9 and 20 minutes.",
+    "starter": "from math import sqrt\n\nactual = [12, 15, 9, 20]\nguesses = [13, 13, 10, 16]\n\ndef mae(actual, guesses):\n    return 0\n\ndef rmse(actual, guesses):\n    return 0\n\ndef r2(actual, guesses):\n    return 0\n\nprint(\"MAE \", round(mae(actual, guesses), 2))\nprint(\"RMSE\", round(rmse(actual, guesses), 2))\nprint(\"R2  \", round(r2(actual, guesses), 2))",
+    "solution": "from math import sqrt\n\nactual = [12, 15, 9, 20]\nguesses = [13, 13, 10, 16]\n\ndef mae(actual, guesses):\n    misses = [abs(a - g) for a, g in zip(actual, guesses)]\n    return sum(misses) / len(misses)\n\ndef rmse(actual, guesses):\n    squares = [(a - g) ** 2 for a, g in zip(actual, guesses)]\n    return sqrt(sum(squares) / len(squares))\n\ndef r2(actual, guesses):\n    mean = sum(actual) / len(actual)\n    ours = sum((a - g) ** 2 for a, g in zip(actual, guesses))\n    spread = sum((a - mean) ** 2 for a in actual)\n    return 1 - ours / spread\n\nprint(\"MAE \", round(mae(actual, guesses), 2))\nprint(\"RMSE\", round(rmse(actual, guesses), 2))\nprint(\"R2  \", round(r2(actual, guesses), 2))",
+    "hints": [
+     "zip(actual, guesses) walks through both lists together, one pair at a time.",
+     "The misses here are -1, 2, -1 and 4. Their sizes add up to 8 and their squares to 22.",
+     "For r2, the actual values have a mean of 14, and their squared distances from it are 4, 1, 25 and 36."
+    ],
+    "checks": [
+     {
+      "say": "The mean absolute error",
+      "expr": "mae(actual, guesses)",
+      "value": "2.0"
+     },
+     {
+      "say": "The root mean squared error",
+      "expr": "round(rmse(actual, guesses), 3)",
+      "value": "2.345"
+     },
+     {
+      "say": "R2 for the example",
+      "expr": "round(r2(actual, guesses), 3)",
+      "value": "0.667"
+     },
+     {
+      "say": "Always guessing the mean of these rounds gives an R2 of 0",
+      "expr": "r2(actual, [14, 14, 14, 14])",
+      "value": "0.0"
+     },
+     {
+      "say": "Guesses worse than that mean give a negative R2",
+      "expr": "round(r2(actual, [10, 10, 10, 10]), 3)",
+      "value": "-0.97"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "37420148-9bf7-54f4-b82f-c7927ddd0f61",
+   "lessonTitle": "Logistic Regression",
+   "block": {
+    "type": "code_exercise",
+    "title": "Will I make the connection?",
+    "prompt": "A passenger changes buses and has noted the minutes between them, and whether the second bus was caught (1) or missed (0). The model's score is z = 0.5 × minutes − 3.\n\n- sigmoid(z) returns 1 / (1 + e to the power -z).\n- chances(minutes) returns a list with the model's probability for each number of minutes.\n- log_loss(answers, probs) returns the average penalty. For each row the penalty is minus the natural logarithm of the probability that was given to what really happened.\n\nIn Python, exp(x) gives e to the power x, and log(x) is the natural logarithm.",
+    "starter": "from math import exp, log\n\nminutes = [3, 5, 6, 8, 11]\ncaught = [0, 1, 0, 1, 1]\n\ndef sigmoid(z):\n    return 0.5\n\ndef chances(minutes):\n    return [0.5 for m in minutes]\n\ndef log_loss(answers, probs):\n    return 0\n\np = chances(minutes)\nprint(\"chances:\", [round(one, 3) for one in p])\nprint(\"log loss:\", round(log_loss(caught, p), 3))",
+    "solution": "from math import exp, log\n\nminutes = [3, 5, 6, 8, 11]\ncaught = [0, 1, 0, 1, 1]\n\ndef sigmoid(z):\n    return 1 / (1 + exp(-z))\n\ndef chances(minutes):\n    return [sigmoid(0.5 * m - 3) for m in minutes]\n\ndef log_loss(answers, probs):\n    total = 0\n    for y, p in zip(answers, probs):\n        given_to_truth = p if y == 1 else 1 - p\n        total += -log(given_to_truth)\n    return total / len(answers)\n\np = chances(minutes)\nprint(\"chances:\", [round(one, 3) for one in p])\nprint(\"log loss:\", round(log_loss(caught, p), 3))",
+    "hints": [
+     "A score of 0 must give exactly one half. With this model that happens at 6 minutes.",
+     "If the bus was caught, the truth was given p. If it was missed, the truth was given 1 - p.",
+     "Take minus the log of that probability for each row, add them up, and divide by the number of rows."
+    ],
+    "checks": [
+     {
+      "say": "Scores of 2 and -2 give chances that add up to 1",
+      "expr": "[round(sigmoid(2), 3), round(sigmoid(-2), 3)]",
+      "value": "[0.881, 0.119]"
+     },
+     {
+      "say": "The chances for 3, 6 and 8 minutes",
+      "expr": "[round(one, 3) for one in chances([3, 6, 8])]",
+      "value": "[0.182, 0.5, 0.731]"
+     },
+     {
+      "say": "One bus caught at 0.9 and one missed at 0.2",
+      "expr": "round(log_loss([1, 0], [0.9, 0.2]), 3)",
+      "value": "0.164"
+     },
+     {
+      "say": "Saying one half every time costs ln 2",
+      "expr": "round(log_loss([1, 0, 1], [0.5, 0.5, 0.5]), 3)",
+      "value": "0.693"
+     },
+     {
+      "say": "The log loss on the passenger's notes",
+      "expr": "round(log_loss(caught, p), 3)",
+      "value": "0.452"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "208e90a2-d0ab-53f9-9e2b-a8dd619a07fc",
+   "lessonTitle": "Decision Trees",
+   "block": {
+    "type": "code_exercise",
+    "title": "Find the best first question",
+    "prompt": "A bike workshop has eight past hires. For each one it knows the age of the bike in years, and whether it came back needing a repair (1) or not (0). A question has the form \"is the age at most this cut-off?\".\n\n- gini(labels) returns 1 minus the sum of the squared shares of the 1s and the 0s.\n- split_score(values, labels, cut) returns the weighted Gini of the two groups. Values at most cut go to the left.\n- best_cut(values, labels) tries the point halfway between each pair of neighbouring different values, and returns the cut-off with the lowest score. If two tie, return the smaller one.\n\nThe values may repeat and may arrive in any order.",
+    "starter": "ages = [1, 2, 3, 4, 6, 7, 9, 12]\nrepair = [0, 0, 0, 0, 1, 0, 1, 1]\n\ndef gini(labels):\n    return 0\n\ndef split_score(values, labels, cut):\n    left = [y for v, y in zip(values, labels) if v <= cut]\n    right = [y for v, y in zip(values, labels) if v > cut]\n    return 0\n\ndef best_cut(values, labels):\n    return 0\n\nprint(\"before any split:\", round(gini(repair), 3))\nprint(\"best question: age at most\", best_cut(ages, repair))",
+    "solution": "ages = [1, 2, 3, 4, 6, 7, 9, 12]\nrepair = [0, 0, 0, 0, 1, 0, 1, 1]\n\ndef gini(labels):\n    ones = sum(labels) / len(labels)\n    return 1 - ones ** 2 - (1 - ones) ** 2\n\ndef split_score(values, labels, cut):\n    left = [y for v, y in zip(values, labels) if v <= cut]\n    right = [y for v, y in zip(values, labels) if v > cut]\n    total = len(left) * gini(left) + len(right) * gini(right)\n    return total / len(labels)\n\ndef best_cut(values, labels):\n    different = sorted(set(values))\n    cuts = [(a + b) / 2 for a, b in zip(different, different[1:])]\n    return min(cuts, key=lambda c: split_score(values, labels, c))\n\nprint(\"before any split:\", round(gini(repair), 3))\nprint(\"best question: age at most\", best_cut(ages, repair))",
+    "hints": [
+     "The labels are 1s and 0s, so sum(labels) / len(labels) is the share of 1s.",
+     "In split_score, multiply each group's Gini by the number of rows in that group, add the two, and divide by the number of all the rows.",
+     "sorted(set(values)) gives the different values in order. Try the halfway point between each value and the next, and keep the cut-off with the lowest score."
+    ],
+    "checks": [
+     {
+      "say": "A group of 3 ones and 5 zeros",
+      "expr": "round(gini([1, 0, 0, 1, 0, 0, 1, 0]), 3)",
+      "value": "0.469"
+     },
+     {
+      "say": "A group that is all alike has no impurity",
+      "expr": "gini([1, 1, 1])",
+      "value": "0.0"
+     },
+     {
+      "say": "The weighted score of the question \"at most 8?\"",
+      "expr": "round(split_score(ages, repair, 8), 3)",
+      "value": "0.208"
+     },
+     {
+      "say": "The best question for the bikes",
+      "expr": "best_cut(ages, repair)",
+      "value": "5.0"
+     },
+     {
+      "say": "Repeated values in another order",
+      "expr": "best_cut([3, 1, 3, 2], [1, 0, 1, 0])",
+      "value": "2.5"
+     },
+     {
+      "say": "Cut-offs of 1.5 and 2.5 tie here, so the smaller one is returned",
+      "expr": "best_cut([1, 2, 3], [0, 1, 0])",
+      "value": "1.5"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "4133b4c5-56ce-58e2-a658-f09bfb1ad70f",
+   "lessonTitle": "Random Forests and Boosting",
+   "block": {
+    "type": "interactive",
+    "widget": "fact-check-lab",
+    "title": "Read the comparison honestly",
+    "intro": "A florist wants to predict which deliveries will arrive late. Five models were trained on 600 invented deliveries and judged on 400 others, beside a simple baseline. An AI assistant then wrote the notes below, which are an example written for this lesson. Which sentences does the table not support?",
+    "done": "You judged the models on rows they had not seen, allowed for luck, and kept importance apart from cause.",
+    "source": {
+     "title": "Five models and a baseline",
+     "text": [
+      "The four columns were distance, number of items, rain, and an order reference number with no meaning. For a score near 0.65 on 400 rows, the standard error is about 0.024.",
+      "The forest's built-in importance was 0.47 for distance, 0.35 for the reference number, 0.13 for items and 0.04 for rain."
+     ],
+     "columns": [
+      "Model",
+      "Training score",
+      "Right on validation rows",
+      "Validation score"
+     ],
+     "rows": [
+      [
+       "Always the commoner answer",
+       "0.55",
+       "222 of 400",
+       "0.56"
+      ],
+      [
+       "Logistic regression",
+       "0.69",
+       "267 of 400",
+       "0.67"
+      ],
+      [
+       "One full tree",
+       "1.00",
+       "230 of 400",
+       "0.58"
+      ],
+      [
+       "Forest, 300 full trees",
+       "1.00",
+       "244 of 400",
+       "0.61"
+      ],
+      [
+       "Boosting, 60 rounds",
+       "0.74",
+       "258 of 400",
+       "0.65"
+      ],
+      [
+       "Boosting, 2,000 rounds",
+       "1.00",
+       "232 of 400",
+       "0.58"
+      ]
+     ]
+    },
+    "sentences": [
+     {
+      "text": "The forest is right about every training row, so it has understood what makes a delivery late.",
+      "problem": true,
+      "why": "Full trees can memorise their rows, so a score of 1.00 in training says almost nothing. On new deliveries the forest is right 244 times in 400."
+     },
+     {
+      "text": "Boosting did worse on new deliveries with 2,000 rounds than with 60, although its training score was higher.",
+      "why": "It fell from 258 right to 232 while training rose from 0.74 to 1.00. That is the pattern of overfitting."
+     },
+     {
+      "text": "The single full tree is hardly better than always giving the commoner answer.",
+      "why": "230 against 222 is 8 deliveries in 400, a gap of 0.02. That is less than one standard error."
+     },
+     {
+      "text": "Logistic regression is clearly better than boosting with 60 rounds.",
+      "problem": true,
+      "why": "267 against 258 is a gap of about 0.02, less than one standard error. The table cannot separate them. The simpler model may still be the better choice, for other reasons."
+     },
+     {
+      "text": "The reference number has a high importance, so it helps to decide whether a delivery is late.",
+      "problem": true,
+      "why": "The number has no meaning. Deep trees use it to memorise training rows, and that raises the built-in figure. Shuffling the column on validation rows would be a fairer check."
+     },
+     {
+      "text": "Here a simple model did at least as well as the more complicated ones on the validation rows.",
+      "why": "Logistic regression has the highest count, 267. The lead over boosting with 60 rounds is small, but no other model did better."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "2aec51c5-2112-5f74-be41-a6b49c140931",
+   "lessonTitle": "Nearest Neighbours and Choosing a Model",
+   "block": {
+    "type": "code_exercise",
+    "title": "Let the neighbours vote",
+    "prompt": "A recycling centre sorts glass into bottles and jars by height and weight. Both columns have already been scaled. Each known item is a pair of measurements and a label.\n\n- distance(a, b) returns the straight-line distance: the square root of the sum of the squared gaps.\n- vote(items, new, k) finds the k known items nearest to new. It returns the commonest label among them, and then that label's share of the k votes.\n\nYou do not need to handle ties. The checks use only odd values of k with two labels.",
+    "starter": "from math import sqrt\n\nitems = [((-1.0, -0.9), \"jar\"), ((-0.6, -1.2), \"jar\"),\n         ((-0.9, 0.4), \"jar\"), ((0.8, 1.1), \"bottle\"),\n         ((1.1, 0.6), \"bottle\"), ((0.2, 0.9), \"bottle\")]\n\ndef distance(a, b):\n    return 0\n\ndef vote(items, new, k):\n    return \"jar\", 1\n\nfor k in (1, 3, 5):\n    print(k, vote(items, (-0.4, 0.5), k))",
+    "solution": "from math import sqrt\n\nitems = [((-1.0, -0.9), \"jar\"), ((-0.6, -1.2), \"jar\"),\n         ((-0.9, 0.4), \"jar\"), ((0.8, 1.1), \"bottle\"),\n         ((1.1, 0.6), \"bottle\"), ((0.2, 0.9), \"bottle\")]\n\ndef distance(a, b):\n    return sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))\n\ndef vote(items, new, k):\n    ordered = sorted(items, key=lambda item: distance(item[0], new))\n    labels = [label for point, label in ordered[:k]]\n    winner = max(set(labels), key=labels.count)\n    return winner, labels.count(winner) / k\n\nfor k in (1, 3, 5):\n    print(k, vote(items, (-0.4, 0.5), k))",
+    "hints": [
+     "sorted(items, key=...) can put the items in order of distance. The key is a function that takes one item and returns its distance from new.",
+     "Take the first k items, make a list of their labels, and count each label with labels.count(label).",
+     "Return two things: the label that wins and its count divided by k."
+    ],
+    "checks": [
+     {
+      "say": "A distance you can check by hand: gaps of 3 and 4",
+      "expr": "distance((1, 1), (4, 5))",
+      "value": "5.0"
+     },
+     {
+      "say": "The single nearest item",
+      "expr": "tuple(vote(items, (-0.4, 0.5), 1))",
+      "value": "('jar', 1.0)"
+     },
+     {
+      "say": "With k = 3 the answer changes, on two votes out of three",
+      "expr": "(vote(items, (-0.4, 0.5), 3)[0], round(vote(items, (-0.4, 0.5), 3)[1], 3))",
+      "value": "('bottle', 0.667)"
+     },
+     {
+      "say": "Another item, near the jars",
+      "expr": "tuple(vote(items, (-0.8, -0.8), 3))",
+      "value": "('jar', 1.0)"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "87984172-2386-5978-a53e-c9b09b4f1998",
+   "lessonTitle": "Accuracy, Precision and Recall",
+   "block": {
+    "type": "code_exercise",
+    "title": "Precision and recall that never crash",
+    "prompt": "A frost alarm guards a nursery's greenhouse. Over ten nights, frost has 1 for a frosty night, and alarm has 1 for a night when the alarm went off.\n\n- counts(actual, said) returns four numbers in this order: true positives, false positives, false negatives, true negatives.\n- precision(actual, said) returns the share of alarms that were right. If there were no alarms at all, return None, because the question has no answer.\n- recall(actual, said) returns the share of frosty nights that were caught. If there were no frosty nights, return None.",
+    "starter": "frost = [0, 1, 1, 0, 0, 1, 0, 1, 0, 1]\nalarm = [0, 1, 0, 0, 1, 1, 0, 1, 0, 0]\n\ndef counts(actual, said):\n    return 0, 0, 0, 0\n\ndef precision(actual, said):\n    return 0\n\ndef recall(actual, said):\n    return 0\n\nprint(\"TP, FP, FN, TN:\", counts(frost, alarm))\nprint(\"precision\", precision(frost, alarm))\nprint(\"recall\", recall(frost, alarm))",
+    "solution": "frost = [0, 1, 1, 0, 0, 1, 0, 1, 0, 1]\nalarm = [0, 1, 0, 0, 1, 1, 0, 1, 0, 0]\n\ndef counts(actual, said):\n    pairs = list(zip(actual, said))\n    return (pairs.count((1, 1)), pairs.count((0, 1)),\n            pairs.count((1, 0)), pairs.count((0, 0)))\n\ndef precision(actual, said):\n    tp, fp, fn, tn = counts(actual, said)\n    if tp + fp == 0:\n        return None\n    return tp / (tp + fp)\n\ndef recall(actual, said):\n    tp, fp, fn, tn = counts(actual, said)\n    if tp + fn == 0:\n        return None\n    return tp / (tp + fn)\n\nprint(\"TP, FP, FN, TN:\", counts(frost, alarm))\nprint(\"precision\", precision(frost, alarm))\nprint(\"recall\", recall(frost, alarm))",
+    "hints": [
+     "Go through both lists together with zip. A frosty night with an alarm is a true positive. An alarm on a mild night is a false positive.",
+     "Precision divides by all the alarms, TP + FP. Recall divides by all the frosty nights, TP + FN.",
+     "Test for a zero underneath before you divide. An alarm that stayed silent through a frost has a recall of 0, which is not the same as None."
+    ],
+    "checks": [
+     {
+      "say": "The four counts, in order",
+      "expr": "tuple(counts(frost, alarm))",
+      "value": "(3, 1, 2, 4)"
+     },
+     {
+      "say": "Precision: 3 of 4 alarms were right",
+      "expr": "precision(frost, alarm)",
+      "value": "0.75"
+     },
+     {
+      "say": "Recall: 3 of 5 frosty nights were caught",
+      "expr": "recall(frost, alarm)",
+      "value": "0.6"
+     },
+     {
+      "say": "No alarms at all: precision has no answer",
+      "expr": "precision([1, 0, 1], [0, 0, 0])",
+      "value": "None"
+     },
+     {
+      "say": "No alarms, but there was frost: recall is 0",
+      "expr": "recall([1, 0, 1], [0, 0, 0])",
+      "value": "0.0"
+     },
+     {
+      "say": "No frost at all: recall has no answer",
+      "expr": "recall([0, 0, 0], [0, 1, 0])",
+      "value": "None"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "fe0925ff-5d97-5326-bd59-5725edc1b6dd",
+   "lessonTitle": "Thresholds and ROC Curves",
+   "block": {
+    "type": "code_exercise",
+    "title": "The cheapest threshold for the seedlings",
+    "prompt": "A community garden can cover its seedlings with fleece in the evening. That costs £6 of paid time and always protects them. An uncovered bed costs £40 if there is frost. A model gives the chance of frost for each of ten past evenings, which were kept apart from its training.\n\n- total_cost(limit) returns the cost over the ten evenings if the garden covers the bed whenever the chance is at or above limit.\n- cheapest(limits) returns the limit in the list with the lowest cost. If two cost the same, return the one that comes first.",
+    "starter": "chance = [0.02, 0.05, 0.08, 0.12, 0.18, 0.25, 0.40, 0.10, 0.60, 0.04]\nfrost = [0, 0, 0, 0, 1, 0, 1, 0, 1, 0]\nCOVER, LOSS = 6, 40\n\ndef total_cost(limit):\n    return 0\n\ndef cheapest(limits):\n    return 0\n\nfor limit in [0, 0.05, 0.10, 0.15, 0.50, 1.01]:\n    print(limit, total_cost(limit))\nprint(\"formula:\", COVER / LOSS)\nprint(\"cheapest:\", cheapest([0, 0.05, 0.10, 0.15, 0.50, 1.01]))",
+    "solution": "chance = [0.02, 0.05, 0.08, 0.12, 0.18, 0.25, 0.40, 0.10, 0.60, 0.04]\nfrost = [0, 0, 0, 0, 1, 0, 1, 0, 1, 0]\nCOVER, LOSS = 6, 40\n\ndef total_cost(limit):\n    total = 0\n    for p, froze in zip(chance, frost):\n        if p >= limit:\n            total += COVER\n        elif froze == 1:\n            total += LOSS\n    return total\n\ndef cheapest(limits):\n    return min(limits, key=total_cost)\n\nfor limit in [0, 0.05, 0.10, 0.15, 0.50, 1.01]:\n    print(limit, total_cost(limit))\nprint(\"formula:\", COVER / LOSS)\nprint(\"cheapest:\", cheapest([0, 0.05, 0.10, 0.15, 0.50, 1.01]))",
+    "hints": [
+     "For each evening there are three cases: covered, which costs 6; not covered with frost, which costs 40; not covered without frost, which costs nothing.",
+     "A bed that is covered costs 6 whether or not there is frost, because the fleece always protects it.",
+     "min(limits, key=total_cost) returns the limit with the lowest cost, and the first one if there is a tie."
+    ],
+    "checks": [
+     {
+      "say": "Covering every evening",
+      "expr": "total_cost(0)",
+      "value": "60"
+     },
+     {
+      "say": "Never covering",
+      "expr": "total_cost(1.01)",
+      "value": "120"
+     },
+     {
+      "say": "The usual habit of one half",
+      "expr": "total_cost(0.50)",
+      "value": "86"
+     },
+     {
+      "say": "A chance exactly at the limit counts as covered",
+      "expr": "total_cost(0.18)",
+      "value": "24"
+     },
+     {
+      "say": "The cheapest limit of the six",
+      "expr": "cheapest([0, 0.05, 0.10, 0.15, 0.50, 1.01])",
+      "value": "0.15"
+     },
+     {
+      "say": "When two limits cost the same, the first one is returned",
+      "expr": "cheapest([0.5, 0.17, 0.15])",
+      "value": "0.17"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "9864cbdf-8e66-5896-b2be-ae660bf81321",
+   "lessonTitle": "Cross-Validation and Tuning",
+   "block": {
+    "type": "code_exercise",
+    "title": "Deal the rows into folds",
+    "prompt": "Rows can be dealt into folds like cards. With 3 folds, row 0 goes to the first fold, row 1 to the second, row 2 to the third, row 3 to the first again, and so on. Assume that the rows are already shuffled.\n\n- make_folds(n, k) returns a list of k folds. Each fold is a list of row numbers in rising order, from the n rows numbered 0 to n - 1.\n- runs(n, k) returns a list with one pair for each run: the training rows and then the rows to check on. In the first run the first fold is checked, in the second run the second fold, and so on. Put the training rows in rising order.",
+    "starter": "def make_folds(n, k):\n    return [[] for fold in range(k)]\n\ndef runs(n, k):\n    pairs = []\n    return pairs\n\nfor train, check in runs(10, 3):\n    print(\"train\", train, \" check\", check)",
+    "solution": "def make_folds(n, k):\n    return [list(range(start, n, k)) for start in range(k)]\n\ndef runs(n, k):\n    pairs = []\n    for check in make_folds(n, k):\n        train = [row for row in range(n) if row not in check]\n        pairs.append((train, check))\n    return pairs\n\nfor train, check in runs(10, 3):\n    print(\"train\", train, \" check\", check)",
+    "hints": [
+     "Row numbers in one fold go up in steps of k. range(1, 10, 3) gives 1, 4 and 7.",
+     "For each fold, the training rows are all the rows from 0 to n - 1 that are not in it.",
+     "With 10 rows and 3 folds, the folds cannot be equal. Sizes of 4, 3 and 3 are right."
+    ],
+    "checks": [
+     {
+      "say": "Ten rows in three folds",
+      "expr": "[list(f) for f in make_folds(10, 3)]",
+      "value": "[[0, 3, 6, 9], [1, 4, 7], [2, 5, 8]]"
+     },
+     {
+      "say": "The second run: training rows, then the rows to check",
+      "expr": "[list(part) for part in runs(10, 3)[1]]",
+      "value": "[[0, 2, 3, 5, 6, 8, 9], [1, 4, 7]]"
+     },
+     {
+      "say": "There is one run for each fold",
+      "expr": "len(runs(10, 5))",
+      "value": "5"
+     },
+     {
+      "say": "Over all the runs, every row is checked exactly once",
+      "expr": "sorted(row for train, check in runs(11, 4) for row in check)",
+      "value": "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"
+     },
+     {
+      "say": "No row is in both parts of any run",
+      "expr": "[len(set(train) & set(check)) for train, check in runs(11, 4)]",
+      "value": "[0, 0, 0, 0]"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "ce80034d-b9a6-5939-9a0b-0321eb6e6a73",
+   "lessonTitle": "Data Leakage and Honest Results",
+   "block": {
+    "type": "interactive",
+    "widget": "decision-lab",
+    "title": "Leak, no leak, or ask first?",
+    "intro": "Six teams describe how they tested a model. For each one, decide whether the score can be believed. The cases are invented.",
+    "choices": [
+     "There is a leak: mend it and test again",
+     "No leak in what is described",
+     "Cannot tell yet: ask how the data is recorded"
+    ],
+    "cases": [
+     {
+      "title": "The parts order",
+      "text": [
+       "A boiler firm predicts, on the day it orders a part, whether the part will arrive late. The validation score is 0.99."
+      ],
+      "details": [
+       {
+        "label": "Columns",
+        "text": "supplier, size of the part, day of the week, date delivered"
+       },
+       {
+        "label": "Split",
+        "text": "older orders for training, later ones for validation"
+       }
+      ],
+      "answer": 0,
+      "why": "The date delivered is known only when the part has arrived. On the day of the order that box is empty. Remove the column. The split by time was sound, but it cannot catch a column from the future."
+     },
+     {
+      "title": "The strong early clue",
+      "text": [
+       "An evening class predicts at the end of week 4 who will finish the course. One column alone scores 0.78, nearly as much as the whole model."
+      ],
+      "details": [
+       {
+        "label": "Column",
+        "text": "pieces of homework handed in by the end of week 3"
+       },
+       {
+        "label": "How it is recorded",
+        "text": "the tutor enters it each week, and the system does not allow later changes"
+       },
+       {
+        "label": "Split",
+        "text": "whole classes are kept together, and the preparation is inside the pipeline"
+       }
+      ],
+      "answer": 1,
+      "why": "The figure exists, in that form, at the end of week 4. A single strong column deserves a question, and here the question has been answered. It is simply a good clue."
+     },
+     {
+      "title": "The mystery code",
+      "text": [
+       "A housing repairs team predicts which jobs will need a second visit. A column called priority code scores 0.93 by itself."
+      ],
+      "details": [
+       {
+        "label": "What the team knows",
+        "text": "the code is a number from 1 to 5, and nobody present knows who sets it or when"
+       },
+       {
+        "label": "Split",
+        "text": "earlier jobs for training, later ones for validation"
+       }
+      ],
+      "answer": 2,
+      "why": "If the code is set when the job is booked, it may be a fine feature. If somebody changes it after the first visit, it gives away the answer. Only the people who keep the records can say which."
+     },
+     {
+      "title": "The helpful median",
+      "text": [
+       "A plant nursery fills the gaps in a rainfall column with the median of the whole table. Then it splits the table at random and trains on four fifths."
+      ],
+      "details": [
+       {
+        "label": "The team says",
+        "text": "it is only one number, and the score hardly changed"
+       }
+      ],
+      "answer": 0,
+      "why": "The test rows helped to set the fill value, so they were not kept out. The harm may be small here, but the order is wrong. Split first, then learn the median from the training rows, for example inside a pipeline."
+     },
+     {
+      "title": "Next month's bookings",
+      "text": [
+       "A campsite wants to predict bookings one month ahead. It trains on 2022 to 2024 and tests once on 2025."
+      ],
+      "details": [
+       {
+        "label": "Columns",
+        "text": "month, school holiday or not, bookings held at the time of the prediction"
+       },
+       {
+        "label": "Preparation",
+        "text": "the scaler was fitted on the training years only"
+       }
+      ],
+      "answer": 1,
+      "why": "Every column is known at the moment of prediction. The test year comes after the training years, as they will in use. The preparation learned nothing from the test rows, and the test set was opened once."
+     },
+     {
+      "title": "Fifty ponies",
+      "text": [
+       "A riding school wants to recognise the breed of new ponies from photographs. It has 12 photographs of each of 50 ponies and splits the photographs at random."
+      ],
+      "details": [
+       {
+        "label": "Validation score",
+        "text": "0.97"
+       }
+      ],
+      "answer": 0,
+      "why": "Photographs of one pony land on both sides, so the model can recognise the animal and repeat its breed. The model will meet new ponies, so keep all 12 photographs of each pony on the same side."
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "594fbed5-d3fd-5b3e-8fb5-96b0057aac60",
+   "lessonTitle": "Grouping Data with k-Means",
+   "block": {
+    "type": "code_exercise",
+    "title": "One round of k-means",
+    "prompt": "A walking group has scored five routes for length and for steepness, both from 1 to 10. The two columns share a scale, so they are used as they are.\n\n- nearest(point, centres) returns the position of the nearest centre in the list, counting from 0. If two are equally near, return the first.\n- one_round(points, centres) does both steps once. It puts every point in the group of its nearest centre, then returns a list of the new centres, each one a pair of means. If a group has no points, keep its old centre.\n\nThe loop repeats rounds until nothing moves.",
+    "starter": "routes = [(1, 1), (2, 3), (3, 2), (8, 8), (9, 6)]\n\ndef nearest(point, centres):\n    return 0\n\ndef one_round(points, centres):\n    return centres\n\ncentres = [(1, 1), (2, 3)]\nfor count in range(20):\n    new = one_round(routes, centres)\n    print(new)\n    if new == centres:\n        break\n    centres = new\nprint(\"groups:\", [nearest(p, centres) for p in routes])",
+    "solution": "routes = [(1, 1), (2, 3), (3, 2), (8, 8), (9, 6)]\n\ndef nearest(point, centres):\n    x, y = point\n    gaps = [(x - a) ** 2 + (y - b) ** 2 for a, b in centres]\n    return gaps.index(min(gaps))\n\ndef one_round(points, centres):\n    new = []\n    for j, old in enumerate(centres):\n        group = [p for p in points if nearest(p, centres) == j]\n        if group:\n            new.append((sum(p[0] for p in group) / len(group),\n                        sum(p[1] for p in group) / len(group)))\n        else:\n            new.append(old)\n    return new\n\ncentres = [(1, 1), (2, 3)]\nfor count in range(20):\n    new = one_round(routes, centres)\n    print(new)\n    if new == centres:\n        break\n    centres = new\nprint(\"groups:\", [nearest(p, centres) for p in routes])",
+    "hints": [
+     "Work out the squared distance from the point to every centre. gaps.index(min(gaps)) gives the position of the smallest.",
+     "In one_round, use the old centres for every point. Work out the new ones only after all the points have a group.",
+     "A new centre is the mean of the first numbers and the mean of the second numbers in its group. Check that the group is not empty before you divide."
+    ],
+    "checks": [
+     {
+      "say": "The point (4, 4) lies nearer to (8, 3) than to (5, 9)",
+      "expr": "nearest((4, 4), [(5, 9), (8, 3)])",
+      "value": "1"
+     },
+     {
+      "say": "Equal distances: the first centre is chosen",
+      "expr": "nearest((2, 0), [(0, 0), (4, 0)])",
+      "value": "0"
+     },
+     {
+      "say": "The first round from the starting centres",
+      "expr": "[tuple(c) for c in one_round(routes, [(1, 1), (2, 3)])]",
+      "value": "[(1.0, 1.0), (5.5, 4.75)]"
+     },
+     {
+      "say": "A centre that nobody is near stays where it was",
+      "expr": "[tuple(c) for c in one_round([(1, 1), (3, 1)], [(2, 2), (50, 50)])]",
+      "value": "[(2.0, 1.0), (50, 50)]"
+     },
+     {
+      "say": "Where the centres come to rest",
+      "expr": "[tuple(c) for c in centres]",
+      "value": "[(2.0, 2.0), (8.5, 7.0)]"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "5e62dc39-d188-5117-8fba-248cd5453407",
+   "lessonTitle": "Choosing and Checking Clusters",
+   "block": {
+    "type": "code_exercise",
+    "title": "Do two groupings agree?",
+    "prompt": "Two methods have each grouped the same five streets. The label numbers mean nothing by themselves, so compare pairs of streets.\n\nagreement(first, second) looks at every pair of items once. The two groupings agree on a pair if both put the two items together, or if both keep them apart. Return the share of pairs on which they agree. You may assume that there are at least two items.",
+    "starter": "first = [0, 0, 1, 1, 1]\nsecond = [1, 1, 0, 0, 2]\n\ndef agreement(first, second):\n    agree = pairs = 0\n    return 0\n\nprint(\"agreement:\", agreement(first, second))",
+    "solution": "first = [0, 0, 1, 1, 1]\nsecond = [1, 1, 0, 0, 2]\n\ndef agreement(first, second):\n    agree = pairs = 0\n    for i in range(len(first)):\n        for j in range(i + 1, len(first)):\n            pairs += 1\n            together_1 = first[i] == first[j]\n            together_2 = second[i] == second[j]\n            if together_1 == together_2:\n                agree += 1\n    return agree / pairs\n\nprint(\"agreement:\", agreement(first, second))",
+    "hints": [
+     "Use two loops. If the second one starts at i + 1, each pair is counted once and no item is paired with itself.",
+     "first[i] == first[j] is True if the first grouping puts the two items together. Ask the same of the second grouping, and compare the two answers.",
+     "Five items make 10 pairs."
+    ],
+    "checks": [
+     {
+      "say": "The five streets",
+      "expr": "agreement(first, second)",
+      "value": "0.8"
+     },
+     {
+      "say": "The same groups with other numbers agree completely",
+      "expr": "agreement([0, 0, 1], [7, 7, 3])",
+      "value": "1.0"
+     },
+     {
+      "say": "One big group against three single items",
+      "expr": "agreement([0, 0, 0], [0, 1, 2])",
+      "value": "0.0"
+     },
+     {
+      "say": "Four items, where only one pair is split up",
+      "expr": "round(agreement([0, 0, 1, 1], [0, 0, 1, 2]), 3)",
+      "value": "0.833"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "fc45ae9b-c4f8-5ed5-af87-860cdce5dda9",
+   "lessonTitle": "Finding Unusual Cases",
+   "block": {
+    "type": "code_exercise",
+    "title": "Which meter reading is odd?",
+    "prompt": "A village hall notes the electricity that it uses each day, in units. One day looks strange, but an ordinary score with the mean and the standard deviation may hide it.\n\n- robust_scores(values) returns a list of robust scores: (value - median) / (1.4826 × MAD). The MAD is the median of the distances from the median. If the MAD is 0, return None, because the rule cannot be used.\n- unusual(values, limit) returns the positions, counting from 0, of the values whose score is beyond the limit in either direction. If there are no scores, return None as well.\n\nmedian is ready for you to use. A flag is only a reason to ask what happened that day.",
+    "starter": "from statistics import median\n\nunits = [21, 19, 22, 20, 23, 21, 84, 20]\n\ndef robust_scores(values):\n    return [0 for v in values]\n\ndef unusual(values, limit):\n    return []\n\nprint(\"median:\", median(units))\nprint(\"scores:\", [round(s, 1) for s in robust_scores(units)])\nprint(\"days to ask about:\", unusual(units, 3))",
+    "solution": "from statistics import median\n\nunits = [21, 19, 22, 20, 23, 21, 84, 20]\n\ndef robust_scores(values):\n    middle = median(values)\n    mad = median([abs(v - middle) for v in values])\n    if mad == 0:\n        return None\n    return [(v - middle) / (1.4826 * mad) for v in values]\n\ndef unusual(values, limit):\n    scores = robust_scores(values)\n    if scores is None:\n        return None\n    return [i for i, s in enumerate(scores) if abs(s) > limit]\n\nprint(\"median:\", median(units))\nprint(\"scores:\", [round(s, 1) for s in robust_scores(units)])\nprint(\"days to ask about:\", unusual(units, 3))",
+    "hints": [
+     "Find the median first, then a list of the distances from it, all positive. The median of that list is the MAD.",
+     "Multiply the MAD by 1.4826 before dividing.",
+     "Very low readings can be odd too, so compare the size of the score, abs(score), with the limit. enumerate gives you each position with its score."
+    ],
+    "checks": [
+     {
+      "say": "The score of the day with 84 units",
+      "expr": "round(robust_scores(units)[6], 1)",
+      "value": "42.5"
+     },
+     {
+      "say": "A value below the median has a negative score",
+      "expr": "round(robust_scores(units)[1], 2)",
+      "value": "-1.35"
+     },
+     {
+      "say": "Only position 6 is beyond 3",
+      "expr": "list(unusual(units, 3))",
+      "value": "[6]"
+     },
+     {
+      "say": "A very low reading is found as well",
+      "expr": "list(unusual([21, 19, 22, 20, 23, 21, 2, 20], 3))",
+      "value": "[6]"
+     },
+     {
+      "say": "When most values are the same, the rule cannot be used",
+      "expr": "robust_scores([5, 5, 5, 5, 9])",
+      "value": "None"
+     },
+     {
+      "say": "In that case unusual says None as well",
+      "expr": "unusual([5, 5, 5, 5, 9], 3)",
+      "value": "None"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "78fbd667-36a8-54b7-88c2-8e7ca58e03e2",
+   "lessonTitle": "A Neural Network in NumPy",
+   "block": {
+    "type": "code_exercise",
+    "title": "A forward pass through three neurons",
+    "prompt": "A small network has two inputs, two hidden neurons that use ReLU, and one output neuron that uses the sigmoid. The weights are given.\n\n- neuron(inputs, weights, bias) returns the total: each input times its weight, added up, plus the bias. It does not use an activation function.\n- relu(total) returns the total if it is positive, and 0 if not.\n- network(inputs) passes the inputs to both hidden neurons, applies relu to each total, passes the two results to the output neuron, and returns the sigmoid of its total.",
+    "starter": "from math import exp\n\nHIDDEN = [([1, -1], 0.5), ([-1, 2], -1)]     # (weights, bias)\nOUTPUT = ([2, -1], -2.5)\n\ndef neuron(inputs, weights, bias):\n    return 0\n\ndef relu(total):\n    return 0\n\ndef sigmoid(z):\n    return 1 / (1 + exp(-z))\n\ndef network(inputs):\n    return 0\n\nfor inputs in [(2, 1), (0, 2), (0, 0)]:\n    print(inputs, round(network(inputs), 3))",
+    "solution": "from math import exp\n\nHIDDEN = [([1, -1], 0.5), ([-1, 2], -1)]     # (weights, bias)\nOUTPUT = ([2, -1], -2.5)\n\ndef neuron(inputs, weights, bias):\n    return sum(x * w for x, w in zip(inputs, weights)) + bias\n\ndef relu(total):\n    return max(0, total)\n\ndef sigmoid(z):\n    return 1 / (1 + exp(-z))\n\ndef network(inputs):\n    h = [relu(neuron(inputs, w, b)) for w, b in HIDDEN]\n    weights, bias = OUTPUT\n    return sigmoid(neuron(h, weights, bias))\n\nfor inputs in [(2, 1), (0, 2), (0, 0)]:\n    print(inputs, round(network(inputs), 3))",
+    "hints": [
+     "zip(inputs, weights) pairs each input with its weight.",
+     "By hand for (2, 1): the first hidden total is 2 - 1 + 0.5 = 1.5. The second is -2 + 2 - 1 = -1, which ReLU turns into 0.",
+     "The output neuron takes the two hidden results as its inputs, not the original inputs."
+    ],
+    "checks": [
+     {
+      "say": "One neuron: 3 × 2 + 1 × (-4) + 5",
+      "expr": "neuron([3, 1], [2, -4], 5)",
+      "value": "7"
+     },
+     {
+      "say": "ReLU keeps 1.5 and turns -1 into 0",
+      "expr": "[relu(1.5), relu(-1)]",
+      "value": "[1.5, 0]"
+     },
+     {
+      "say": "The network for (2, 1)",
+      "expr": "round(network((2, 1)), 3)",
+      "value": "0.622"
+     },
+     {
+      "say": "The network for (0, 2), where the other hidden neuron is active",
+      "expr": "round(network((0, 2)), 3)",
+      "value": "0.004"
+     },
+     {
+      "say": "With both inputs 0, the biases still count",
+      "expr": "round(network((0, 0)), 3)",
+      "value": "0.182"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "08ccd3ae-b367-5162-b67b-7a28efc1ffc3",
+   "lessonTitle": "Training Neural Networks in Practice",
+   "block": {
+    "type": "code_exercise",
+    "title": "Stop training with patience",
+    "prompt": "You have the validation loss after each epoch of a run. Write stop_early(losses, patience). It returns two numbers: the epoch at which training stops, and the epoch whose weights you keep. Count epochs from 1.\n\n- Go through the epochs in order and remember the lowest loss so far and its epoch.\n- An epoch that only equals the lowest loss is not an improvement.\n- Stop as soon as there have been patience epochs in a row without an improvement.\n- If that never happens, training stops after the last epoch.",
+    "starter": "losses = [0.70, 0.61, 0.58, 0.60, 0.57, 0.59, 0.57, 0.58, 0.56]\n\ndef stop_early(losses, patience):\n    return 0, 0\n\nfor patience in (1, 2, 4):\n    stopped, kept = stop_early(losses, patience)\n    print(\"patience\", patience, \" stopped after epoch\", stopped,\n          \" weights from epoch\", kept)",
+    "solution": "losses = [0.70, 0.61, 0.58, 0.60, 0.57, 0.59, 0.57, 0.58, 0.56]\n\ndef stop_early(losses, patience):\n    lowest = losses[0]\n    best = 1\n    for epoch, loss in enumerate(losses, start=1):\n        if loss < lowest:\n            lowest = loss\n            best = epoch\n        elif epoch - best >= patience:\n            return epoch, best\n    return len(losses), best\n\nfor patience in (1, 2, 4):\n    stopped, kept = stop_early(losses, patience)\n    print(\"patience\", patience, \" stopped after epoch\", stopped,\n          \" weights from epoch\", kept)",
+    "hints": [
+     "enumerate(losses, start=1) gives each loss with its epoch number, counting from 1.",
+     "The number of epochs since the last improvement is the present epoch minus the best epoch.",
+     "With a patience of 2, epoch 4 brings no improvement but epoch 5 does, so the count starts again."
+    ],
+    "checks": [
+     {
+      "say": "A patience of 1 stops at the first small rise",
+      "expr": "tuple(stop_early(losses, 1))",
+      "value": "(4, 3)"
+     },
+     {
+      "say": "A patience of 2, where an equal loss does not count as better",
+      "expr": "tuple(stop_early(losses, 2))",
+      "value": "(7, 5)"
+     },
+     {
+      "say": "A patience of 4 lets the run reach its end",
+      "expr": "tuple(stop_early(losses, 4))",
+      "value": "(9, 9)"
+     },
+     {
+      "say": "A loss that rises from the start keeps epoch 1",
+      "expr": "tuple(stop_early([0.4, 0.5, 0.6, 0.7, 0.8], 3))",
+      "value": "(4, 1)"
+     },
+     {
+      "say": "A loss that always falls is never stopped early",
+      "expr": "tuple(stop_early([0.9, 0.7, 0.5], 2))",
+      "value": "(3, 3)"
+     }
+    ]
+   }
+  },
+  {
+   "lessonId": "bb5ef35c-ebac-5d16-982c-4cd130cb3179",
+   "lessonTitle": "Fairness, Documentation and Monitoring",
+   "block": {
+    "type": "code_exercise",
+    "title": "Recall by group, with the counts",
+    "prompt": "A community transport scheme uses a model to suggest which trips need a second helper. Each row holds the time of the trip, whether it really needed a second helper (1 or 0), and whether the model suggested one (1 or 0).\n\n- by_group(rows) returns a dictionary. Each key is a group, and each value is a pair: how many trips that needed a helper were spotted, and how many needed one. Every group in the rows must have a key, even if none of its trips needed a helper.\n- rate(spotted, needed) returns the recall, or None if needed is 0.\n\nA recall without its counts can mislead, so the program prints both.",
+    "starter": "trips = [(\"weekday\", 1, 1), (\"weekday\", 1, 1), (\"weekday\", 0, 1),\n         (\"weekend\", 1, 0), (\"weekday\", 1, 0), (\"weekend\", 1, 1),\n         (\"weekday\", 0, 0), (\"evening\", 0, 0), (\"weekday\", 1, 1),\n         (\"weekend\", 0, 0), (\"evening\", 0, 1), (\"weekend\", 1, 0)]\n\ndef by_group(rows):\n    return {}\n\ndef rate(spotted, needed):\n    return 0\n\nfor group, (spotted, needed) in by_group(trips).items():\n    print(group, spotted, \"of\", needed, \"recall\",\n          rate(spotted, needed))",
+    "solution": "trips = [(\"weekday\", 1, 1), (\"weekday\", 1, 1), (\"weekday\", 0, 1),\n         (\"weekend\", 1, 0), (\"weekday\", 1, 0), (\"weekend\", 1, 1),\n         (\"weekday\", 0, 0), (\"evening\", 0, 0), (\"weekday\", 1, 1),\n         (\"weekend\", 0, 0), (\"evening\", 0, 1), (\"weekend\", 1, 0)]\n\ndef by_group(rows):\n    table = {}\n    for group, needed, said in rows:\n        spotted, total = table.get(group, (0, 0))\n        if needed == 1:\n            total += 1\n            spotted += said\n        table[group] = (spotted, total)\n    return table\n\ndef rate(spotted, needed):\n    if needed == 0:\n        return None\n    return spotted / needed\n\nfor group, (spotted, needed) in by_group(trips).items():\n    print(group, spotted, \"of\", needed, \"recall\",\n          rate(spotted, needed))",
+    "hints": [
+     "Recall looks only at the trips that needed a helper. A suggestion for a trip that did not need one changes neither count.",
+     "table.get(group, (0, 0)) gives the pair so far, or a pair of zeros for a group that is new.",
+     "Store the pair for every row, outside the if, so that the evening group gets a key as well."
+    ],
+    "checks": [
+     {
+      "say": "Weekday trips: spotted and needed",
+      "expr": "tuple(by_group(trips)[\"weekday\"])",
+      "value": "(3, 4)"
+     },
+     {
+      "say": "Weekend trips: spotted and needed",
+      "expr": "tuple(by_group(trips)[\"weekend\"])",
+      "value": "(1, 3)"
+     },
+     {
+      "say": "The evening group is listed, although no trip needed a helper",
+      "expr": "tuple(by_group(trips)[\"evening\"])",
+      "value": "(0, 0)"
+     },
+     {
+      "say": "A group with none in need has no recall",
+      "expr": "rate(0, 0)",
+      "value": "None"
+     },
+     {
+      "say": "A group where every one was missed has a recall of 0",
+      "expr": "rate(0, 3)",
+      "value": "0.0"
+     },
+     {
+      "say": "The rate for the weekend trips",
+      "expr": "round(rate(*by_group(trips)[\"weekend\"]), 3)",
+      "value": "0.333"
+     }
+    ]
+   }
+  }
+ ]
+}

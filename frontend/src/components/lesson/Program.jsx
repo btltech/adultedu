@@ -133,7 +133,7 @@ export default function Program({ code: original, language, checks = null, onPas
                     autoComplete="off"
                 />
             ) : (
-                <pre className={`${BOX} border-dark-800/80 text-sm`}><code>{code}</code></pre>
+                <pre tabIndex={0} className={`${BOX} border-dark-800/80 text-sm`}><code>{code}</code></pre>
             )}
 
             <div className="mt-3 flex flex-wrap items-center gap-2">

@@ -25,7 +25,7 @@ export default function CodeExercise({ block }) {
             {block.example && (
                 <div className="mb-4">
                     <p className="text-sm text-dark-300">{block.exampleLabel || 'It should print:'}</p>
-                    <pre className="mt-1 overflow-x-auto rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 font-mono text-sm leading-6 text-dark-200">{block.example}</pre>
+                    <pre tabIndex={0} className="mt-1 overflow-x-auto rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 font-mono text-sm leading-6 text-dark-200">{block.example}</pre>
                 </div>
             )}
 
@@ -46,7 +46,7 @@ export default function CodeExercise({ block }) {
             {showAnswer && (
                 <div className="mt-4">
                     <p className="text-sm leading-6 text-dark-300">One way to do it. Yours can be different and still be right.</p>
-                    <pre className="mt-1 overflow-x-auto rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 text-sm leading-6 text-dark-200"><code>{block.solution}</code></pre>
+                    <pre tabIndex={0} className="mt-1 overflow-x-auto rounded-xl border border-dark-700 bg-dark-950/80 px-4 py-3 text-sm leading-6 text-dark-200"><code>{block.solution}</code></pre>
                 </div>
             )}
         </section>

@@ -240,6 +240,7 @@ router.get('/tracks/:slug', optionalAuth, async (req, res, next) => {
                         lessons: {
                             where: { isPublished: true },
                             select: { id: true, title: true, estMinutes: true },
+                            orderBy: { sortOrder: 'asc' },
                         },
                     },
                     orderBy: { sortOrder: 'asc' },

@@ -1,0 +1,2287 @@
+{
+  "track": "ai-for-everyone",
+  "newTopics": [],
+  "newLessons": [
+    {
+      "key": "project-use-ai-for-one-real-job-safely",
+      "topic": "Future of AI",
+      "after": "Your AI literacy plan: staying informed and in charge",
+      "title": "Project: Use AI for One Real Job, Safely",
+      "summary": "Plan one small, everyday job for an AI tool. Write a clear request, keep private details out, check an example answer against its source, and write a short record. You do not need an AI tool.",
+      "estMinutes": 40,
+      "blocks": [
+        {
+          "type": "heading",
+          "content": "What you will do"
+        },
+        {
+          "type": "paragraph",
+          "content": "In this project, you use your skills on one small, real job. You choose the job. You decide what stays private. You write a clear request. You check an answer. Then you write a short record of what you did."
+        },
+        {
+          "type": "paragraph",
+          "content": "You do not need an AI tool. We give you a job, some notes and an example answer. You can do every stage on this page."
+        },
+        {
+          "type": "paragraph",
+          "content": "If you have an AI tool, you can do a job of your own as well. Please do our job first. It shows you what to look for."
+        },
+        {
+          "type": "callout",
+          "variant": "info",
+          "content": "Allow about 40 minutes. You can stop and come back. You will finish with a record to keep. You mark it yourself, with a guide."
+        },
+        {
+          "type": "heading",
+          "content": "The job: a notice for a Fix-It Morning"
+        },
+        {
+          "type": "paragraph",
+          "content": "You help at Larkfield Community Centre. The centre will hold a Fix-It Morning. People bring broken things from home, and volunteers try to mend (repair) them. Sunita is the manager. She asks you to write a notice for the wall. These are her notes. The centre and all the people in this lesson are invented."
+        },
+        {
+          "type": "code",
+          "content": "SUNITA'S NOTES\n\nFor the notice\nWhat: Fix-It Morning\nWhen: first Saturday in June, 10am to 1pm\nWhere: the main hall\nBring: clothes, toys, lamps, small kitchen machines\nLamps: bring them before 12 noon\nLast repair starts: 12.30pm\nCost: free (gifts of money are welcome)\nBooking: no need to book\nWe cannot promise to mend everything.\n\nFor staff only\nGareth Pugh mends the lamps. Mobile: 07700 900417.\nHe leaves at 12 noon for a hospital visit.\nCode for the side door: 4471"
+        },
+        {
+          "type": "paragraph",
+          "content": "These notes are your source. A source is the place where the true facts come from. You will need it in Stage 4."
+        },
+        {
+          "type": "heading",
+          "content": "Stage 1: Choose a small job"
+        },
+        {
+          "type": "paragraph",
+          "content": "Ask four questions before you use AI for a job."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Can I check the answer myself?",
+            "Is a mistake easy to put right?",
+            "Can I do it without private details?",
+            "Am I allowed to use AI for this? At work or college, ask first."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": "If you can say yes to all four, it is a good first job."
+        },
+        {
+          "type": "subheading",
+          "content": "Example 1: a good job and a bad job"
+        },
+        {
+          "type": "paragraph",
+          "content": "Kwame has two ideas. He could plan his packed lunches for the week. Or he could ask if it is safe to stop taking a medicine."
+        },
+        {
+          "type": "paragraph",
+          "content": "The lunches are a good job. He can check the plan, and a mistake is easy to put right. The medicine is a bad job for AI. A wrong answer could harm him. He should ask his pharmacist or GP."
+        },
+        {
+          "type": "paragraph",
+          "content": "The notice is a good job too. You can check every fact in Sunita's notes. She will also read the notice before it goes on the wall."
+        },
+        {
+          "type": "subheading",
+          "content": "Write your plan"
+        },
+        {
+          "type": "paragraph",
+          "content": "Three lines are enough."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Job: what do you want?",
+            "Reader: who is it for?",
+            "Check: what will you compare the answer with?"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": "The plan for our job is: write a notice, for people who live nearby, and check it against Sunita's notes."
+        },
+        {
+          "type": "heading",
+          "content": "Stage 2: Decide what stays private"
+        },
+        {
+          "type": "paragraph",
+          "content": "Look at Sunita's notes again. Some facts are for everyone. Some are only for staff. A chat tool may keep what you type, so give it only what the job needs."
+        },
+        {
+          "type": "interactive",
+          "widget": "decision-lab",
+          "title": "What goes in the request?",
+          "intro": "You are going to ask a chat tool to write the notice. Decide what to do with each fact from Sunita's notes.",
+          "choices": [
+            "Put it in the request",
+            "Leave it out",
+            "Put it in, but without the name"
+          ],
+          "cases": [
+            {
+              "title": "The time",
+              "text": [
+                "The Fix-It Morning is from 10am to 1pm."
+              ],
+              "answer": 0,
+              "why": "Everyone needs to know the time. It is not private."
+            },
+            {
+              "title": "A mobile number",
+              "text": [
+                "Gareth Pugh's mobile number is 07700 900417."
+              ],
+              "answer": 1,
+              "why": "This is Gareth's private number. The notice does not need it."
+            },
+            {
+              "title": "Lamps",
+              "text": [
+                "Gareth Pugh mends lamps until 12 noon."
+              ],
+              "answer": 2,
+              "why": "People need to know when to bring lamps. They do not need to know who mends them. You can write: \"Bring lamps before 12 noon.\""
+            },
+            {
+              "title": "The side door",
+              "text": [
+                "The code for the side door is 4471."
+              ],
+              "answer": 1,
+              "why": "This code keeps the building safe. Never put it in a chat tool or on a notice."
+            },
+            {
+              "title": "What to bring",
+              "text": [
+                "People can bring clothes, toys, lamps and small kitchen machines."
+              ],
+              "answer": 0,
+              "why": "People need this to know what they can bring. It is not private."
+            },
+            {
+              "title": "Why Gareth leaves",
+              "text": [
+                "Gareth has a hospital visit at 12 noon."
+              ],
+              "answer": 1,
+              "why": "This is about a person's health. It is private, and the notice does not need it."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": "Are you using your own job? Make two short lists. In the first, write what the tool needs. In the second, write what stays out."
+        },
+        {
+          "type": "heading",
+          "content": "Stage 3: Write a clear request"
+        },
+        {
+          "type": "paragraph",
+          "content": "The lesson \"Writing prompts that get better answers\" gave you four parts: context, task, format and constraints. Constraints are your limits. Use all four parts."
+        },
+        {
+          "type": "subheading",
+          "content": "Example 2: from weak to clear"
+        },
+        {
+          "type": "code",
+          "content": "Weak request\nPlan my lunches.\n\nClear request\nContext: I work outdoors. I have no fridge at work.\nTask: Plan five packed lunches for one adult.\nFormat: Make a table with the day and the lunch. Then list what to buy, with prices.\nConstraints: Spend no more than £15. Do not use nuts."
+        },
+        {
+          "type": "paragraph",
+          "content": "With the weak request, the tool has to guess. The clear request tells it what Kwame needs. Look at what he left out. He did not give his name. He did not say why he wants no nuts."
+        },
+        {
+          "type": "written_answer",
+          "key": "ai-everyone-project-request",
+          "title": "Write your request",
+          "prompt": "Write a request for the Fix-It notice, or for your own job. Use all four parts. Put in the facts that the tool needs.",
+          "note": "There are five points to cover.",
+          "points": [
+            {
+              "say": "I gave the context: who the notice or answer is for, and what it is about.",
+              "hint": "Who will read it? What do they need to know?"
+            },
+            {
+              "say": "I gave one clear task.",
+              "hint": "Start with a doing word, such as \"write\", \"plan\" or \"list\"."
+            },
+            {
+              "say": "I said what the answer should look like.",
+              "hint": "How long should it be? Do you want sentences, a list or a table?"
+            },
+            {
+              "say": "I gave at least one limit.",
+              "hint": "What must the tool not do? For example, it must not add facts."
+            },
+            {
+              "say": "I left out names, phone numbers, codes and health details.",
+              "hint": "Read your request again. Would you be happy for a stranger to see it?"
+            }
+          ],
+          "watch": [
+            "The times are right: 10am to 1pm, lamps before 12 noon, and the last repair at 12.30pm.",
+            "You did not promise that everything will be mended."
+          ],
+          "model": {
+            "text": "I help at a community centre. Please write a notice for people who live nearby.\n\nUse these facts. We are holding a Fix-It Morning on the first Saturday in June, from 10am to 1pm, in the main hall. People can bring clothes, toys, lamps and small kitchen machines. They should bring lamps before 12 noon. The last repair starts at 12.30pm. It is free, and gifts of money are welcome. There is no need to book.\n\nWrite no more than 80 words. Use short sentences and easy words.\n\nUse only my facts. Say that we cannot promise to mend everything.",
+            "notes": [
+              "It has context, a task, a format and limits.",
+              "It gives every fact that the notice needs, so the tool does not have to guess.",
+              "It has no names, phone numbers, codes or health details."
+            ]
+          }
+        },
+        {
+          "type": "heading",
+          "content": "Stage 4: Check the answer"
+        },
+        {
+          "type": "paragraph",
+          "content": "An answer can sound right and still be wrong. Check it against the source, one sentence at a time. Look closely at times, prices and promises. Look for facts that are not in the source at all."
+        },
+        {
+          "type": "paragraph",
+          "content": "Kwame checked his lunch plan in this way. The answer gave four prices: £1.50, £3.00, £2.50 and £4.00. It said that the total was £10.00. Kwame added them on his phone. The total was £11.00. The prices were only guesses too, so he checked them in his shop."
+        },
+        {
+          "type": "interactive",
+          "widget": "fact-check-lab",
+          "title": "Check the notice",
+          "intro": "This is an example answer, written for this lesson. Check each sentence against Sunita's notes.",
+          "source": {
+            "title": "Sunita's notes for the notice",
+            "columns": [
+              "Fact",
+              "What the notes say"
+            ],
+            "rows": [
+              [
+                "When",
+                "First Saturday in June, 10am to 1pm"
+              ],
+              [
+                "Where",
+                "The main hall"
+              ],
+              [
+                "Bring",
+                "Clothes, toys, lamps, small kitchen machines"
+              ],
+              [
+                "Lamps",
+                "Bring them before 12 noon"
+              ],
+              [
+                "Last repair starts",
+                "12.30pm"
+              ],
+              [
+                "Cost",
+                "Free (gifts of money are welcome)"
+              ],
+              [
+                "Booking",
+                "No need to book"
+              ],
+              [
+                "Please note",
+                "We cannot promise to mend everything"
+              ]
+            ]
+          },
+          "sentences": [
+            {
+              "text": "Come to our Fix-It Morning on the first Saturday in June, from 10am to 1pm.",
+              "why": "The day and the times match the notes."
+            },
+            {
+              "text": "Bring clothes, toys, lamps or small kitchen machines to the main hall.",
+              "why": "The things to bring and the place match the notes."
+            },
+            {
+              "text": "Our volunteers will mend everything that you bring.",
+              "problem": true,
+              "why": "The notes say \"we cannot promise to mend everything\". This is a promise that you cannot keep."
+            },
+            {
+              "text": "Please bring lamps before 12 noon.",
+              "why": "This matches the notes. It does not name the person who mends them."
+            },
+            {
+              "text": "The last repair starts at 1pm.",
+              "problem": true,
+              "why": "The notes say 12.30pm. The morning ends at 1pm. A person who came at 12.45pm would be too late."
+            },
+            {
+              "text": "It is free, and gifts of money are welcome.",
+              "why": "This matches the notes."
+            },
+            {
+              "text": "Please book your place on our website.",
+              "problem": true,
+              "why": "The notes say there is no need to book. They do not say anything about a website."
+            }
+          ],
+          "done": "You found a false promise, a wrong time and a made-up fact. Now you can put them right."
+        },
+        {
+          "type": "subheading",
+          "content": "Put the mistakes right"
+        },
+        {
+          "type": "paragraph",
+          "content": "You can correct a mistake yourself. Or you can tell the tool exactly what is wrong."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A wrong fact: change it to match the source.",
+            "A promise that is too strong: use softer words, such as \"we will try to\".",
+            "A fact that is not in the source: take it out, or ask someone who knows."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": "Then read the whole answer again. You are responsible for the final words. The tool is not."
+        },
+        {
+          "type": "heading",
+          "content": "Stage 5: Write your record"
+        },
+        {
+          "type": "paragraph",
+          "content": "A record shows what you did and why. It helps you to do the job again. It also helps you to explain your work to a manager or a teacher. Use five short headings."
+        },
+        {
+          "type": "list",
+          "items": [
+            "The job: what you wanted, and who it was for.",
+            "My request: what you asked the tool to do.",
+            "What I left out: the kinds of private details. Do not write the details themselves.",
+            "What I checked: what you looked at, and what you found.",
+            "My decision: use it, change it or not use it. Say who will read it first, if someone should."
+          ]
+        },
+        {
+          "type": "subheading",
+          "content": "Kwame's record"
+        },
+        {
+          "type": "code",
+          "content": "The job: Plan my packed lunches for five days.\nMy request: I asked for five lunches, a shopping list and a limit of £15.\nWhat I left out: My name, and why I asked for no nuts.\nWhat I checked: I added up the prices. The total was £11.00, not £10.00. I checked the prices in my shop.\nMy decision: I corrected the total. I changed one lunch that I do not like. Then I used the plan."
+        },
+        {
+          "type": "heading",
+          "content": "Common mistakes"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Pasting in all the notes, with the staff part still there.",
+            "Checking the spelling but not the facts.",
+            "Asking the same tool \"Is this right?\" and stopping there. Go back to the source.",
+            "Writing \"I checked it\" and nothing more. Say what you checked and what you found.",
+            "Choosing a first job that is too big, or where a mistake could hurt someone."
+          ]
+        },
+        {
+          "type": "heading",
+          "content": "Check yourself"
+        },
+        {
+          "type": "paragraph",
+          "content": "1. A friend wants an AI tool to choose who gets a job. Is this a good first job for AI?"
+        },
+        {
+          "type": "paragraph",
+          "content": "2. Look at this request: \"I run a book club. Write an invitation.\" Which two of the four parts are missing?"
+        },
+        {
+          "type": "paragraph",
+          "content": "3. Your notes say that tea costs 50p. The AI answer says that tea is free. What do you do?"
+        },
+        {
+          "type": "paragraph",
+          "content": "4. You ask the tool, \"Is this right?\" It says yes. Have you checked the answer?"
+        },
+        {
+          "type": "subheading",
+          "content": "Answers"
+        },
+        {
+          "type": "paragraph",
+          "content": "1. No. A person should make that decision. A mistake could be unfair and hard to put right."
+        },
+        {
+          "type": "paragraph",
+          "content": "2. The format and the constraints. It gives some context and a task. It does not say how long to make it or what to avoid."
+        },
+        {
+          "type": "paragraph",
+          "content": "3. Change it to 50p. Your notes are the source."
+        },
+        {
+          "type": "paragraph",
+          "content": "4. No. The tool can be wrong twice. Compare the answer with your source."
+        },
+        {
+          "type": "writing_activity",
+          "key": "ai-everyone-project-record",
+          "title": "Your project record",
+          "prompt": "Write your record for the Fix-It notice, or for your own job. Use the five headings from Stage 5: the job, my request, what I left out, what I checked, my decision.\n\nIf you used our job, use the example answer from Stage 4. Put your corrected notice at the end.",
+          "wordGuide": "150 to 230 words, including the notice",
+          "checklist": [
+            "I used all five headings.",
+            "I said what I asked for, and gave at least one limit.",
+            "I named the kinds of private details that I left out. I did not write the details.",
+            "I said what I checked and what I found.",
+            "I said what I decided and who will read it first, if someone should.",
+            "I read my final answer again after I corrected it."
+          ],
+          "criteria": [
+            {
+              "name": "My request",
+              "levels": [
+                [
+                  "Not yet",
+                  "It says only what the job is. The tool would have to guess the rest."
+                ],
+                [
+                  "Secure",
+                  "It has context, a task, a format and at least one limit."
+                ],
+                [
+                  "Strong",
+                  "It has all four parts and every fact that the tool needs. It has nothing extra."
+                ]
+              ]
+            },
+            {
+              "name": "Keeping details private",
+              "levels": [
+                [
+                  "Not yet",
+                  "A name, a phone number, a code or a health detail is in my request or my record."
+                ],
+                [
+                  "Secure",
+                  "I left out the private details and said what kinds they were."
+                ],
+                [
+                  "Strong",
+                  "I also said why the job did not need them."
+                ]
+              ]
+            },
+            {
+              "name": "Checking",
+              "levels": [
+                [
+                  "Not yet",
+                  "I wrote \"I checked it\", but not how."
+                ],
+                [
+                  "Secure",
+                  "I compared the answer with the source and corrected each mistake that I found."
+                ],
+                [
+                  "Strong",
+                  "I named each mistake, gave the right fact, and read the whole answer again at the end."
+                ]
+              ]
+            },
+            {
+              "name": "My decision",
+              "levels": [
+                [
+                  "Not yet",
+                  "I did not say if I would use the answer."
+                ],
+                [
+                  "Secure",
+                  "I said if I would use it, change it or not use it."
+                ],
+                [
+                  "Strong",
+                  "I gave a reason, and said who should read it before other people see it."
+                ]
+              ]
+            }
+          ],
+          "model": {
+            "text": "The job: I wrote a notice about our Fix-It Morning. It is for people who live near the centre.\n\nMy request: I asked for a notice of no more than 80 words, in easy words. I gave the facts. I told the tool to use only my facts.\n\nWhat I left out: A volunteer's name, phone number and health details, and a door code. People do not need these to come to the morning.\n\nWhat I checked: I read each sentence next to the notes. I found three mistakes. The answer said we would mend everything, but we cannot promise that. It said the last repair starts at 1pm, but the right time is 12.30pm. It told people to book, but there is no need.\n\nMy decision: I corrected the mistakes and read the notice again. Sunita will read it before it goes on the wall, because she knows the plans best.\n\nThe notice: Come to our Fix-It Morning on the first Saturday in June, from 10am to 1pm, in the main hall. Bring clothes, toys, lamps or small kitchen machines. Please bring lamps before 12 noon. The last repair starts at 12.30pm. It is free, and gifts of money are welcome. There is no need to book. We will do our best, but we cannot promise to mend everything.",
+            "notes": [
+              "It says what kinds of private details were left out, but it does not repeat them.",
+              "It names each mistake and gives the right fact.",
+              "A person who knows the plans will read the notice before other people see it."
+            ]
+          }
+        }
+      ],
+      "questions": [
+        {
+          "prompt": "Which of these is a good first job for an AI tool?",
+          "options": [
+            "Deciding which worker should lose their job",
+            "Making a list of jobs for a house move",
+            "Choosing how much of a medicine to take",
+            "Checking a photo of your passport"
+          ],
+          "correct": 1,
+          "explanation": "You can check a list yourself, and a mistake is easy to put right. The other jobs could harm someone or share private details.",
+          "difficulty": 1,
+          "objective": "Choose a low-risk first job for an AI tool."
+        },
+        {
+          "prompt": "In this project, what does the word \"source\" mean?",
+          "options": [
+            "The place where the true facts come from",
+            "The AI tool that writes the answer",
+            "The person who reads the final notice",
+            "The first answer that the tool gives you"
+          ],
+          "correct": 0,
+          "explanation": "The source holds the true facts. You compare the AI answer with it.",
+          "difficulty": 1,
+          "objective": "Say what a source is."
+        },
+        {
+          "prompt": "You want a chat tool to write a notice about a coffee morning. Which fact should you leave out?",
+          "options": [
+            "The coffee morning starts at 11am",
+            "The room is on the ground floor",
+            "The cake maker's home address",
+            "There is a small car park behind the building"
+          ],
+          "correct": 2,
+          "explanation": "A person's home address is private, and people do not need it to come to the coffee morning.",
+          "difficulty": 2,
+          "objective": "Decide which details stay out of a request."
+        },
+        {
+          "prompt": "Leila asks a chat tool: \"Write about our sale.\" Why is this a weak request?",
+          "options": [
+            "It gives away too many private details",
+            "It asks the tool to do too many jobs at once",
+            "It has too many limits for the tool to follow",
+            "It does not say who will read it"
+          ],
+          "correct": 3,
+          "explanation": "The tool has to guess who the reader is. A good request gives the context, such as who will read the words.",
+          "difficulty": 2,
+          "objective": "Explain why a request is weak."
+        },
+        {
+          "prompt": "Which of these is a constraint (a limit)?",
+          "options": [
+            "Do not promise a refund",
+            "I run a small shoe shop near the station",
+            "Write a sign for the shop window",
+            "Make a table with three columns"
+          ],
+          "correct": 0,
+          "explanation": "A constraint says what to include or avoid. The others give context, a task and a format.",
+          "difficulty": 2,
+          "objective": "Spot the constraint in a request."
+        },
+        {
+          "prompt": "Your notes say: \"Doors open at 6.30pm.\" The AI answer says: \"Doors open at 6pm.\" What should you do?",
+          "options": [
+            "Leave it, because the tool may know better",
+            "Change it to 6.30pm, to match your notes",
+            "Take out the time, so nobody can complain",
+            "Ask the same tool which time it likes best"
+          ],
+          "correct": 1,
+          "explanation": "Your notes are the source. When the answer does not match the source, correct the answer.",
+          "difficulty": 2,
+          "objective": "Correct an AI answer from the source."
+        },
+        {
+          "prompt": "An AI notice says: \"Parking is free.\" Your notes do not say anything about parking. What should you do?",
+          "options": [
+            "Keep it, because it will help people",
+            "Change it to \"Parking is cheap\" to be safe",
+            "Take it out, or ask the organiser first",
+            "Keep it, but put it in smaller letters"
+          ],
+          "correct": 2,
+          "explanation": "The tool may have made this up. Do not print a fact until you know that it is true.",
+          "difficulty": 3,
+          "objective": "Deal with a fact that is not in the source."
+        },
+        {
+          "prompt": "Your notes say: \"We hope to have live music.\" The AI answer says: \"There will be live music.\" What is wrong?",
+          "options": [
+            "It leaves out the music",
+            "It gives the wrong kind of music",
+            "It shares a private detail",
+            "It turns a hope into a promise"
+          ],
+          "correct": 3,
+          "explanation": "\"We hope to\" is not the same as \"there will be\". Small changes like this can mislead people.",
+          "difficulty": 3,
+          "objective": "Notice when an AI answer is too sure."
+        },
+        {
+          "prompt": "An AI shopping list has three prices: £2.00, £3.50 and £1.50. It says the total is £6.50. What is the right total?",
+          "options": [
+            "£6.00",
+            "£7.00",
+            "£7.50",
+            "£8.00"
+          ],
+          "correct": 1,
+          "explanation": "£2.00 add £3.50 is £5.50. Add £1.50 and the total is £7.00.",
+          "difficulty": 3,
+          "objective": "Check a total in an AI answer."
+        },
+        {
+          "prompt": "Which sentence is best under the heading \"What I checked\"?",
+          "options": [
+            "I checked it and it was all fine",
+            "The tool told me that it was right",
+            "I compared the times with my notes and corrected one",
+            "I read it quickly on my phone and then sent it to my manager"
+          ],
+          "correct": 2,
+          "explanation": "It says what was checked, what it was checked against and what was found.",
+          "difficulty": 3,
+          "objective": "Write a useful record of a check."
+        },
+        {
+          "prompt": "Why should your record say \"a volunteer's phone number\", and not the number itself?",
+          "options": [
+            "Other people may read the record",
+            "The number may be too long to copy",
+            "The tool has the number already",
+            "A record must not have any numbers"
+          ],
+          "correct": 0,
+          "explanation": "A record can be shared or lost. If the number is in it, the number is no longer private.",
+          "difficulty": 4,
+          "objective": "Keep private details out of a record."
+        },
+        {
+          "prompt": "Sam used an AI tool to write a poster. He put it up without checking it, and the date was wrong. Who is responsible for the mistake?",
+          "options": [
+            "The AI tool, because it wrote the words",
+            "The first person who saw the poster",
+            "Nobody, because AI tools make mistakes",
+            "Sam, because he chose to use the words"
+          ],
+          "correct": 3,
+          "explanation": "The person who uses the words must check them. A tool cannot take responsibility.",
+          "difficulty": 4,
+          "objective": "Know who is responsible for the final work."
+        }
+      ]
+    }
+  ],
+  "inserts": [
+    {
+      "lessonId": "465557b5-b35a-40d7-a453-a30c828be6fa",
+      "lessonTitle": "What is AI?",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Fixed rules or learning from examples?",
+        "intro": "Look at each tool. Open the details to see how it was made. Then decide how it works.",
+        "choices": [
+          "It follows rules that people wrote",
+          "It learned from examples"
+        ],
+        "cases": [
+          {
+            "title": "A car park barrier",
+            "text": [
+              "The barrier goes up when your ticket is paid."
+            ],
+            "details": [
+              {
+                "label": "How it was made",
+                "text": "A worker set the rule: if the ticket is paid, open the barrier."
+              }
+            ],
+            "answer": 0,
+            "why": "People wrote one clear rule. The barrier does not learn anything."
+          },
+          {
+            "title": "An app that names plants",
+            "text": [
+              "You take a photo of a leaf. The app tells you what plant it may be."
+            ],
+            "details": [
+              {
+                "label": "How it was made",
+                "text": "The makers used many photos of plants. Each photo had the name of the plant."
+              }
+            ],
+            "answer": 1,
+            "why": "Nobody wrote a rule for every leaf. The app found patterns in the photos."
+          },
+          {
+            "title": "A message from the library",
+            "text": [
+              "You get a text three days before your book is due back."
+            ],
+            "details": [
+              {
+                "label": "How it was made",
+                "text": "Staff set the rule: send a text three days before the date."
+              }
+            ],
+            "answer": 0,
+            "why": "The system only counts the days. It is useful, but it does not learn."
+          },
+          {
+            "title": "An app that reads handwriting",
+            "text": [
+              "You take a photo of your grandmother's recipe. The app types out the words."
+            ],
+            "details": [
+              {
+                "label": "How it was made",
+                "text": "The makers used many photos of handwriting. Each one was matched with the right words."
+              }
+            ],
+            "answer": 1,
+            "why": "People write in many ways, so no list of rules would be enough. The app learned from examples. It can still get a word wrong."
+          },
+          {
+            "title": "An \"AI-powered\" kettle",
+            "text": [
+              "An advert says: \"Our AI-powered kettle turns itself off when the water boils.\""
+            ],
+            "details": [
+              {
+                "label": "How it was made",
+                "text": "The makers set the rule: when the water is hot enough, turn off."
+              }
+            ],
+            "answer": 0,
+            "why": "The advert says AI, but this is one simple rule. Judge a tool by what it does, not by its label."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-1-3",
+      "lessonTitle": "Types of AI: rule-based, predictive and generative",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Which type is it?",
+        "intro": "Read what each tool gives back. Is it a fixed rule, a guess about something, or something new?",
+        "choices": [
+          "Rule-based",
+          "Predictive",
+          "Generative"
+        ],
+        "cases": [
+          {
+            "title": "Birthday cards",
+            "text": [
+              "A card shop has a tool. You type a few words about your friend. It writes a new poem."
+            ],
+            "answer": 2,
+            "why": "The tool makes new text. That is generative."
+          },
+          {
+            "title": "Apples on a farm",
+            "text": [
+              "A camera looks at each apple. It learned from photos of good and bad apples. It gives each apple a label: \"good\" or \"bruised\"."
+            ],
+            "answer": 1,
+            "why": "The tool chooses a label for each new apple. It learned how from past photos. That is predictive."
+          },
+          {
+            "title": "Bus tickets",
+            "text": [
+              "A ticket machine asks for your age. If you are under 16, it gives you the child price."
+            ],
+            "answer": 0,
+            "why": "This is one fixed rule. It gives the same price to every person under 16."
+          },
+          {
+            "title": "Gym members",
+            "text": [
+              "A gym has records of people who left in the past. A tool uses them to give each member a score. The score shows how likely they are to leave."
+            ],
+            "answer": 1,
+            "why": "The tool uses past examples to guess what may happen. That is predictive."
+          },
+          {
+            "title": "Music for a video",
+            "text": [
+              "You ask for calm piano music. The tool makes a new tune in a few seconds."
+            ],
+            "answer": 2,
+            "why": "The tune did not exist before. The tool made it. That is generative."
+          },
+          {
+            "title": "A child is not at school",
+            "text": [
+              "The school marks a child as absent. The system sends a text to the parent."
+            ],
+            "answer": 0,
+            "why": "The system follows a rule: if a child is marked absent, send a text."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-1-4",
+      "lessonTitle": "AI jargon decoder",
+      "block": {
+        "type": "interactive",
+        "widget": "fact-check-lab",
+        "title": "Is the plain English version right?",
+        "intro": "Someone asked an AI tool to put a news story into plain English. Use the word meanings in this lesson to check it. The story and the AI answer were written for this lesson.",
+        "source": {
+          "title": "The news story",
+          "text": [
+            "A team has trained a new language model on 2 trillion tokens of text.",
+            "The team then fine-tuned the model on letters about housing.",
+            "In the team's own tests, it hallucinated less often than their last model.",
+            "It has a small context window.",
+            "The team has not tested it for bias yet."
+          ]
+        },
+        "sentences": [
+          {
+            "text": "The team showed the model a very large amount of text.",
+            "why": "Tokens are small chunks of text. Two trillion is a very large number."
+          },
+          {
+            "text": "The model then had extra training on letters about housing.",
+            "why": "This is what \"fine-tuned\" means."
+          },
+          {
+            "text": "The new model never makes things up.",
+            "problem": true,
+            "why": "The story says it hallucinated \"less often\". That does not mean never."
+          },
+          {
+            "text": "The model can only look at a small amount of text at one time.",
+            "why": "This is what \"a small context window\" means."
+          },
+          {
+            "text": "Tests show that the model is fair to everyone.",
+            "problem": true,
+            "why": "The story says the team has not tested for bias yet. So nobody can say that it is fair."
+          },
+          {
+            "text": "People outside the team tested the model.",
+            "problem": true,
+            "why": "The story says these were \"the team's own tests\"."
+          }
+        ],
+        "done": "You used the word meanings to see what the story really says, and what it does not say."
+      }
+    },
+    {
+      "lessonId": "4b7caa61-6df2-4906-87c0-be9101a17488",
+      "lessonTitle": "How AI works: data in, pattern out",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "What went wrong?",
+        "intro": "Each tool below made mistakes. Open the details. Find the step that went wrong.",
+        "choices": [
+          "The data was wrong or did not fit",
+          "The tool was not tested on new examples",
+          "Nobody checked it after it was in use"
+        ],
+        "cases": [
+          {
+            "title": "School meals",
+            "text": [
+              "A tool guesses how many hot meals a school needs in winter. It is often wrong."
+            ],
+            "details": [
+              {
+                "label": "Data",
+                "text": "Lunches sold in June and July only."
+              },
+              {
+                "label": "Test",
+                "text": "The makers kept some lunch records back and tested the tool on them."
+              },
+              {
+                "label": "After",
+                "text": "The cook looks at the results each week."
+              }
+            ],
+            "answer": 0,
+            "why": "Summer lunches are not like winter lunches. The data did not fit the job."
+          },
+          {
+            "title": "Bird names",
+            "text": [
+              "An app names birds from photos. The makers said it was right 99 times out of 100. Users say it is often wrong."
+            ],
+            "details": [
+              {
+                "label": "Data",
+                "text": "Many photos of birds, some clear and some not, with the right names."
+              },
+              {
+                "label": "Test",
+                "text": "The makers used the same photos for training and for the test."
+              },
+              {
+                "label": "After",
+                "text": "The makers read reports from users every month."
+              }
+            ],
+            "answer": 1,
+            "why": "The app had already seen the test photos. That does not show how it does with new ones."
+          },
+          {
+            "title": "Bus times",
+            "text": [
+              "A tool guesses when each bus will come. It worked well two years ago. Now it is often late or early."
+            ],
+            "details": [
+              {
+                "label": "Data",
+                "text": "A full year of bus journeys in the town."
+              },
+              {
+                "label": "Test",
+                "text": "It did well on journeys that it had not seen."
+              },
+              {
+                "label": "After",
+                "text": "Two new roads opened. Nobody has looked at the results since."
+              }
+            ],
+            "answer": 2,
+            "why": "The roads changed, but the tool did not. Someone should have checked it and trained it again."
+          },
+          {
+            "title": "Gifts to a charity shop",
+            "text": [
+              "A tool sorts photos of clothes. It keeps calling coats \"dresses\"."
+            ],
+            "details": [
+              {
+                "label": "Data",
+                "text": "Helpers put the label \"dress\" on many photos of coats by mistake."
+              },
+              {
+                "label": "Test",
+                "text": "The makers tested it on new photos. That is how they found the problem."
+              },
+              {
+                "label": "After",
+                "text": "A helper still checks each label."
+              }
+            ],
+            "answer": 0,
+            "why": "The labels were wrong, so the tool learned the wrong thing."
+          },
+          {
+            "title": "Bottles and cans",
+            "text": [
+              "A tool sorts rubbish. It worked well at first. Then shops began to sell bottles in a new shape."
+            ],
+            "details": [
+              {
+                "label": "Data",
+                "text": "Many photos of all the bottles and cans sold at that time."
+              },
+              {
+                "label": "Test",
+                "text": "It did well on photos that it had not seen."
+              },
+              {
+                "label": "After",
+                "text": "It made more mistakes each week. Nobody looked for four months."
+              }
+            ],
+            "answer": 2,
+            "why": "Things change. A tool needs checks for as long as people use it."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-2-2",
+      "lessonTitle": "Three ways machines learn",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "False alarm or missed case?",
+        "intro": "Each tool looks for one thing. A false positive is a false alarm: the tool says yes, but the answer is no. A false negative is a missed case: the tool says no, but the answer is yes.",
+        "choices": [
+          "False positive (a false alarm)",
+          "False negative (a missed case)",
+          "The tool was right"
+        ],
+        "cases": [
+          {
+            "title": "Looking for spam",
+            "text": [
+              "A letter from your child's school goes into your spam folder. It is a real letter."
+            ],
+            "answer": 0,
+            "why": "The tool said \"spam\", but the letter was real. This is a false alarm."
+          },
+          {
+            "title": "Looking for cracked eggs",
+            "text": [
+              "A camera checks eggs in a factory. It marks an egg as fine. The egg has a crack."
+            ],
+            "answer": 1,
+            "why": "There was a crack and the tool did not find it. This is a missed case."
+          },
+          {
+            "title": "Looking for weeds",
+            "text": [
+              "A camera checks a field. It marks a plant as a weed. The farmer looks. It is a weed."
+            ],
+            "answer": 2,
+            "why": "The tool said yes, and the answer was yes."
+          },
+          {
+            "title": "Looking for scam calls",
+            "text": [
+              "Your phone warns you about scam calls. A call comes in with no warning. The caller tries to get your bank details."
+            ],
+            "answer": 1,
+            "why": "It was a scam and the phone did not warn you. A missed case like this can cost you money."
+          },
+          {
+            "title": "Looking for damaged books",
+            "text": [
+              "A library tool checks books that come back. It marks a book as damaged. A worker looks. The book is fine."
+            ],
+            "answer": 0,
+            "why": "The tool said \"damaged\", but the book was fine. This is a false alarm. The worker's check put it right."
+          },
+          {
+            "title": "Looking for water leaks",
+            "text": [
+              "A tool listens to a water pipe. It says there is no leak. An engineer checks. There is no leak."
+            ],
+            "answer": 2,
+            "why": "The tool said no, and the answer was no. A right \"no\" matters too."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-2-4",
+      "lessonTitle": "How chatbots and generative AI work",
+      "block": {
+        "type": "interactive",
+        "widget": "settings-lab",
+        "title": "Get an answer that you can check",
+        "intro": "Change the settings on this chat tool. See how the answer changes. The library is invented.",
+        "goal": "You want to know this Saturday's closing time. You need a page that you can open and check. You do not want the tool to keep facts about you for later chats.",
+        "request": "What time does Millbrook library close this Saturday?",
+        "changesAnswer": [
+          "search",
+          "pages"
+        ],
+        "groups": [
+          {
+            "key": "search",
+            "label": "Web search",
+            "start": "off",
+            "hint": "The closing time may have changed after the tool was trained. Let it look for a newer page.",
+            "options": [
+              {
+                "id": "off",
+                "label": "Off",
+                "effect": "The tool uses only the patterns from its training. They may be old."
+              },
+              {
+                "id": "on",
+                "label": "On",
+                "effect": "The tool can look for newer pages on the web."
+              }
+            ]
+          },
+          {
+            "key": "pages",
+            "label": "Show where the answer came from",
+            "start": "hide",
+            "hint": "You need to see the page, so that you can open it yourself.",
+            "options": [
+              {
+                "id": "hide",
+                "label": "No",
+                "effect": "You see only the answer."
+              },
+              {
+                "id": "show",
+                "label": "Yes",
+                "effect": "The tool names the page that it used, if it used one."
+              }
+            ]
+          },
+          {
+            "key": "memory",
+            "label": "Remember facts about me",
+            "start": "on",
+            "hint": "This job does not need the tool to save anything about you.",
+            "options": [
+              {
+                "id": "on",
+                "label": "On",
+                "effect": "The tool may save facts about you and use them in later chats."
+              },
+              {
+                "id": "off",
+                "label": "Off",
+                "effect": "The tool does not save facts about you for later chats."
+              }
+            ]
+          }
+        ],
+        "answers": {
+          "off|hide": "Millbrook library closes at 5pm on Saturdays.",
+          "off|show": "Millbrook library closes at 5pm on Saturdays. I did not search the web, so I have no page to show you.",
+          "on|hide": "Millbrook library closes at 1pm this Saturday.",
+          "on|show": "Millbrook library closes at 1pm this Saturday. I found this on the library's opening times page. The page was changed last week."
+        },
+        "target": {
+          "search": "on",
+          "pages": "show",
+          "memory": "off"
+        },
+        "done": "Now you can open the page and look for yourself. Did you see that the old answer, 5pm, sounded just as sure? A search helps, but the tool can still read a page wrongly."
+      }
+    },
+    {
+      "lessonId": "97079ece-f188-4cbb-8a87-9c923da8afa4",
+      "lessonTitle": "AI in daily life: home, phone, travel and money",
+      "block": {
+        "type": "interactive",
+        "widget": "settings-lab",
+        "title": "Set up a bus app",
+        "intro": "You have a new bus app. It asks for a lot. Choose what to allow.",
+        "goal": "The app should find the stop nearest to you when you open it. It should not learn anything more than it needs.",
+        "request": "When is the next bus from the stop near me?",
+        "changesAnswer": [
+          "location"
+        ],
+        "groups": [
+          {
+            "key": "location",
+            "label": "Your location",
+            "start": "always",
+            "hint": "The app needs to know where you are, but only when you are using it.",
+            "options": [
+              {
+                "id": "always",
+                "label": "Allow all the time",
+                "effect": "The app can see where you are all day, even when it is closed."
+              },
+              {
+                "id": "using",
+                "label": "Allow only while I use the app",
+                "effect": "The app can see where you are only when you have it open."
+              },
+              {
+                "id": "never",
+                "label": "Do not allow",
+                "effect": "The app cannot see where you are. You must type in a stop."
+              }
+            ]
+          },
+          {
+            "key": "contacts",
+            "label": "Your contacts",
+            "start": "yes",
+            "hint": "A bus app does not need the names and numbers of people you know.",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Allow",
+                "effect": "The app can read the names and numbers in your phone."
+              },
+              {
+                "id": "no",
+                "label": "Do not allow",
+                "effect": "The app cannot read the names and numbers in your phone."
+              }
+            ]
+          },
+          {
+            "key": "ads",
+            "label": "Adverts chosen for you",
+            "start": "on",
+            "hint": "The app can find a bus without using your journeys to choose adverts.",
+            "options": [
+              {
+                "id": "on",
+                "label": "On",
+                "effect": "The app uses your journeys to choose adverts for you."
+              },
+              {
+                "id": "off",
+                "label": "Off",
+                "effect": "You may still see adverts, but your journeys are not used to choose them."
+              }
+            ]
+          }
+        ],
+        "answers": {
+          "always": "Your nearest stop is Quarry Lane. The next bus is in 8 minutes.",
+          "using": "Your nearest stop is Quarry Lane. The next bus is in 8 minutes.",
+          "never": "I cannot see where you are. Please type in the name of a stop."
+        },
+        "target": {
+          "location": "using",
+          "contacts": "no",
+          "ads": "off"
+        },
+        "done": "The app still does its job, and it learns less about you. Settings have different names on different phones, so take your time to find them."
+      }
+    },
+    {
+      "lessonId": "ai-lit-3-2",
+      "lessonTitle": "AI at work: tasks, jobs and skills",
+      "block": {
+        "type": "interactive",
+        "widget": "fact-check-lab",
+        "title": "Read before you send",
+        "intro": "A café manager asked an AI tool to write a message to staff from the rota. Check the message before it goes out. You may need to count the hours. The rota and the message were written for this lesson.",
+        "source": {
+          "title": "The rota for this week",
+          "columns": [
+            "Name",
+            "Day",
+            "Start",
+            "Finish"
+          ],
+          "rows": [
+            [
+              "Amira",
+              "Tuesday",
+              "8am",
+              "2pm"
+            ],
+            [
+              "Callum",
+              "Tuesday",
+              "12 noon",
+              "6pm"
+            ],
+            [
+              "Bronwen",
+              "Wednesday",
+              "8am",
+              "4pm"
+            ],
+            [
+              "Yusuf",
+              "Wednesday",
+              "10am",
+              "2pm"
+            ]
+          ]
+        },
+        "sentences": [
+          {
+            "text": "Amira starts work at 8am on Tuesday.",
+            "why": "The rota says 8am."
+          },
+          {
+            "text": "Callum's shift is 6 hours long.",
+            "why": "From 12 noon to 6pm is 6 hours."
+          },
+          {
+            "text": "Amira and Callum are both at work from 12 noon to 2pm on Tuesday.",
+            "why": "Callum starts at 12 noon and Amira finishes at 2pm. They are both there between those times."
+          },
+          {
+            "text": "Bronwen's shift is 6 hours long.",
+            "problem": true,
+            "why": "From 8am to 4pm is 8 hours. Wrong hours could mean wrong pay."
+          },
+          {
+            "text": "Yusuf has a shorter shift than Bronwen.",
+            "why": "Yusuf's shift is 4 hours. Bronwen's shift is 8 hours."
+          },
+          {
+            "text": "Yusuf finishes at 4pm.",
+            "problem": true,
+            "why": "Yusuf finishes at 2pm. Bronwen finishes at 4pm. The tool mixed up two rows."
+          },
+          {
+            "text": "The café is closed on Thursday.",
+            "problem": true,
+            "why": "The rota does not say this. Thursday is not on it, but that does not tell you why. Ask the manager."
+          }
+        ],
+        "done": "You found the mistakes before the staff did. The tool saved some typing, but a person still had to read every line."
+      }
+    },
+    {
+      "lessonId": "ai-lit-3-3",
+      "lessonTitle": "AI in public services and big decisions",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Is a person really checking?",
+        "intro": "A computer gives advice about people. A worker looks at it. Open the details. Does the worker have the time, the information and the power to say no?",
+        "choices": [
+          "A real check",
+          "A check in name only"
+        ],
+        "cases": [
+          {
+            "title": "Parking permits",
+            "text": [
+              "A tool says no to a carer who asked for a parking permit. A worker looks at the case."
+            ],
+            "details": [
+              {
+                "label": "Time",
+                "text": "As long as the case needs."
+              },
+              {
+                "label": "Information",
+                "text": "The form, the letters and the tool's reasons."
+              },
+              {
+                "label": "Power",
+                "text": "The worker can change the answer and writes down why."
+              }
+            ],
+            "answer": 0,
+            "why": "The worker has time, information and power. This is a real check."
+          },
+          {
+            "title": "Help with rent",
+            "text": [
+              "A tool marks some claims with a red cross. A worker clicks \"OK\" on each one."
+            ],
+            "details": [
+              {
+                "label": "Time",
+                "text": "A few seconds for each claim."
+              },
+              {
+                "label": "Information",
+                "text": "Only the red cross."
+              },
+              {
+                "label": "Power",
+                "text": "The worker can say no, but almost never does."
+              }
+            ],
+            "answer": 1,
+            "why": "Nobody can check a claim with care in a few seconds, with no reasons to read."
+          },
+          {
+            "title": "A place on a course",
+            "text": [
+              "A tool puts people in order for a free course. An officer reads the list."
+            ],
+            "details": [
+              {
+                "label": "Time",
+                "text": "Two days for 30 people."
+              },
+              {
+                "label": "Information",
+                "text": "The full forms. The officer also phones people when a paper is missing."
+              },
+              {
+                "label": "Power",
+                "text": "The officer moved three people up the list."
+              }
+            ],
+            "answer": 0,
+            "why": "The officer found missing facts and changed the result. This is a real check."
+          },
+          {
+            "title": "Repairs to homes",
+            "text": [
+              "A tool decides which repairs come first. A worker reads each case."
+            ],
+            "details": [
+              {
+                "label": "Time",
+                "text": "Twenty minutes for each case."
+              },
+              {
+                "label": "Information",
+                "text": "Photos, notes and the tool's reasons."
+              },
+              {
+                "label": "Power",
+                "text": "The worker is not allowed to change the order."
+              }
+            ],
+            "answer": 1,
+            "why": "The worker can see a mistake but cannot put it right. That does not protect the tenant."
+          },
+          {
+            "title": "Letters about a fine",
+            "text": [
+              "A tool chooses who gets a fine. A worker signs each letter."
+            ],
+            "details": [
+              {
+                "label": "Time",
+                "text": "Ten minutes for each letter."
+              },
+              {
+                "label": "Information",
+                "text": "A name and an amount, with no reasons."
+              },
+              {
+                "label": "Power",
+                "text": "The worker can stop a letter."
+              }
+            ],
+            "answer": 1,
+            "why": "The worker cannot see why the tool chose each person. So there is nothing to check."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-3-4",
+      "lessonTitle": "Recommendations, feeds and persuasion",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "A fair choice or a trick?",
+        "intro": "Some screens are made to push you. Look at each one and open the details. Is it a fair choice, or a trick?",
+        "choices": [
+          "A fair choice",
+          "A trick to push you"
+        ],
+        "cases": [
+          {
+            "title": "A shoe shop",
+            "text": [
+              "A clock on the page says: \"Sale ends in 10 minutes.\""
+            ],
+            "details": [
+              {
+                "label": "The next day",
+                "text": "You open the page again. The clock still says 10 minutes."
+              }
+            ],
+            "answer": 1,
+            "why": "The clock is not real. It is there to make you hurry."
+          },
+          {
+            "title": "A question about cookies",
+            "text": [
+              "A box asks if the website can follow what you do."
+            ],
+            "details": [
+              {
+                "label": "The buttons",
+                "text": "\"Accept\" and \"Reject\" are the same size, side by side."
+              }
+            ],
+            "answer": 0,
+            "why": "Both answers are clear and easy to choose."
+          },
+          {
+            "title": "Paying for a delivery",
+            "text": [
+              "You are ready to pay. There is some small grey text under the button."
+            ],
+            "details": [
+              {
+                "label": "The small text",
+                "text": "\"Send me adverts every day.\" The box is already ticked."
+              }
+            ],
+            "answer": 1,
+            "why": "The site made the choice for you and hid it. Take out the tick if you do not want adverts."
+          },
+          {
+            "title": "A music app",
+            "text": [
+              "The app plays a song. It says: \"We chose this because you played jazz.\""
+            ],
+            "details": [
+              {
+                "label": "The buttons",
+                "text": "\"Show less like this\" and \"Turn off suggestions\"."
+              }
+            ],
+            "answer": 0,
+            "why": "The app tells you why, and it is easy to change."
+          },
+          {
+            "title": "Leaving a free trial",
+            "text": [
+              "You want to stop before you have to pay."
+            ],
+            "details": [
+              {
+                "label": "The buttons",
+                "text": "\"Stay with us\" is big and bright. \"Cancel\" is in small, pale text on the fourth page."
+              }
+            ],
+            "answer": 1,
+            "why": "It is easy to stay and hard to leave. That helps the company, not you."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "db09f900-adb8-4215-886c-297f102572b4",
+      "lessonTitle": "Getting started with AI assistants",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Is it safe to send?",
+        "intro": "Read each message before it goes to a public chat tool. What should the person do? All the people are invented.",
+        "choices": [
+          "Send it",
+          "Take out the private details first",
+          "Do not use the chat tool for this"
+        ],
+        "cases": [
+          {
+            "title": "Lunch ideas",
+            "text": [
+              "\"Give me five ideas for a packed lunch with no meat.\""
+            ],
+            "answer": 0,
+            "why": "There is nothing private here, and a poor idea does no harm."
+          },
+          {
+            "title": "A note to a neighbour",
+            "text": [
+              "\"Make this note kinder: Dear Mrs Oyelaran at 14 Elm Close, your dog barks all night.\""
+            ],
+            "answer": 1,
+            "why": "The tool does not need her name or address. Write \"Dear [neighbour]\" and put the name back later."
+          },
+          {
+            "title": "Two medicines",
+            "text": [
+              "\"I take a tablet for my heart. Can I take this cold medicine with it?\""
+            ],
+            "answer": 2,
+            "why": "A wrong answer could harm you. Ask a pharmacist. They can look at both medicines."
+          },
+          {
+            "title": "A word on a payslip",
+            "text": [
+              "\"What does 'gross pay' mean? Use easy words.\""
+            ],
+            "answer": 0,
+            "why": "This asks about a word, not about your own pay. You can check the meaning on an official website."
+          },
+          {
+            "title": "A bank statement",
+            "text": [
+              "\"Here is a photo of my bank statement. Is anything wrong with it?\""
+            ],
+            "answer": 2,
+            "why": "A bank statement is full of private details. Do not upload it. Read it yourself, and call your bank if a payment looks wrong."
+          },
+          {
+            "title": "A day off work",
+            "text": [
+              "\"Make this polite: I am Tomasz Nowak, staff number 40771. Can I have Friday off?\""
+            ],
+            "answer": 1,
+            "why": "The tool can help with the words. It does not need his name or his staff number."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-4-2",
+      "lessonTitle": "Writing prompts that get better answers",
+      "block": {
+        "type": "interactive",
+        "widget": "settings-lab",
+        "title": "Build a better request",
+        "intro": "The task is the same each time. Add the other parts of the request, one at a time. See what each one does to the answer.",
+        "goal": "You need a notice for the people in your flats. It must give the right day and times. It must have three short sentences. It must use easy words and not make up a reason.",
+        "request": "Write a notice to say that the lift will be closed.",
+        "changesAnswer": [
+          "context",
+          "format",
+          "limits"
+        ],
+        "groups": [
+          {
+            "key": "context",
+            "label": "Context",
+            "start": "none",
+            "hint": "The tool does not know who will read the notice, or when the lift will be closed. Tell it.",
+            "options": [
+              {
+                "id": "none",
+                "label": "Leave it out",
+                "effect": "The tool has to guess who the notice is for and when."
+              },
+              {
+                "id": "add",
+                "label": "Add it",
+                "effect": "You write: \"This is for people who live in our flats. The lift will be closed on Tuesday from 9am to 1pm.\""
+              }
+            ]
+          },
+          {
+            "key": "format",
+            "label": "Format",
+            "start": "none",
+            "hint": "Say how long the notice should be.",
+            "options": [
+              {
+                "id": "none",
+                "label": "Leave it out",
+                "effect": "The tool has to guess how long the notice should be."
+              },
+              {
+                "id": "add",
+                "label": "Add it",
+                "effect": "You write: \"Use three short sentences.\""
+              }
+            ]
+          },
+          {
+            "key": "limits",
+            "label": "Constraints (your limits)",
+            "start": "none",
+            "hint": "Ask for easy words. Tell the tool not to make up a reason.",
+            "options": [
+              {
+                "id": "none",
+                "label": "Leave it out",
+                "effect": "The tool may use hard words and add things that you did not say."
+              },
+              {
+                "id": "add",
+                "label": "Add it",
+                "effect": "You write: \"Use easy words. Do not give a reason for the closure.\""
+              }
+            ]
+          }
+        ],
+        "answers": {
+          "none|none|none": "Dear valued visitors, we regret to inform you that our lift will be temporarily out of operation. This is owing to essential safety work. We anticipate that normal service will resume in due course. Please make alternative arrangements. We apologise for any inconvenience caused.",
+          "none|add|none": "The lift will be out of operation owing to essential safety work. Normal service will resume in due course. We apologise for any inconvenience.",
+          "none|none|add": "Hello. The lift will be closed for a time. You will need to use the stairs. The lift will open again later. We are sorry for the trouble.",
+          "none|add|add": "The lift will be closed soon. Please use the stairs. We are sorry for the trouble.",
+          "add|none|none": "Dear residents, please be advised that the lift will be out of operation on Tuesday between 9am and 1pm. This is owing to essential safety work. Residents are requested to plan accordingly. Normal service will resume at 1pm. We apologise for any inconvenience caused.",
+          "add|add|none": "The lift will be out of operation on Tuesday from 9am to 1pm. This is owing to essential safety work. We apologise for any inconvenience.",
+          "add|none|add": "Hello, everyone. The lift in our flats will be closed on Tuesday. It will close at 9am. It will open again at 1pm. Please use the stairs between those times. We are sorry for the trouble.",
+          "add|add|add": "The lift will be closed on Tuesday from 9am to 1pm. Please use the stairs at that time. We are sorry for the trouble."
+        },
+        "target": {
+          "context": "add",
+          "format": "add",
+          "limits": "add"
+        },
+        "done": "Each part did one job. The context gave the facts. The format kept it short. The limits kept it easy to read, and stopped the made-up reason about safety work."
+      }
+    },
+    {
+      "lessonId": "ai-lit-4-3",
+      "lessonTitle": "Checking AI answers: a practical method",
+      "block": {
+        "type": "interactive",
+        "widget": "fact-check-lab",
+        "title": "Check the summary",
+        "intro": "An AI tool wrote a summary of this leaflet. Check each sentence against the leaflet. You may need to do a small sum. The leaflet and the summary were written for this lesson.",
+        "source": {
+          "title": "Leaflet: swimming lessons for adults",
+          "text": [
+            "Lessons start on 4 May. There is one lesson a week for 8 weeks.",
+            "Each lesson is 45 minutes long.",
+            "The full course costs £40. It costs £24 if you get Universal Credit. Please bring proof to the first lesson.",
+            "You do not need to be able to swim.",
+            "If you cancel before 4 May, you may get your money back. Please ask at the desk."
+          ]
+        },
+        "sentences": [
+          {
+            "text": "The course has 8 lessons.",
+            "why": "There is one lesson a week for 8 weeks. That is 8 lessons."
+          },
+          {
+            "text": "At the full price, each lesson costs £5.",
+            "why": "£40 shared between 8 lessons is £5 each."
+          },
+          {
+            "text": "You need to be able to swim before you join.",
+            "problem": true,
+            "why": "The leaflet says you do not need to be able to swim. The tool lost the word \"not\"."
+          },
+          {
+            "text": "The lower price saves you £16.",
+            "why": "£40 take away £24 is £16."
+          },
+          {
+            "text": "People who get Universal Credit do not need to show proof.",
+            "problem": true,
+            "why": "The leaflet says to bring proof to the first lesson. A person who believed this could lose the lower price."
+          },
+          {
+            "text": "Each lesson lasts for 45 minutes.",
+            "why": "This matches the leaflet."
+          },
+          {
+            "text": "If you cancel before 4 May, you will get your money back.",
+            "problem": true,
+            "why": "The leaflet says you \"may\" get it back. The summary turned \"may\" into \"will\"."
+          }
+        ],
+        "done": "You checked every sentence against the leaflet. Small words such as \"not\" and \"may\" can change the meaning."
+      }
+    },
+    {
+      "lessonId": "ai-lit-4-4",
+      "lessonTitle": "Using AI for study, work and life: a responsible toolkit",
+      "block": {
+        "type": "interactive",
+        "widget": "automation-lab",
+        "title": "Let a tool help, but stay in control",
+        "intro": "Some AI tools can act for you. Farah looks after bookings for a village hall. The hall's booking form comes to her by email. She wants a tool to help with emails. Choose how it should work, then test it. Nothing is really sent.",
+        "goal": "The tool should help only with requests to book the hall. Farah must read each reply before it goes. The tool should see only what it needs.",
+        "parts": [
+          {
+            "key": "start",
+            "label": "When should the tool start?",
+            "options": [
+              {
+                "id": "any",
+                "text": "When any email comes in",
+                "matches": [
+                  "party",
+                  "choir",
+                  "roof",
+                  "prize",
+                  "dinner"
+                ]
+              },
+              {
+                "id": "word",
+                "text": "When an email has the word \"hall\" in it",
+                "matches": [
+                  "party",
+                  "choir",
+                  "roof",
+                  "prize"
+                ]
+              },
+              {
+                "id": "form",
+                "text": "When someone fills in the hall's booking form",
+                "matches": [
+                  "party",
+                  "choir"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "do",
+            "label": "What should the tool do?",
+            "options": [
+              {
+                "id": "send",
+                "text": "Write a reply and send it at once",
+                "safe": false,
+                "why": "The tool could promise a day that is already taken. Farah should read each reply before it goes."
+              },
+              {
+                "id": "draft",
+                "text": "Write a reply and wait for Farah to read it",
+                "safe": true
+              }
+            ]
+          },
+          {
+            "key": "see",
+            "label": "What else can the tool see and use?",
+            "options": [
+              {
+                "id": "bank",
+                "text": "The booking diary and the hall's bank account",
+                "safe": false,
+                "why": "The tool does not need the bank account to answer a booking. A mistake or a trick could cost the hall money."
+              },
+              {
+                "id": "diary",
+                "text": "Only the booking diary",
+                "safe": true
+              }
+            ]
+          }
+        ],
+        "cases": [
+          {
+            "id": "party",
+            "title": "Booking form: can we use the hall for a birthday party on Saturday?",
+            "run": true,
+            "why": "This is a request to book the hall, so the tool should help."
+          },
+          {
+            "id": "roof",
+            "title": "Email from a builder: the price to mend the hall roof",
+            "run": false,
+            "why": "This is about the hall, but it is not a booking. Farah should deal with it herself."
+          },
+          {
+            "id": "choir",
+            "title": "Booking form: a choir wants the hall on Monday evenings",
+            "run": true,
+            "why": "This is a request to book the hall, so the tool should help."
+          },
+          {
+            "id": "prize",
+            "title": "Email: \"The hall has won a prize. Reply with your bank details.\"",
+            "run": false,
+            "why": "This looks like a scam. The tool should leave it alone, and Farah should not reply."
+          },
+          {
+            "id": "dinner",
+            "title": "Email from Farah's sister about dinner",
+            "run": false,
+            "why": "This is a private email. It is not a booking."
+          }
+        ],
+        "done": "The tool saves Farah some typing. It starts only for bookings. It sees only the booking form and the diary. Farah reads each reply before it goes."
+      }
+    },
+    {
+      "lessonId": "ai-lit-5-2",
+      "lessonTitle": "Bias and fairness in AI",
+      "block": {
+        "type": "interactive",
+        "widget": "fact-check-lab",
+        "title": "Does it work for everyone?",
+        "intro": "A bus company tested a phone tool that listens to callers. An AI tool wrote a report about the test. Check the report against the table. The numbers were made up for this lesson.",
+        "source": {
+          "title": "Test results",
+          "columns": [
+            "Age of caller",
+            "Calls tested",
+            "Understood",
+            "Not understood"
+          ],
+          "rows": [
+            [
+              "18 to 40",
+              "100",
+              "95",
+              "5"
+            ],
+            [
+              "41 to 65",
+              "100",
+              "90",
+              "10"
+            ],
+            [
+              "Over 65",
+              "100",
+              "62",
+              "38"
+            ]
+          ]
+        },
+        "sentences": [
+          {
+            "text": "The tool worked best for callers aged 18 to 40.",
+            "why": "It understood 95 out of 100 of their calls. That is the highest number."
+          },
+          {
+            "text": "The tool understood 247 of the 300 calls.",
+            "why": "95 add 90 add 62 is 247. There were 300 calls in all."
+          },
+          {
+            "text": "The tool works equally well for people of all ages.",
+            "problem": true,
+            "why": "It understood 95 calls in one group and only 62 in another. The total hides this."
+          },
+          {
+            "text": "It did not understand 38 of the 100 calls from people over 65.",
+            "why": "This matches the last row of the table."
+          },
+          {
+            "text": "The tool failed because older people speak too quietly.",
+            "problem": true,
+            "why": "The table does not give a reason. This guess blames the callers and not the tool."
+          },
+          {
+            "text": "People over 65 had more failed calls than the other two groups put together.",
+            "why": "The other two groups had 5 add 10, which is 15. People over 65 had 38."
+          },
+          {
+            "text": "The tool was also tested with people who have a speech difficulty.",
+            "problem": true,
+            "why": "The table shows only age. Nobody can say from this how well it works for them."
+          }
+        ],
+        "done": "You looked at each group, not only at the total. That is how an unfair tool is found."
+      }
+    },
+    {
+      "lessonId": "ai-lit-5-3",
+      "lessonTitle": "Privacy, data and your rights",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Which right could you use?",
+        "intro": "The law gives you rights over your personal data. Read each case. Choose the right that fits best. There are some exceptions, and the ICO website has the latest guidance.",
+        "choices": [
+          "Ask for a copy of my data",
+          "Ask them to correct my data",
+          "Tell them to stop using my data this way",
+          "Ask for a person to look at the decision"
+        ],
+        "cases": [
+          {
+            "title": "Adverts from a gym",
+            "text": [
+              "You left a gym last year. It still sends you adverts each week. You do not want them."
+            ],
+            "answer": 2,
+            "why": "You can always tell a company to stop using your data to send you adverts."
+          },
+          {
+            "title": "The wrong date of birth",
+            "text": [
+              "Your energy company has your date of birth wrong. Each time you call, you cannot get past the first questions."
+            ],
+            "answer": 1,
+            "why": "The data is wrong, so ask them to correct it."
+          },
+          {
+            "title": "What does the shop know?",
+            "text": [
+              "You have used a shop's points card for six years. You want to see everything it has about you."
+            ],
+            "answer": 0,
+            "why": "This is called a subject access request. It is usually free."
+          },
+          {
+            "title": "No to a loan",
+            "text": [
+              "You asked for a loan. A computer said no, and no person looked at your form. You think it is wrong."
+            ],
+            "answer": 3,
+            "why": "This is an important decision made only by a computer. You can usually ask for a person to look at it."
+          },
+          {
+            "title": "Letters to an old address",
+            "text": [
+              "You told your dentist that you moved. The letters still go to your old home."
+            ],
+            "answer": 1,
+            "why": "The address is out of date. Ask them to correct it, so that nobody else reads your letters."
+          },
+          {
+            "title": "Before you complain",
+            "text": [
+              "You want to complain about a letting agent. First you want to read the notes it keeps about you."
+            ],
+            "answer": 0,
+            "why": "Ask for a copy first. It can show you what the agent has written about you."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-5-4",
+      "lessonTitle": "Deepfakes, scams and misinformation",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Carry on, or stop and check?",
+        "intro": "Read each message or call. Open the details. Is it safe to carry on, or should you stop and check another way?",
+        "choices": [
+          "It is safe to carry on",
+          "Stop and check another way"
+        ],
+        "cases": [
+          {
+            "title": "\"Mum, this is my new number\"",
+            "text": [
+              "A text says: \"Mum, I lost my phone. I need £280 for rent today. Please do not call, I am at work.\""
+            ],
+            "details": [
+              {
+                "label": "Sent from",
+                "text": "A number that you do not know."
+              }
+            ],
+            "answer": 1,
+            "why": "A new number, a hurry and a request for money are warning signs. Call the old number, or ask something that only your child knows."
+          },
+          {
+            "title": "A text from the dentist",
+            "text": [
+              "A text says: \"You have an appointment on Thursday at 10am.\""
+            ],
+            "details": [
+              {
+                "label": "What you know",
+                "text": "You booked this time last month. It is on your calendar."
+              },
+              {
+                "label": "What it asks for",
+                "text": "Nothing. There is no link."
+              }
+            ],
+            "answer": 0,
+            "why": "It matches what you booked. It does not ask you for anything."
+          },
+          {
+            "title": "A famous cook",
+            "text": [
+              "A video shows a famous cook. She says: \"Put in £250 and you will double it in a week.\""
+            ],
+            "details": [
+              {
+                "label": "Where you saw it",
+                "text": "An advert between two videos."
+              },
+              {
+                "label": "What it asks for",
+                "text": "Your name, your phone number and £250."
+              }
+            ],
+            "answer": 1,
+            "why": "A face and a voice can be faked. A promise like this is a warning sign. Do not pay."
+          },
+          {
+            "title": "A call to the council",
+            "text": [
+              "You ring the council about your bill. The worker asks for your name and address to find your account."
+            ],
+            "details": [
+              {
+                "label": "Number you called",
+                "text": "The number printed on your council tax bill."
+              }
+            ],
+            "answer": 0,
+            "why": "You made the call, and you used a number that you trust. It is normal to give your name and address here. Never give a password or a PIN."
+          },
+          {
+            "title": "A message from college",
+            "text": [
+              "A message says it is from your tutor. It asks for a photo of your passport today."
+            ],
+            "details": [
+              {
+                "label": "Sent from",
+                "text": "A new number. Your tutor has always used email."
+              }
+            ],
+            "answer": 1,
+            "why": "Do not send it. Ask the college, using the number on its website or on your letter."
+          },
+          {
+            "title": "A flood in your town",
+            "text": [
+              "A photo online shows deep water in your high street. The words say: \"Share this now.\""
+            ],
+            "details": [
+              {
+                "label": "Who posted it",
+                "text": "An account made this week. It gives no date and no source."
+              }
+            ],
+            "answer": 1,
+            "why": "The photo may be old, fake or from another place. Check a news site or the council's website before you share it."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-6-2",
+      "lessonTitle": "Jobs, skills and staying employable",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Looking for work with AI",
+        "intro": "These people are looking for work. All of them are invented. What should each person do?",
+        "choices": [
+          "Go ahead",
+          "Correct it first",
+          "Stay away"
+        ],
+        "cases": [
+          {
+            "title": "Practice for an interview",
+            "text": [
+              "Leon asks a chat tool for ten questions that a care home may ask. He says his answers out loud."
+            ],
+            "answer": 0,
+            "why": "This is good practice. The words are his own, and nothing private is shared."
+          },
+          {
+            "title": "A better CV?",
+            "text": [
+              "Parveen helped in a school kitchen. The tool wrote: \"I led a team of ten people.\" She did not."
+            ],
+            "answer": 1,
+            "why": "The CV must be true. She should change it to say what she really did."
+          },
+          {
+            "title": "A job with a fee",
+            "text": [
+              "An advert says that Dylan has the job already. He must pay £45 for a \"starter pack\" first."
+            ],
+            "answer": 2,
+            "why": "Paying for a job is a warning sign. He should not send money or ID. He can report the advert to the website."
+          },
+          {
+            "title": "Words from the advert",
+            "text": [
+              "The job advert asks for \"stock control\". Magda did this job for two years, but her CV says \"I counted boxes\". The tool suggests \"stock control\"."
+            ],
+            "answer": 0,
+            "why": "This is honest. It is the same work, in the employer's words."
+          },
+          {
+            "title": "Six months or six years?",
+            "text": [
+              "Ivan worked in a warehouse for six months. The tool wrote \"six years\"."
+            ],
+            "answer": 1,
+            "why": "The tool changed a fact. He should put it right and then check every other line."
+          },
+          {
+            "title": "Easy money",
+            "text": [
+              "A course costs £600. It says: \"Use AI and earn £3,000 a month. Guaranteed.\""
+            ],
+            "answer": 2,
+            "why": "Nobody can promise this. Look for free courses from a college, a library or the government first."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "ai-lit-6-3",
+      "lessonTitle": "Rules and regulation: who keeps AI in check?",
+      "block": {
+        "type": "interactive",
+        "widget": "decision-lab",
+        "title": "Whose area is it?",
+        "intro": "The UK has different regulators. Each one looks after its own area. Usually you complain to the company first. Which regulator covers each problem?",
+        "choices": [
+          "The ICO: personal data",
+          "Ofcom: harm on online services",
+          "The Financial Conduct Authority: money services",
+          "The MHRA: medicines and medical devices"
+        ],
+        "cases": [
+          {
+            "title": "An app about money",
+            "text": [
+              "A firm uses AI to tell people where to invest their savings. It does not explain the risks."
+            ],
+            "answer": 2,
+            "why": "Advice about investing money is a financial service."
+          },
+          {
+            "title": "Faces in a shop",
+            "text": [
+              "A shop uses cameras to scan the face of each customer. It does not tell them."
+            ],
+            "answer": 0,
+            "why": "A scan of your face that can show who you are is personal data. People should be told how it is used."
+          },
+          {
+            "title": "A heart app",
+            "text": [
+              "A firm sells an app. It says the app's AI can find heart disease."
+            ],
+            "answer": 3,
+            "why": "An app that says it can find a disease can count as a medical device."
+          },
+          {
+            "title": "Videos for children",
+            "text": [
+              "A video app keeps showing harmful videos to children."
+            ],
+            "answer": 1,
+            "why": "The Online Safety Act gives online services duties to protect children. Ofcom checks that they follow the rules."
+          },
+          {
+            "title": "Where you go",
+            "text": [
+              "A game sells its players' locations to other firms. The players were never told."
+            ],
+            "answer": 0,
+            "why": "Your location, when it is linked to you, is personal data."
+          }
+        ]
+      }
+    },
+    {
+      "lessonId": "a49f9c07-ac47-4b64-9214-1577b1e2b0fe",
+      "lessonTitle": "The future of AI: trends and honest uncertainty",
+      "block": {
+        "type": "interactive",
+        "widget": "fact-check-lab",
+        "title": "What does the news story really say?",
+        "intro": "An AI tool wrote a short version of this news story. Check it against the story. Look for places where a \"may\" turns into a \"will\". The story and the short version were written for this lesson.",
+        "source": {
+          "title": "News story: a robot that folds towels",
+          "text": [
+            "A robot firm has made a robot that folds towels.",
+            "The firm tested the robot in its own lab. The robot folded 45 out of 50 towels well.",
+            "The firm says that the robot may be ready for hotels \"in a few years\".",
+            "Nobody outside the firm has tested it yet."
+          ]
+        },
+        "sentences": [
+          {
+            "text": "The robot folded 45 out of 50 towels well.",
+            "why": "This matches the story."
+          },
+          {
+            "text": "That is 9 out of every 10 towels.",
+            "why": "50 towels is 5 groups of 10. 5 times 9 is 45."
+          },
+          {
+            "text": "Hotels will have the robot next year.",
+            "problem": true,
+            "why": "The firm said it \"may\" be ready \"in a few years\". The short version is too sure and too soon."
+          },
+          {
+            "text": "The firm that made the robot also ran the test.",
+            "why": "The story says the firm tested it in its own lab. This is useful to know."
+          },
+          {
+            "text": "The robot has worked well in real hotels.",
+            "problem": true,
+            "why": "The test was in a lab. A busy hotel is a very different place."
+          },
+          {
+            "text": "Other experts have tested the robot and agree.",
+            "problem": true,
+            "why": "The story says nobody outside the firm has tested it yet."
+          }
+        ],
+        "done": "The story was careful. The short version was not. Ask who did the test, where they did it, and how sure they are."
+      }
+    }
+  ]
+}

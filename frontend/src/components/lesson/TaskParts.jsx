@@ -72,7 +72,7 @@ export function MarkGuide({ criteria }) {
                     </dl>
                 </div>
             ))}
-            <p className="mt-3 text-sm leading-6 text-dark-300">This is our own plain guide, not an exam board’s mark scheme. A teacher can tell you more.</p>
+            <p className="mt-3 text-sm leading-6 text-dark-300">This is our own plain guide, not an official mark scheme. A teacher can tell you more.</p>
         </details>
     )
 }
