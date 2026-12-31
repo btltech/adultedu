@@ -1,9 +1,12 @@
+import AutomationLab from './AutomationLab'
 import CloudLab from './CloudLab'
 import DecisionLab from './DecisionLab'
+import FactCheckLab from './FactCheckLab'
 import FractionLab from './FractionLab'
 import GradientExplorer from './GradientExplorer'
 import ProbabilitySpinner from './ProbabilitySpinner'
 import RatioMixer from './RatioMixer'
+import SettingsLab from './SettingsLab'
 import TerminalLab from './TerminalLab'
 import TimelineBuilder from './TimelineBuilder'
 
@@ -24,6 +27,9 @@ export const LESSON_WIDGETS = {
     'decision-lab': DecisionLab,
     'cloud-lab': CloudLab,
     'terminal-lab': TerminalLab,
+    'automation-lab': AutomationLab,
+    'settings-lab': SettingsLab,
+    'fact-check-lab': FactCheckLab,
 }
 
 export function getLessonWidget(name) {
