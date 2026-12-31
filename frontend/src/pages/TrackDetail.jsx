@@ -7,7 +7,7 @@ import NotFound from './NotFound'
 import { formatLessonTime } from '../lib/studyTime'
 import { useAuth } from '../context/AuthContext'
 import DiagnosticModal from '../components/diagnostic/DiagnosticModal'
-import { getPathwayGuidance } from '../lib/pathwayGuidance'
+import { AI_ROUTE, getPathwayGuidance, isAiCourse } from '../lib/pathwayGuidance'
 import { usePageSeo } from '../components/SEO'
 import { trackSeoTags } from '../lib/seo/meta'
 import { localLearnerProgressStore } from '../lib/learnerProgress'
@@ -455,6 +455,24 @@ export default function TrackDetail() {
                         ))}
                     </div>
                 </div>
+
+                {isAiCourse(slug) && (
+                    <section className="mt-10" aria-labelledby="ai-route">
+                        <h2 id="ai-route" className="text-xl font-semibold text-dark-50">The AI courses, step by step</h2>
+                        <p className="mt-2 leading-7 text-dark-300">Start where it suits you. Skip a step if you already know it.</p>
+                        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                            {AI_ROUTE.map((step, index) => (
+                                <li key={step.slug} className={`rounded-2xl border p-4 ${step.slug === slug ? 'border-primary-400 bg-primary-500/15' : 'border-dark-700 bg-dark-900/40'}`}>
+                                    <p className="text-sm text-dark-300">Step {index + 1}{step.slug === slug ? ': you are here' : ''}</p>
+                                    {step.slug === slug
+                                        ? <p className="flex min-h-11 items-center font-semibold text-dark-50" aria-current="page">{step.title}</p>
+                                        : <Link to={`/track/${step.slug}`} className="inline-flex min-h-11 items-center font-semibold text-primary-300 hover:text-primary-200">{step.title}</Link>}
+                                    <p className="leading-7 text-dark-300">{step.note}</p>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+                )}
 
                 <section className="mt-10 grid gap-8 text-dark-300 md:grid-cols-2" aria-label="About this course">
                     <div>

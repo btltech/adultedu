@@ -223,7 +223,59 @@ const PATHWAY_OVERRIDES = {
             },
         ],
     },
+    'ai-for-everyone': {
+        audience: 'Complete beginners. You need no computing knowledge and no AI account.',
+        outcomes: ['Say in plain words what AI is and how it works.', 'Ask an AI tool clearly and check what it tells you.', 'Keep your private details, money and reputation safe.'],
+        nextSteps: [
+            { title: 'Use AI in a job: AI at Work', description: 'Clear requests, careful checking, spreadsheets, automation and workplace rules. No coding.', slug: 'ai-at-work' },
+            { title: 'See how AI works: Introduction to AI', description: 'How machines learn from examples, and where that goes wrong.', slug: 'intro-to-ai' },
+        ],
+    },
+    'ai-at-work': {
+        audience: 'Anyone who uses, or may soon use, an AI tool at work or in a small business. You need no coding. If AI is new to you, start with AI for Everyone.',
+        outcomes: ['Give clear instructions and adjust how a tool answers.', 'Use AI and simple automation for routine jobs, with a person in charge.', 'Check facts, sums and patterns, and know the risks.'],
+        nextSteps: [
+            { title: 'See how AI works: Introduction to AI', description: 'Understand the systems behind the tools you use.', slug: 'intro-to-ai' },
+            { title: 'Start coding: Python Foundations', description: 'The first step if you want to build with AI yourself.', slug: 'python-foundations' },
+        ],
+    },
+    'intro-to-ai': {
+        audience: 'Learners who know the basics and want to understand how AI systems work. If AI is new to you, start with AI for Everyone.',
+        outcomes: ['Explain how machines learn from examples, words and pictures.', 'Question the data, the results and the fairness of an AI system.', 'Decide whether you want to go on to coding.'],
+        nextSteps: [
+            { title: 'Start coding: Python Foundations', description: 'You need basic Python before the next AI course.', slug: 'python-foundations' },
+            { title: 'Use AI in a job: AI at Work', description: 'Practical skills for everyday work. No coding.', slug: 'ai-at-work' },
+        ],
+    },
+    'machine-learning-python': {
+        audience: 'Learners who already write basic Python. If you do not, take Python Foundations first.',
+        outcomes: ['Prepare data and train models step by step.', 'Judge a model honestly, including who it lets down.', 'Explain your results to someone who has to act on them.'],
+        nextSteps: [
+            { title: 'Build applications: Building with AI', description: 'The last AI course. It needs confident Python.', slug: 'building-with-ai' },
+            { title: 'Strengthen your code: Python Mastery', description: 'Take this first if longer programs still feel hard.', slug: 'python-mastery' },
+        ],
+    },
+    'building-with-ai': {
+        audience: 'Learners who write Python confidently and want to build applications on language models.',
+        outcomes: ['Build an application that answers from your own documents.', 'Test it, limit what it can do, and keep a person in charge.', 'Launch it with a plan for cost, privacy and things going wrong.'],
+        nextSteps: [
+            { title: 'Learn where applications run: AWS Cloud Practitioner', description: 'The basics of cloud services, security and cost.', slug: 'aws-cloud-practitioner' },
+            { title: 'Protect what you build: Cyber Security Foundations', description: 'How attacks work and how systems are defended.', slug: 'cyber-security-foundations' },
+        ],
+    },
 }
+
+/** The AI courses in order, from complete beginner to building applications. */
+export const AI_ROUTE = [
+    { slug: 'ai-for-everyone', title: 'AI for Everyone', note: 'Start here. No experience needed.' },
+    { slug: 'ai-at-work', title: 'AI at Work', note: 'Use AI well in a job. No coding.' },
+    { slug: 'intro-to-ai', title: 'Introduction to AI', note: 'How AI systems work. No coding.' },
+    { slug: 'python-foundations', title: 'Python Foundations', note: 'Learn to code before the last two steps.' },
+    { slug: 'machine-learning-python', title: 'Machine Learning with Python', note: 'Train and judge models. Needs basic Python.' },
+    { slug: 'building-with-ai', title: 'Building with AI', note: 'Build applications. Needs confident Python.' },
+]
+
+export const isAiCourse = (slug) => slug !== 'python-foundations' && AI_ROUTE.some((step) => step.slug === slug)
 
 export function getPathwayGuidance(track) {
     const categoryGuidance = CATEGORY_GUIDANCE[track.category] || CATEGORY_GUIDANCE.workplace
