@@ -24,7 +24,9 @@ describe('letters for the recorded voice', () => {
 
     it('says who owns something when the name is one letter', () => {
         expect(pronounce("driver G's route")).toBe("driver Gee's route")
-        expect(pronounce("the T V's screen and grade B")).toBe("the T-V's screen and grade B")
+        expect(pronounce("two C V's and the U K's rules")).toBe("two C-Vee's and the U-Kay's rules")
+        expect(pronounce("it is the shop's own")).toBe("it is the shop's own")
+        expect(pronounce("the T V's screen and grade B")).toBe("the T-Vee's screen and grade B")
     })
 })
 
