@@ -17,7 +17,6 @@ export default function CookiePolicy() {
         <div className="py-12">
             <div className="container-app max-w-3xl">
                 <div className="mb-10">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-primary-400 mb-3">Legal</p>
                     <h1 className="text-3xl font-bold text-dark-50 mb-3">Cookie Policy</h1>
                     <p className="text-sm text-dark-500">Last updated: {LAST_UPDATED}</p>
                 </div>
@@ -42,7 +41,7 @@ export default function CookiePolicy() {
                         <div className="feature-panel">
                             <div className="flex flex-col sm:flex-row sm:items-start gap-2 mb-2">
                                 <span className="text-dark-50 font-semibold font-mono text-xs bg-dark-700/60 px-2 py-1 rounded w-fit">session</span>
-                                <span className="text-xs text-accent-300 uppercase tracking-widest">Strictly Necessary</span>
+                                <span className="text-sm text-accent-300">Strictly Necessary</span>
                             </div>
                             <p className="text-sm leading-7 text-dark-300">
                                 This cookie keeps you logged in. It is set when you sign in and cleared when you sign out or after
@@ -55,7 +54,7 @@ export default function CookiePolicy() {
                         <div className="feature-panel">
                             <div className="flex flex-col sm:flex-row sm:items-start gap-2 mb-2">
                                 <span className="text-dark-50 font-semibold font-mono text-xs bg-dark-700/60 px-2 py-1 rounded w-fit">XSRF-TOKEN</span>
-                                <span className="text-xs text-accent-300 uppercase tracking-widest">Strictly Necessary</span>
+                                <span className="text-sm text-accent-300">Strictly Necessary</span>
                             </div>
                             <p className="text-sm leading-7 text-dark-300">
                                 This cookie holds a security token used to protect against Cross-Site Request Forgery (CSRF)

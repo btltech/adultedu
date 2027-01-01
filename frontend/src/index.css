@@ -60,7 +60,6 @@
   --shadow-glow-accent: 0 0 20px rgba(20, 184, 166, 0.3), 0 0 40px rgba(20, 184, 166, 0.1);
 
   /* ---- Gradients ---- */
-  --gradient-primary: linear-gradient(135deg, #818cf8 0%, #6366f1 50%, #4f46e5 100%);
   --gradient-accent: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #0d9488 100%);
   --gradient-dark: linear-gradient(180deg, #18181b 0%, #09090b 100%);
   --gradient-card-border: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(20, 184, 166, 0.1));
@@ -75,8 +74,8 @@
   --color-error-light: rgba(239, 68, 68, 0.15);
 
   /* ---- Glass ---- */
-  --glass-bg: rgba(39, 39, 42, 0.7);
-  --glass-border: rgba(63, 63, 70, 0.4);
+  --glass-bg: rgb(var(--dark-800) / 0.7);
+  --glass-border: rgb(var(--line-700) / 0.4);
 
   /* ---- Timing Functions ---- */
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
@@ -86,6 +85,28 @@
   /* ---- Font Families ---- */
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'Inter Tight', system-ui, sans-serif;
+
+  /* ---- Panels ---- */
+  --shadow-panel: 0 16px 42px rgba(0, 0, 0, 0.18);
+  --shadow-panel-hover: 0 22px 54px rgba(0, 0, 0, 0.28);
+
+  /* ---- High contrast, if the learner asks for it ---- */
+  --strong-page: #000;
+  --strong-text: #fff;
+  --strong-muted: #f4f4f5;
+  --strong-line: #a1a1aa;
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --shadow-panel: 0 1px 3px rgba(22, 24, 29, 0.06);
+  --shadow-panel-hover: 0 6px 18px rgba(22, 24, 29, 0.1);
+  --shadow-md: 0 1px 3px rgba(22, 24, 29, 0.08);
+  --shadow-lg: 0 6px 18px rgba(22, 24, 29, 0.1);
+  --strong-page: #fff;
+  --strong-text: #000;
+  --strong-muted: #16181d;
+  --strong-line: #565c69;
 }
 
 /* ========================================
@@ -114,35 +135,35 @@ html[data-text-size="large"] {
    palette remains expressive; this mode removes low-contrast muted text and
    borders for users who request stronger separation. */
 html[data-contrast="high"] body {
-  background-color: #000 !important;
-  color: #fff !important;
+  background-color: var(--strong-page) !important;
+  color: var(--strong-text) !important;
 }
 
 html[data-contrast="high"] .text-dark-500,
 html[data-contrast="high"] .text-dark-400,
 html[data-contrast="high"] .text-dark-300 {
-  color: #f4f4f5 !important;
+  color: var(--strong-muted) !important;
 }
 
 html[data-contrast="high"] .text-dark-600,
 html[data-contrast="high"] .text-dark-700 {
-  color: #d4d4d8 !important;
-  border-color: #a1a1aa !important;
+  color: var(--strong-muted) !important;
+  border-color: var(--strong-line) !important;
 }
 
 html[data-contrast="high"] [class*="border-dark-"] {
-  border-color: #a1a1aa !important;
+  border-color: var(--strong-line) !important;
 }
 
 html[data-contrast="high"] [class*="bg-dark-"] {
-  background-color: #000 !important;
+  background-color: var(--strong-page) !important;
 }
 
 html[data-contrast="high"] .btn-ghost,
 html[data-contrast="high"] .text-primary-400,
 html[data-contrast="high"] .text-primary-300,
 html[data-contrast="high"] .text-accent-300 {
-  color: #fff !important;
+  color: var(--strong-text) !important;
 }
 
 body {
@@ -367,7 +388,7 @@ p {
   /* ---- Solid Card ---- */
   .solid-card {
     @apply bg-dark-800 rounded-2xl;
-    border: 1px solid rgba(63, 63, 70, 0.5);
+    border: 1px solid rgb(var(--line-700) / 0.5);
     box-shadow: var(--shadow-md);
   }
 
@@ -397,7 +418,7 @@ p {
   }
 
   .glass-card-hover:hover {
-    background: rgba(39, 39, 42, 0.85);
+    background: rgb(var(--dark-800) / 0.85);
     border-color: rgba(99, 102, 241, 0.25);
     transform: translateY(-3px);
     box-shadow: var(--shadow-lg), var(--shadow-glow-primary);
@@ -408,22 +429,24 @@ p {
     @apply glass-card-hover p-5 sm:p-6 flex flex-col gap-4;
   }
 
-  /* ---- Premium Marketing Surfaces ---- */
-  .marketing-shell {
-    @apply relative overflow-hidden rounded-3xl border border-dark-800/80 bg-dark-900/70;
-    background:
-      radial-gradient(circle at 14% 0%, rgba(99, 102, 241, 0.16), transparent 34%),
-      radial-gradient(circle at 88% 16%, rgba(20, 184, 166, 0.12), transparent 34%),
-      linear-gradient(135deg, rgba(24, 24, 27, 0.94), rgba(9, 9, 11, 0.96));
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+  /* A line of an example: on a phone it wraps, with the rest set in under it. */
+  .example-line {
+    @apply block whitespace-pre;
   }
 
-  .marketing-shell::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.055), transparent 36%);
+  @media (max-width: 639px) {
+    .example-line {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding-left: var(--hang);
+      text-indent: calc(-1 * var(--hang));
+    }
+  }
+
+  /* ---- Panels ---- */
+  .marketing-shell {
+    @apply relative overflow-hidden rounded-3xl border border-dark-800 bg-dark-900;
+    box-shadow: var(--shadow-panel);
   }
 
   .editorial-panel,
@@ -432,7 +455,7 @@ p {
   .premium-track-card,
   .learning-stat {
     @apply rounded-2xl border border-dark-800/80 bg-dark-900/70;
-    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.18);
+    box-shadow: var(--shadow-panel);
   }
 
   .editorial-panel,
@@ -464,8 +487,8 @@ p {
 
   .premium-track-card:hover {
     border-color: rgba(99, 102, 241, 0.34);
-    background: rgba(24, 24, 27, 0.88);
-    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28), 0 0 0 1px rgba(99, 102, 241, 0.08);
+    background: rgb(var(--dark-900) / 0.88);
+    box-shadow: var(--shadow-panel-hover);
     transform: translateY(-2px);
   }
 
@@ -474,8 +497,8 @@ p {
   }
 
   .feature-panel:hover {
-    border-color: rgba(82, 82, 91, 0.9);
-    background: rgba(24, 24, 27, 0.86);
+    border-color: rgb(var(--line-600) / 0.8);
+    background: rgb(var(--dark-900) / 0.86);
   }
 
   .learning-stat {
@@ -483,8 +506,7 @@ p {
   }
 
   .learning-stat-label {
-    @apply text-xs font-semibold uppercase text-dark-500;
-    letter-spacing: 0.08em;
+    @apply text-sm font-medium text-dark-400;
   }
 
   .learning-stat-value {
@@ -493,8 +515,7 @@ p {
   }
 
   .section-eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase text-accent-300;
-    letter-spacing: 0.08em;
+    @apply inline-flex items-center gap-2 text-sm font-medium text-accent-300;
   }
 
   .btn-ghost {
@@ -510,19 +531,16 @@ p {
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium text-white;
     @apply transition-all duration-200;
-    background: var(--gradient-primary);
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25);
+    @apply bg-primary-600;
     transition-timing-function: var(--ease-smooth);
   }
 
   .btn-primary:hover {
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
-    transform: translateY(-1px) scale(1.02);
+    @apply bg-primary-700;
   }
 
   .btn-primary:active {
-    transform: translateY(0) scale(0.98);
-    box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+    transform: scale(0.98);
   }
 
   .btn-primary:focus-visible {
@@ -538,7 +556,7 @@ p {
   }
 
   .btn-secondary:hover {
-    @apply bg-dark-700 border-dark-500 text-white;
+    @apply bg-dark-700 border-dark-500 text-dark-50;
     transform: translateY(-1px);
   }
 
@@ -705,7 +723,7 @@ p {
    Selection
    ======================================== */
 ::selection {
-  @apply bg-primary-500/30 text-white;
+  @apply bg-primary-500/30 text-dark-50;
 }
 
 /* ========================================
@@ -747,4 +765,10 @@ p {
     body:has(.print-sheet) :not(:has(.print-sheet), .print-sheet, .print-sheet *) { display: none !important; }
     html:has(.print-sheet), body:has(.print-sheet), :has(> .print-sheet), .print-sheet, .print-sheet * { color: #000 !important; background: #fff !important; border-color: #999 !important; }
     body:has(.print-sheet) :has(.print-sheet), .print-sheet { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+}
+
+/* The page area takes the focus after each move so that screen readers start there. It is not a control, so it has no ring. */
+main:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }

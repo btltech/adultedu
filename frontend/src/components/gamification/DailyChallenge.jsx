@@ -111,8 +111,6 @@ export default function DailyChallenge({ compact = false }) {
     // Full challenge view
     return (
         <div className="progress-panel relative overflow-hidden">
-            <div className="absolute -top-10 -right-10 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
             <div className="flex items-center justify-between mb-6">
                 <div>
                     <span className="section-eyebrow">

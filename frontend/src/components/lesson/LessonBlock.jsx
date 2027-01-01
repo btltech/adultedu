@@ -11,6 +11,7 @@ import WritingActivity from './WritingActivity'
 import WrittenAnswer from './WrittenAnswer'
 import { languageOf } from '../../lib/languages'
 import { levelName } from '../../lib/levels'
+import ExampleBox from './ExampleBox'
 
 /** What a lesson that serves two levels asks of each. */
 function LevelGuide({ block }) {
@@ -194,11 +195,7 @@ export default function LessonBlock({ block, index, lessonId }) {
         case 'code':
             if (block.run && languageOf(block.language).canRun()) return <Program key={block.content} code={block.content} language={block.language} />
             if (block.wrap) return <Passage content={block.content} />
-            return (
-                <pre tabIndex={0} className="mb-6 overflow-x-auto rounded-[1.5rem] border border-dark-800/80 bg-dark-950/95 p-5 text-sm shadow-lg">
-                    <code className="text-sm text-dark-200">{block.content}</code>
-                </pre>
-            )
+            return <ExampleBox content={block.content} />
         case 'callout':
             {
                 const calloutStyles = block.variant === 'tip'

@@ -102,7 +102,7 @@ function QuestionCard({ question, onAnswer, showResult, result, submittedAnswer 
         <div className="progress-panel">
             <div className="mb-6">
                 <span className="badge badge-neutral mb-3">
-                    {isTyped ? 'TYPE THE ANSWER' : isSeveral ? 'MORE THAN ONE ANSWER' : question.type.replace('_', ' ').toUpperCase()} • {levelName(question.ukLevel) || 'Level 1'}
+                    {isTyped ? 'Type the answer' : isSeveral ? 'More than one answer' : isMultiChoice ? 'Choose one answer' : 'Write your answer'} · {levelName(question.ukLevel) || 'Level 1'}
                 </span>
                 <p className="text-xl leading-relaxed text-dark-100 whitespace-pre-wrap break-words">{question.prompt}</p>
             </div>

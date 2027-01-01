@@ -12,6 +12,7 @@ import { usePageSeo } from '../components/SEO'
 import { lessonSeoTags } from '../lib/seo/meta'
 import { useAuth } from '../context/AuthContext'
 import { localLearnerProgressStore, syncLocalProgressToCloud } from '../lib/learnerProgress'
+import { levelName } from '../lib/levels'
 
 export default function Lesson() {
     const { id } = useParams()
@@ -173,7 +174,7 @@ export default function Lesson() {
         position >= 0 && `Lesson ${position + 1} of ${topicLessons.length}`,
         `${lesson.estMinutes || 0} minute read`,
         // A lesson that says what each level needs has its own box for it.
-        !contentBlocks.some((block) => block.type === 'levels') && lesson.topic.ukLevel,
+        !contentBlocks.some((block) => block.type === 'levels') && levelName(lesson.topic.ukLevel),
     ].filter(Boolean).join(' · ')
 
     // One column, teaching first: everything the learner does afterwards sits

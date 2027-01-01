@@ -23,6 +23,12 @@ function LocationProbe() {
     return <div data-testid="location">{`${location.pathname}${location.hash}`}</div>
 }
 
+async function answer(user, { goal = /digital confidence/i } = {}) {
+    if (goal) await user.click(screen.getByRole('button', { name: goal }))
+    await user.click(screen.getByRole('button', { name: /^building/i }))
+    await user.click(screen.getByRole('button', { name: /1 to 3 hours/i }))
+}
+
 describe('StartingPoint recommendation', () => {
     beforeEach(() => {
         vi.clearAllMocks()
@@ -51,6 +57,7 @@ describe('StartingPoint recommendation', () => {
             </MemoryRouter>
         )
 
+        await answer(user)
         await user.click(screen.getByRole('button', { name: /show me where to start/i }))
 
         expect(await screen.findByRole('heading', { name: /recommends starting with digital confidence/i })).toBeInTheDocument()
@@ -68,6 +75,7 @@ describe('StartingPoint recommendation', () => {
             </MemoryRouter>
         )
 
+        await answer(user)
         await user.click(screen.getByRole('button', { name: /show me where to start/i }))
         await user.click(await screen.findByRole('button', { name: /start this course/i }))
 
@@ -83,7 +91,7 @@ describe('StartingPoint recommendation', () => {
         )
         expect(screen.queryByRole('region', { name: /which subject/i })).not.toBeInTheDocument()
 
-        await user.click(screen.getByRole('button', { name: /qualification preparation/i }))
+        await answer(user, { goal: /qualification preparation/i })
         await user.click(screen.getByRole('button', { name: /show me where to start/i }))
         expect(screen.getByRole('alert')).toHaveTextContent(/choose a subject/i)
         expect(mocks.getOnboardingRecommendation).not.toHaveBeenCalled()
@@ -93,5 +101,23 @@ describe('StartingPoint recommendation', () => {
         await user.click(screen.getByRole('button', { name: /show me where to start/i }))
         await screen.findByRole('heading', { name: /recommends starting/i })
         expect(mocks.getOnboardingRecommendation).toHaveBeenCalledWith(expect.objectContaining({ primaryGoal: 'qualification-prep', subject: 'biology' }))
+    })
+
+    it('starts with nothing chosen, and says which question still needs an answer', async () => {
+        const user = userEvent.setup()
+        render(
+            <MemoryRouter initialEntries={['/start']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <StartingPoint />
+            </MemoryRouter>
+        )
+        expect(screen.queryAllByRole('button', { pressed: true })).toHaveLength(0)
+
+        const go = screen.getByRole('button', { name: /show me where to start/i })
+        await user.click(go)
+        expect(screen.getByRole('alert')).toHaveTextContent('Choose an answer to question 1.')
+        await user.click(screen.getByRole('button', { name: /life in the uk/i }))
+        await user.click(go)
+        expect(screen.getByRole('alert')).toHaveTextContent('Choose an answer to question 2.')
+        expect(mocks.getOnboardingRecommendation).not.toHaveBeenCalled()
     })
 })

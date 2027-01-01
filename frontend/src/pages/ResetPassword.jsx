@@ -3,6 +3,7 @@ import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, CheckCircle, ShieldCheck } from 'lucide-react'
 import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
+import Logo from '../components/Logo'
 
 export default function ResetPassword() {
     const [searchParams] = useSearchParams()
@@ -69,11 +70,7 @@ export default function ResetPassword() {
             <div className="w-full max-w-md">
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <Link to="/" className="inline-flex items-center gap-2 mb-6">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white font-bold text-xs">
-                            AE
-                        </div>
-                    </Link>
+                    <Link to="/" className="mb-6 inline-flex"><Logo className="h-11 w-auto" /></Link>
                     <h1 className="text-2xl sm:text-3xl font-bold text-dark-50 mb-2">Set a new password</h1>
                     <p className="text-dark-400 text-sm">Choose a new password for your account.</p>
                 </div>

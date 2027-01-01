@@ -48,8 +48,8 @@ export default function LearnerStorageStatus() {
         if (!storage.persistent) {
             return {
                 Icon: CloudOff,
-                message: 'Progress is temporary in this browsing mode',
-                detail: 'Use an account or export a backup before closing this browser.',
+                message: 'Your progress will be lost when you close this browser',
+                detail: 'Log in, or save a copy from My Progress first.',
                 warning: true,
             }
         }
@@ -58,7 +58,7 @@ export default function LearnerStorageStatus() {
             return {
                 Icon: HardDrive,
                 message: 'Saved on this device',
-                detail: backedUp ? `Last backed up ${backedUp}` : null,
+                detail: backedUp ? `Copy saved ${backedUp}` : null,
             }
         }
         if (auth.progressSync?.status === 'syncing') {
@@ -67,8 +67,8 @@ export default function LearnerStorageStatus() {
         if (auth.progressSync?.status === 'failed') {
             return {
                 Icon: CloudOff,
-                message: 'Saved on this device · Sync pending',
-                detail: 'Your local progress is safe.',
+                message: 'Saved on this device, not yet on your account',
+                detail: 'Nothing is lost. We will try again.',
                 warning: true,
             }
         }

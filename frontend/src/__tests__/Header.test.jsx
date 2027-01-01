@@ -22,8 +22,7 @@ describe('Header Component', () => {
                 <Header />
             </MemoryRouter>
         )
-        // Check for Logo text or image alt
-        expect(screen.getByAltText(/AdultEdu/i)).toBeInTheDocument()
+        expect(screen.getByRole('img', { name: 'AdultEdu' })).toBeInTheDocument()
     })
 
     it('contains navigation links', () => {

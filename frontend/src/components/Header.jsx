@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import StreakCounter from './gamification/StreakCounter'
 import DisplayPreferences from './DisplayPreferences'
 import { authReturnState } from '../lib/navigation'
+import Logo from './Logo'
 
 const MenuIcon = () => (
     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -75,14 +76,8 @@ export default function Header() {
             <div className="container-app">
                 <div className="flex items-center justify-between h-16">
                     {/* Brand */}
-                    {/* logo.svg is a full lockup (mark + "AdultEdu" wordmark), so no
-                        adjacent text label — it would render the name twice. */}
                     <Link to="/" className="flex items-center shrink-0 opacity-90 hover:opacity-100 transition-opacity">
-                        <img
-                            src="/logo.svg"
-                            alt="AdultEdu"
-                            className="h-8 w-auto"
-                        />
+                        <Logo />
                     </Link>
 
                     {/* Nav — desktop */}
@@ -92,7 +87,7 @@ export default function Header() {
                                 key={link.to}
                                 to={link.to}
                                 aria-current={isActive(link.activePath || link.to) ? 'page' : undefined}
-                                className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${isActive(link.activePath || link.to) ? 'text-white' : 'text-dark-300 hover:text-dark-100'
+                                className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${isActive(link.activePath || link.to) ? 'text-dark-50' : 'text-dark-300 hover:text-dark-100'
                                     }`}
                             >
                                 {link.label}
@@ -103,7 +98,7 @@ export default function Header() {
                                 key={link.to}
                                 to={link.to}
                                 aria-current={isActive(link.to) ? 'page' : undefined}
-                                className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${isActive(link.to) ? 'text-white' : 'text-dark-300 hover:text-dark-100'
+                                className={`inline-flex min-h-11 items-center text-base font-medium transition-colors ${isActive(link.to) ? 'text-dark-50' : 'text-dark-300 hover:text-dark-100'
                                     }`}
                             >
                                 {link.label}

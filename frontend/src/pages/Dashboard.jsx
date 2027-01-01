@@ -52,7 +52,7 @@ function WeaknessCard({ weakness }) {
         <div className="progress-panel">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Focus area</p>
+                    <p className="text-sm font-medium text-dark-500">Focus area</p>
                     <h3 className="mt-2 text-lg font-semibold text-dark-50">{weakness.title}</h3>
                     <p className="mt-1 text-sm text-dark-500">{weakness.trackTitle}</p>
                 </div>
@@ -149,7 +149,7 @@ export default function Dashboard() {
                         </div>
 
                         <div className="editorial-panel p-6 lg:p-7">
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Best next step</p>
+                            <p className="text-sm font-medium text-accent-300">Best next step</p>
                             <h2 className="mt-3 text-2xl font-semibold text-dark-50">
                                 {weaknesses.length > 0 ? 'Start with the weakest topic, then return to your course.' : 'Build momentum with one focused session.'}
                             </h2>
@@ -199,7 +199,7 @@ export default function Dashboard() {
                     <section className="progress-panel">
                         <div className="mb-5 flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Performance</p>
+                                <p className="text-sm font-medium text-accent-300">Performance</p>
                                 <h2 className="mt-2 text-xl font-semibold text-dark-50">Accuracy by topic</h2>
                             </div>
                             <LineChart className="h-5 w-5 text-primary-300" />
@@ -210,7 +210,7 @@ export default function Dashboard() {
                     <section className="progress-panel">
                         <div className="mb-5 flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Routine</p>
+                                <p className="text-sm font-medium text-accent-300">Routine</p>
                                 <h2 className="mt-2 text-xl font-semibold text-dark-50">Activity calendar</h2>
                             </div>
                             <CalendarDays className="h-5 w-5 text-accent-300" />
@@ -242,7 +242,7 @@ export default function Dashboard() {
                 <section className="progress-panel">
                     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Quick actions</p>
+                            <p className="text-sm font-medium text-dark-500">Quick actions</p>
                             <h2 className="mt-2 text-xl font-semibold text-dark-50">Pick up the thread without searching around.</h2>
                         </div>
                         <div className="flex flex-col gap-3 sm:flex-row">

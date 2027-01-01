@@ -358,7 +358,7 @@ export default function TrackDetail() {
                             {trackMastered && isAuthenticated && (
                                 <form onSubmit={handleSaveOutcome} className="progress-panel space-y-4">
                                     <div>
-                                        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Well done</p>
+                                        <p className="text-sm font-medium text-accent-300">Well done</p>
                                         <h3 className="mt-2 text-lg font-semibold text-dark-50">What will you do next?</h3>
                                         <p className="mt-2 text-sm leading-7 text-dark-300">This is optional. It is saved with your progress.</p>
                                     </div>

@@ -227,7 +227,7 @@ export default function ContentManager() {
                                 <button
                                     type="button"
                                     onClick={() => handleTrackSelect(track)}
-                                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between transition-colors ${selectedTrack?.id === track.id && !selectedTopic ? 'bg-dark-700 text-white' : 'text-dark-300 hover:bg-dark-700/50'}`}
+                                    className={`w-full text-left px-3 py-2 rounded-lg flex items-center justify-between transition-colors ${selectedTrack?.id === track.id && !selectedTopic ? 'bg-dark-700 text-dark-50' : 'text-dark-300 hover:bg-dark-700/50'}`}
                                 >
                                     <span className="truncate text-sm">{track.title}</span>
                                     {selectedTrack?.id === track.id && <ChevronRight size={14} />}
@@ -258,17 +258,17 @@ export default function ContentManager() {
                     {/* Header Actions */}
                     <div className="solid-card p-4 flex flex-wrap gap-4 justify-between items-center">
                         <div className="flex items-center gap-2 text-dark-300 text-sm">
-                            <span className={!selectedTrack ? 'text-white font-medium' : ''}>All</span>
+                            <span className={!selectedTrack ? 'text-dark-50 font-medium' : ''}>All</span>
                             {selectedTrack && (
                                 <>
                                     <ChevronRight size={14} />
-                                    <span className={!selectedTopic ? 'text-white font-medium' : ''}>{selectedTrack.title}</span>
+                                    <span className={!selectedTopic ? 'text-dark-50 font-medium' : ''}>{selectedTrack.title}</span>
                                 </>
                             )}
                             {selectedTopic && (
                                 <>
                                     <ChevronRight size={14} />
-                                    <span className="text-white font-medium">{selectedTopic.title}</span>
+                                    <span className="text-dark-50 font-medium">{selectedTopic.title}</span>
                                 </>
                             )}
                         </div>
@@ -291,16 +291,16 @@ export default function ContentManager() {
                             <span className="text-sm text-primary-300 font-medium">
                                 {selectedIds.size} selected
                             </span>
-                            <button type="button" onClick={() => handleBulkPublish(true)} className="text-sm text-dark-300 hover:text-white">
+                            <button type="button" onClick={() => handleBulkPublish(true)} className="text-sm text-dark-300 hover:text-dark-50">
                                 Publish
                             </button>
-                            <button type="button" onClick={() => handleBulkPublish(false)} className="text-sm text-dark-300 hover:text-white">
+                            <button type="button" onClick={() => handleBulkPublish(false)} className="text-sm text-dark-300 hover:text-dark-50">
                                 Unpublish
                             </button>
                             <button type="button" onClick={handleBulkDelete} className="text-sm text-red-400 hover:text-red-300">
                                 Delete
                             </button>
-                            <button type="button" onClick={clearSelection} className="ml-auto text-dark-400 hover:text-white">
+                            <button type="button" onClick={clearSelection} className="ml-auto text-dark-400 hover:text-dark-50">
                                 <X size={16} />
                             </button>
                         </div>
@@ -327,7 +327,7 @@ export default function ContentManager() {
                                     type="button"
                                     onClick={() => { setStatusFilter(tab); setPage(1) }}
                                     className={`px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-all ${statusFilter === tab
-                                        ? 'bg-dark-700 text-white shadow-sm'
+                                        ? 'bg-dark-700 text-dark-50 shadow-sm'
                                         : 'text-dark-400 hover:text-dark-200'
                                         }`}
                                 >
@@ -356,7 +356,7 @@ export default function ContentManager() {
                                 <thead className="bg-dark-900/50 text-dark-400 text-xs uppercase font-medium border-b border-dark-700">
                                     <tr>
                                         <th className="p-4 w-10">
-                                            <button type="button" onClick={toggleSelectAll} className="text-dark-400 hover:text-white">
+                                            <button type="button" onClick={toggleSelectAll} className="text-dark-400 hover:text-dark-50">
                                                 {selectedIds.size === questions.length && questions.length > 0 ? <CheckSquare size={18} /> : <Square size={18} />}
                                             </button>
                                         </th>
@@ -376,7 +376,7 @@ export default function ContentManager() {
                                         questions.map(q => (
                                             <tr key={q.id} className={`hover:bg-dark-700/30 transition-colors group ${selectedIds.has(q.id) ? 'bg-primary-500/5' : ''}`}>
                                                 <td className="p-4">
-                                                    <button type="button" onClick={() => toggleSelect(q.id)} className="text-dark-400 hover:text-white">
+                                                    <button type="button" onClick={() => toggleSelect(q.id)} className="text-dark-400 hover:text-dark-50">
                                                         {selectedIds.has(q.id) ? <CheckSquare size={18} className="text-primary-400" /> : <Square size={18} />}
                                                     </button>
                                                 </td>
@@ -414,7 +414,7 @@ export default function ContentManager() {
                                                     <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <Link
                                                             to={`/admin/questions/${q.id}`}
-                                                            className="p-1.5 text-dark-400 hover:text-white hover:bg-dark-600 rounded"
+                                                            className="p-1.5 text-dark-400 hover:text-dark-50 hover:bg-dark-600 rounded"
                                                             aria-label="Edit"
                                                         >
                                                             <Edit3 size={16} />
@@ -467,8 +467,8 @@ export default function ContentManager() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-950/80 backdrop-blur-sm">
                     <div className="solid-card p-6 max-w-md w-full mx-4">
                         <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-semibold text-white">Import Questions</h3>
-                            <button type="button" onClick={() => setShowImportModal(false)} className="text-dark-400 hover:text-white">
+                            <h3 className="text-lg font-semibold text-dark-50">Import Questions</h3>
+                            <button type="button" onClick={() => setShowImportModal(false)} className="text-dark-400 hover:text-dark-50">
                                 <X size={20} />
                             </button>
                         </div>

@@ -109,7 +109,7 @@ function ChoiceCard({ active, icon: Icon, title, description, onClick }) {
             type="button"
             onClick={onClick}
             aria-pressed={active}
-            className={`feature-panel flex items-start gap-4 !p-4 text-left transition-all sm:block sm:!p-6 ${active ? 'border-primary-500/40 bg-primary-500/10 ring-2 ring-primary-500/25' : ''}`}
+            className={`feature-panel flex items-start gap-4 !p-4 text-left transition-all sm:flex-col sm:gap-0 sm:!p-6 ${active ? 'border-primary-500/40 bg-primary-500/10 ring-2 ring-primary-500/25' : ''}`}
         >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-500/12 text-primary-300">
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -122,31 +122,14 @@ function ChoiceCard({ active, icon: Icon, title, description, onClick }) {
     )
 }
 
-function ConfidenceCard({ active, option, onClick }) {
+function AnswerCard({ active, option, onClick }) {
     return (
         <button
             type="button"
             onClick={onClick}
             aria-pressed={active}
-            className={`rounded-2xl border px-4 py-3 text-left sm:py-4 transition-all ${active
+            className={`flex flex-col items-start rounded-2xl border px-4 py-3 text-left transition-all sm:py-4 ${active
                 ? 'border-primary-500/40 bg-primary-500/10 ring-2 ring-primary-500/25'
-                : 'border-dark-800/80 bg-dark-900/60 hover:border-dark-600'
-                }`}
-        >
-            <p className="text-sm font-semibold text-dark-100">{option.label}</p>
-            <p className="mt-1 text-sm leading-6 text-dark-400">{option.description}</p>
-        </button>
-    )
-}
-
-function TimeCard({ active, option, onClick }) {
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            aria-pressed={active}
-            className={`rounded-2xl border px-4 py-3 text-left sm:py-4 transition-all ${active
-                ? 'border-accent-500/40 bg-accent-500/10 ring-2 ring-accent-500/20'
                 : 'border-dark-800/80 bg-dark-900/60 hover:border-dark-600'
                 }`}
         >
@@ -166,7 +149,7 @@ function PathwayCard({ pathway, featured = false, current = false, busy = false,
         <div className={`editorial-panel p-6 ${featured ? 'border-primary-500/30 bg-primary-500/8' : ''}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">
+                    <p className="text-sm font-medium text-dark-500">
                         {featured ? 'Start here' : 'Another good choice'}
                     </p>
                     <h3 className="mt-2 text-2xl font-semibold text-dark-50">{pathway.title}</h3>
@@ -200,7 +183,7 @@ function PathwayCard({ pathway, featured = false, current = false, busy = false,
 
             {Array.isArray(pathway.reasons) && pathway.reasons.length > 0 && (
                 <div className="mt-5 rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Why this fits</p>
+                    <p className="text-sm font-medium text-dark-500">Why this fits</p>
                     <ul className="mt-3 space-y-2 text-sm text-dark-300">
                         {pathway.reasons.map((reason) => (
                             <li key={reason} className="flex gap-2">
@@ -214,7 +197,7 @@ function PathwayCard({ pathway, featured = false, current = false, busy = false,
 
             <div className="mt-5 grid gap-4 lg:grid-cols-2">
                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">What it helps with</p>
+                    <p className="text-sm font-medium text-dark-500">What it helps with</p>
                     <ul className="mt-3 space-y-2 text-sm text-dark-300">
                         {guidance.outcomes.slice(0, 2).map((outcome) => (
                             <li key={outcome} className="flex gap-2">
@@ -225,7 +208,7 @@ function PathwayCard({ pathway, featured = false, current = false, busy = false,
                     </ul>
                 </div>
                 <div className="rounded-2xl border border-dark-800/80 bg-dark-900/60 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">What this can lead to next</p>
+                    <p className="text-sm font-medium text-dark-500">What this can lead to next</p>
                     <ul className="mt-3 space-y-2 text-sm text-dark-300">
                         {guidance.nextSteps.slice(0, 2).map((nextStep) => (
                             <li key={nextStep.title} className="flex gap-2">
@@ -264,10 +247,10 @@ export default function StartingPoint() {
     const resumeDiagnosticTrack = location.state?.resumeDiagnosticTrack || null
 
     const [statusLoading, setStatusLoading] = useState(true)
-    const [goal, setGoal] = useState('digital-confidence')
+    const [goal, setGoal] = useState('')
     const [subject, setSubject] = useState('')
-    const [confidenceBefore, setConfidenceBefore] = useState(3)
-    const [weeklyTime, setWeeklyTime] = useState('steady')
+    const [confidenceBefore, setConfidenceBefore] = useState(null)
+    const [weeklyTime, setWeeklyTime] = useState('')
     const [savedOnboarding, setSavedOnboarding] = useState(null)
     const [recommendation, setRecommendation] = useState(null)
     const [loadingRecommendation, setLoadingRecommendation] = useState(false)
@@ -371,10 +354,10 @@ export default function StartingPoint() {
                 setSavedOnboarding(data.onboarding)
 
                 if (data.onboarding) {
-                    setGoal(data.onboarding.primaryGoal || 'digital-confidence')
+                    setGoal(data.onboarding.primaryGoal || '')
                     if (data.onboarding.primaryGoal === EXAM_GOAL) setSubject(data.onboarding.subject || NOT_SURE)
-                    setConfidenceBefore(data.onboarding.confidenceBefore || 3)
-                    setWeeklyTime(data.onboarding.weeklyTime || 'steady')
+                    setConfidenceBefore(data.onboarding.confidenceBefore || null)
+                    setWeeklyTime(data.onboarding.weeklyTime || '')
                     setReferralSource(data.onboarding.referralSource || 'self')
                     setCohortTag(data.onboarding.cohortTag || '')
                     setOrganizationTag(data.onboarding.organizationTag || '')
@@ -390,8 +373,9 @@ export default function StartingPoint() {
     }, [user?.id, user?.onboarding])
 
     const handleRecommend = async () => {
-        if (asksSubject && !subject) {
-            setError('Choose a subject in question 2, or “Not sure yet”.')
+        const missing = [goal, ...(asksSubject ? [subject] : []), confidenceBefore, weeklyTime].findIndex((answer) => !answer) + 1
+        if (missing) {
+            setError(asksSubject && missing === 2 ? 'Choose a subject in question 2, or “Not sure yet”.' : `Choose an answer to question ${missing}.`)
             return
         }
 
@@ -506,7 +490,7 @@ export default function StartingPoint() {
                     <div className="progress-panel mb-8">
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                             <div>
-                                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Saved starting point</p>
+                                <p className="text-sm font-medium text-dark-500">Saved starting point</p>
                                 <h2 className="mt-2 text-2xl font-semibold text-dark-50">{savedOnboarding.selectedTrack.title}</h2>
                                 <p className="mt-3 max-w-2xl text-sm leading-7 text-dark-300">
                                     {savedOnboarding.goalLabel ? `${savedOnboarding.goalLabel}. ` : ''}
@@ -568,7 +552,7 @@ export default function StartingPoint() {
                                         icon={option.icon}
                                         title={option.title}
                                         description={option.description}
-                                        onClick={() => setGoal(option.key)}
+                                        onClick={() => { setGoal(option.key); setError('') }}
                                     />
                                 ))}
                             </div>
@@ -601,11 +585,11 @@ export default function StartingPoint() {
                         <h2 className="text-xl font-semibold text-dark-50">{asksSubject ? 3 : 2}. How confident do you feel about it?</h2>
                             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
                                 {CONFIDENCE_OPTIONS.map((option) => (
-                                    <ConfidenceCard
+                                    <AnswerCard
                                         key={option.value}
                                         active={confidenceBefore === option.value}
                                         option={option}
-                                        onClick={() => setConfidenceBefore(option.value)}
+                                        onClick={() => { setConfidenceBefore(option.value); setError('') }}
                                     />
                                 ))}
                             </div>
@@ -615,11 +599,11 @@ export default function StartingPoint() {
                         <h2 className="text-xl font-semibold text-dark-50">{asksSubject ? 4 : 3}. How much time do you have each week?</h2>
                             <div className="mt-4 grid gap-3 md:grid-cols-3">
                                 {WEEKLY_TIME_OPTIONS.map((option) => (
-                                    <TimeCard
+                                    <AnswerCard
                                         key={option.key}
                                         active={weeklyTime === option.key}
                                         option={option}
-                                        onClick={() => setWeeklyTime(option.key)}
+                                        onClick={() => { setWeeklyTime(option.key); setError('') }}
                                     />
                                 ))}
                             </div>
@@ -629,7 +613,7 @@ export default function StartingPoint() {
                         <summary className="cursor-pointer text-sm font-medium text-dark-300">Did a college, library or other group send you here? (optional)</summary>
                             <div className="mt-4 grid gap-4 md:grid-cols-2">
                                 <label className="block">
-                                    <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">How did you hear about us?</span>
+                                    <span className="mb-2 block text-sm font-medium text-dark-500">How did you hear about us?</span>
                                     <select
                                         value={referralSource}
                                         onChange={(event) => setReferralSource(event.target.value)}
@@ -642,7 +626,7 @@ export default function StartingPoint() {
                                 </label>
 
                                 <label className="block">
-                                    <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Name of the group</span>
+                                    <span className="mb-2 block text-sm font-medium text-dark-500">Name of the group</span>
                                     <span className="relative block">
                                         <Building2 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-dark-500" />
                                         <input
@@ -657,7 +641,7 @@ export default function StartingPoint() {
                             </div>
 
                             <label className="mt-4 block">
-                                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Class or course name</span>
+                                <span className="mb-2 block text-sm font-medium text-dark-500">Class or course name</span>
                                 <input
                                     type="text"
                                     value={cohortTag}

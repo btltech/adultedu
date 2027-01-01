@@ -456,12 +456,12 @@ export default function QuestionEditor() {
                 <button
                     type="button"
                     onClick={() => navigate('/admin/content')}
-                    className="p-2 rounded-lg text-dark-400 hover:text-white hover:bg-dark-800 transition-colors"
+                    className="p-2 rounded-lg text-dark-400 hover:text-dark-50 hover:bg-dark-800 transition-colors"
                 >
                     <ArrowLeft size={20} />
                 </button>
                 <div>
-                    <h1 className="text-2xl font-bold text-white">
+                    <h1 className="text-2xl font-bold text-dark-50">
                         {isNew ? 'Create New Question' : 'Edit Question'}
                     </h1>
                     <p className="text-dark-400 text-sm">Design feedback-rich assessment content</p>
@@ -625,7 +625,7 @@ export default function QuestionEditor() {
                         <label htmlFor="question-prompt" className="text-sm font-medium text-dark-300">Question Prompt</label>
                         <textarea
                             id="question-prompt"
-                            className="input w-full h-32 font-medium text-white"
+                            className="input w-full h-32 font-medium text-dark-50"
                             value={formData.prompt}
                             onChange={e => setFormData({ ...formData, prompt: e.target.value })}
                             required
@@ -873,7 +873,7 @@ export default function QuestionEditor() {
                             <label className="text-sm font-medium text-dark-300 block mb-2">Correct Answer</label>
                             <div className="flex gap-4">
                                 <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all flex items-center justify-center gap-2 ${formData.answer === '0'
-                                    ? 'bg-emerald-500/20 border-emerald-500 text-white'
+                                    ? 'bg-emerald-500/20 border-emerald-500 text-dark-50'
                                     : 'bg-dark-800 border-dark-600 text-dark-400 hover:bg-dark-700'
                                     }`}>
                                     <input
@@ -888,7 +888,7 @@ export default function QuestionEditor() {
                                     True
                                 </label>
                                 <label className={`flex-1 p-4 rounded-lg border cursor-pointer transition-all flex items-center justify-center gap-2 ${formData.answer === '1'
-                                    ? 'bg-red-500/20 border-red-500 text-white'
+                                    ? 'bg-red-500/20 border-red-500 text-dark-50'
                                     : 'bg-dark-800 border-dark-600 text-dark-400 hover:bg-dark-700'
                                     }`}>
                                     <input
@@ -949,7 +949,7 @@ export default function QuestionEditor() {
                                 onChange={e => setFormData({ ...formData, isPublished: e.target.checked })}
                                 className="w-5 h-5 rounded border-dark-600 bg-dark-800 text-emerald-500 focus:ring-emerald-500/50"
                             />
-                            <label htmlFor="isPublished" className="text-sm font-medium text-white cursor-pointer select-none">
+                            <label htmlFor="isPublished" className="text-sm font-medium text-dark-50 cursor-pointer select-none">
                                 Publish Immediately
                             </label>
                         </div>

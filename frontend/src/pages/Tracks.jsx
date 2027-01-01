@@ -5,7 +5,7 @@ import { getTracks } from '../lib/api'
 import { categoryConfig } from '../lib/trackCategories'
 import TrackCard from '../components/TrackCard'
 import { TrackSkeleton } from '../components/Skeleton'
-import { normalizeFrameworkSlug, normalizeTrackCategory } from '../lib/curriculumTaxonomy'
+import { frameworkLabel, normalizeFrameworkSlug, normalizeTrackCategory } from '../lib/curriculumTaxonomy'
 
 const categoryOrder = ['workplace', 'qual_prep', 'tech', 'he']
 
@@ -22,7 +22,7 @@ function frameworkFromSearch(searchParams) {
 function SelectFilter({ label, value, onChange, options }) {
     return (
         <label className="block">
-            <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">{label}</span>
+            <span className="mb-2 block text-sm font-medium text-dark-500">{label}</span>
             <select value={value} onChange={(event) => onChange(event.target.value)} className="input">
                 {options.map((option) => (
                     <option key={option.key} value={option.key}>{option.label}</option>
@@ -76,7 +76,7 @@ export default function Tracks() {
         { key: 'qual_prep', label: 'Qualification Prep' },
         { key: 'tech', label: 'Tech' },
         { key: 'he', label: 'Higher Education' },
-    ]
+    ].filter(({ key }) => key !== 'he' || tracks.some((track) => normalizeTrackCategory(track.category) === key))
 
     const studyTimeOptions = [
         { key: 'all', label: 'Any study time' },
@@ -100,7 +100,7 @@ export default function Tracks() {
                 if (!framework?.slug) return
                 const slug = normalizeFrameworkSlug(framework.slug)
                 if (!slug || unique.has(slug)) return
-                unique.set(slug, framework.title || slug)
+                unique.set(slug, frameworkLabel(slug))
             })
         })
 

@@ -178,7 +178,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                     ref={closeButtonRef}
                     type="button"
                     onClick={handleClose}
-                    className="absolute top-4 right-4 text-dark-400 hover:text-white transition-colors z-10"
+                    className="absolute top-4 right-4 text-dark-400 hover:text-dark-50 transition-colors z-10"
                     aria-label="Close diagnostic assessment"
                 >
                     <CloseIcon />
@@ -188,7 +188,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                 {stage === 'intro' && (
                     <div className="p-8 text-center">
                         <div className="text-6xl mb-6">🎯</div>
-                        <h2 id="diagnostic-modal-title" className="text-2xl font-bold text-white mb-4">
+                        <h2 id="diagnostic-modal-title" className="text-2xl font-bold text-dark-50 mb-4">
                             Diagnostic Assessment
                         </h2>
                         <p className="text-dark-300 mb-6 max-w-md mx-auto">
@@ -249,7 +249,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                                 </div>
 
                                 {/* Question */}
-                                <p className="text-lg text-white mb-6 leading-relaxed whitespace-pre-wrap break-words">
+                                <p className="text-lg text-dark-50 mb-6 leading-relaxed whitespace-pre-wrap break-words">
                                     {questions[currentIndex].prompt}
                                 </p>
                                 <QuestionPicture question={questions[currentIndex]} />
@@ -263,7 +263,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                                             onClick={() => handleSelectOption(option)}
                                             aria-pressed={selectedOption === option}
                                             className={`w-full p-4 rounded-xl text-left transition-all duration-200 border ${selectedOption === option
-                                                    ? 'bg-primary-500/20 border-primary-500 text-white'
+                                                    ? 'bg-primary-500/20 border-primary-500 text-dark-50'
                                                     : 'bg-dark-800 border-dark-700 text-dark-200 hover:border-dark-500'
                                                 }`}
                                         >
@@ -300,7 +300,7 @@ export default function DiagnosticModal({ trackSlug, trackTitle, isOpen, onClose
                 {stage === 'results' && results && (
                     <div className="p-8 text-center">
                         <div className="text-6xl mb-6">🎉</div>
-                        <h2 className="text-2xl font-bold text-white mb-4">
+                        <h2 className="text-2xl font-bold text-dark-50 mb-4">
                             Assessment Complete!
                         </h2>
 

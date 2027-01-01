@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import Logo from './Logo'
 import { OPERATOR } from '../lib/operator'
 
 export default function Footer() {
@@ -6,15 +7,11 @@ export default function Footer() {
 
     return (
         <footer className="bg-dark-900/50 border-t border-dark-800/50">
-            <div className="container-app py-14">
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-10 mb-10">
-                    <div className="md:col-span-2">
-                        <Link to="/" className="flex items-center gap-2 mb-4">
-                            <img
-                                src="/logo.svg"
-                                alt="AdultEdu"
-                                className="h-12 w-auto"
-                            />
+            <div className="container-app py-8 md:py-14">
+                <div className="mb-6 grid grid-cols-2 gap-x-6 gap-y-7 md:mb-10 md:grid-cols-5 md:gap-10">
+                    <div className="col-span-2">
+                        <Link to="/" className="mb-3 flex items-center">
+                            <Logo className="h-10 w-auto md:h-12" />
                         </Link>
                         <p className="text-dark-400 text-sm max-w-sm leading-relaxed">
                             Free lessons, practice and timed mock exams for adults learning in the UK.
@@ -22,7 +19,7 @@ export default function Footer() {
                     </div>
 
                     <div>
-                        <h4 className="font-semibold text-dark-200 text-sm mb-4">Learn</h4>
+                        <h4 className="font-semibold mb-2 text-sm text-dark-200 md:mb-4">Learn</h4>
                         <ul className="space-y-1">
                             <li><Link to="/tracks#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">All courses</Link></li>
                             <li><Link to="/mock-exams" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Timed Mock Exams</Link></li>
@@ -34,9 +31,9 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    <div>
-                        <h4 className="font-semibold text-dark-200 text-sm mb-4">Browse</h4>
-                        <ul className="space-y-1">
+                    <div className="order-last col-span-2 md:order-none md:col-span-1">
+                        <h4 className="font-semibold mb-2 text-sm text-dark-200 md:mb-4">Browse</h4>
+                        <ul className="flex flex-wrap gap-x-5 md:block md:space-y-1">
                             <li><Link to="/tracks?category=qual_prep#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Qualification Prep</Link></li>
                             <li><Link to="/tracks?category=workplace#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Workplace Skills</Link></li>
                             <li><Link to="/tracks?category=tech#pathway-finder" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Tech</Link></li>
@@ -44,7 +41,7 @@ export default function Footer() {
                     </div>
 
                     <div>
-                        <h4 className="font-semibold text-dark-200 text-sm mb-4">Company</h4>
+                        <h4 className="font-semibold mb-2 text-sm text-dark-200 md:mb-4">Company</h4>
                         <ul className="space-y-1">
                             <li><Link to="/about" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">About</Link></li>
                             <li><Link to="/contact" className="inline-block py-1 text-sm text-dark-300 transition-colors hover:text-dark-100">Contact</Link></li>
@@ -56,7 +53,7 @@ export default function Footer() {
                     </div>
                 </div>
 
-                <div className="pt-8 border-t border-dark-800/50 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div className="pt-5 md:pt-8 border-t border-dark-800/50 flex flex-col sm:flex-row justify-between items-center gap-2 md:gap-4">
                     <p className="text-dark-500 text-xs">
                         © {currentYear} AdultEdu. Run by {OPERATOR.name}, company number {OPERATOR.number}.
                     </p>

@@ -65,7 +65,7 @@ export default function Daily() {
                 {!loadingStreak && streak && (
                     <div className="progress-panel mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <div className="text-xs uppercase tracking-widest text-dark-500">Current routine</div>
+                            <div className="text-sm text-dark-500">Current routine</div>
                             <div className="mt-1 flex items-center gap-2 text-xl font-semibold text-amber-300">
                                 <Flame className="h-5 w-5" />
                                 {streak.currentStreak} day{streak.currentStreak === 1 ? '' : 's'}
@@ -84,7 +84,7 @@ export default function Daily() {
                     <div className="space-y-6 lg:sticky lg:top-24 lg:self-start">
                         <AchievementBadges />
                         <div className="progress-panel">
-                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent-300">Why it matters</p>
+                            <p className="text-sm font-medium text-accent-300">Why it matters</p>
                             <div className="mt-4 space-y-4">
                                 <div className="flex items-start gap-3">
                                     <Sparkles className="mt-0.5 h-5 w-5 flex-shrink-0 text-primary-300" />

@@ -10,7 +10,6 @@ export default function Contact() {
         <div className="py-12">
             <div className="container-app max-w-3xl">
                 <div className="mb-10">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-primary-400 mb-3">Get in touch</p>
                     <h1 className="text-3xl font-bold text-dark-50 mb-3">Contact us</h1>
                     <p className="text-dark-300 text-base leading-7 max-w-2xl">
                         We are a small team. If you have a question, a problem with the platform, or a data request,

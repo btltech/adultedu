@@ -14,7 +14,7 @@ export default function Settings() {
                 <div className="w-16 h-16 bg-dark-800 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-dark-700">
                     <SlidersHorizontal size={32} className="text-dark-400" />
                 </div>
-                <h2 className="text-xl font-semibold text-white mb-2">Detailed configuration coming soon</h2>
+                <h2 className="text-xl font-semibold text-dark-50 mb-2">Detailed configuration coming soon</h2>
                 <p className="text-dark-400 max-w-md mx-auto leading-7">
                     Global platform settings like branding, maintenance mode, and API keys will be configurable here.
                 </p>

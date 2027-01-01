@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { normaliseReturnLocation, returnLocationPath } from '../lib/navigation'
+import Logo from '../components/Logo'
 
 export default function Login() {
     const [email, setEmail] = useState('')
@@ -54,26 +55,22 @@ export default function Login() {
                 <section className="marketing-shell hidden px-8 py-10 lg:block">
                     <span className="section-eyebrow">
                         <ShieldCheck className="h-3.5 w-3.5" />
-                        Secure learner access
+                        Your account
                     </span>
-                    <h1 className="mt-4 text-4xl font-bold text-dark-50">Return to the course you were building.</h1>
+                    <h2 className="mt-4 text-4xl font-bold text-dark-50">Carry on where you left off</h2>
                     <p className="mt-4 max-w-xl text-base leading-8 text-dark-300">
-                        Sign in to sync this device with your account, continue on other devices, and use account-only review tools.
+                        Log in to see your saved lessons and answers on any phone, tablet or computer.
                     </p>
                     <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                        <div className="learning-stat"><p className="learning-stat-label">Progress</p><p className="mt-2 text-sm text-dark-300">Saved across courses</p></div>
-                        <div className="learning-stat"><p className="learning-stat-label">Review</p><p className="mt-2 text-sm text-dark-300">Spaced recall queue</p></div>
-                        <div className="learning-stat"><p className="learning-stat-label">Plan</p><p className="mt-2 text-sm text-dark-300">Starting route kept visible</p></div>
+                        <div className="learning-stat"><p className="learning-stat-label">Progress</p><p className="mt-2 text-sm text-dark-300">Saved for every course</p></div>
+                        <div className="learning-stat"><p className="learning-stat-label">Review</p><p className="mt-2 text-sm text-dark-300">Practise questions again before you forget them</p></div>
+                        <div className="learning-stat"><p className="learning-stat-label">Plan</p><p className="mt-2 text-sm text-dark-300">Your suggested course, ready to open</p></div>
                     </div>
                 </section>
 
                 <div className="w-full max-w-md justify-self-center">
                 <div className="mb-8 text-center">
-                    <Link to="/" className="inline-flex items-center gap-2 mb-6">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white font-bold text-xs">
-                            AE
-                        </div>
-                    </Link>
+                    <Link to="/" className="mb-6 inline-flex"><Logo className="h-11 w-auto" /></Link>
                     <h1 className="text-2xl sm:text-3xl font-bold text-dark-50 mb-2">Welcome back</h1>
                     <p className="text-dark-400 text-sm">Log in to continue your course or find your starting point</p>
                 </div>

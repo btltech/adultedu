@@ -1,3 +1,6 @@
+import plugin from 'tailwindcss/plugin'
+import { lineColors, themeColors, themeVariables } from './palette.js'
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -6,52 +9,10 @@ export default {
     ],
     theme: {
         extend: {
-            colors: {
-                // Refined primary - softer, more sophisticated indigo
-                primary: {
-                    50: '#eef2ff',
-                    100: '#e0e7ff',
-                    200: '#c7d2fe',
-                    300: '#a5b4fc',
-                    400: '#818cf8',
-                    500: '#6366f1',
-                    600: '#5B5BD6',  // Slightly softer
-                    700: '#4338ca',
-                    800: '#3730a3',
-                    900: '#312e81',
-                    950: '#1e1b4b',
-                },
-                // Refined accent - teal instead of bright green
-                accent: {
-                    50: '#f0fdfa',
-                    100: '#ccfbf1',
-                    200: '#99f6e4',
-                    300: '#5eead4',
-                    400: '#2dd4bf',
-                    500: '#14b8a6',  // Teal
-                    600: '#0d9488',
-                    700: '#0f766e',
-                    800: '#115e59',
-                    900: '#134e4a',
-                },
-                // Warmer dark palette - less blue, more neutral
-                dark: {
-                    50: '#fafafa',
-                    100: '#f4f4f5',
-                    200: '#e4e4e7',
-                    300: '#d4d4d8',
-                    400: '#bcbcc4',
-                    // Muted text is read by people who find small grey type
-                    // hard, so it sits well above the WCAG AA minimum.
-                    // Keep 600 available for borders and decorative separators.
-                    500: '#bcbcc4',
-                    600: '#71717a',
-                    700: '#3f3f46',
-                    800: '#27272a',  // Warmer card bg
-                    900: '#18181b',  // Warmer section bg
-                    950: '#09090b',  // Deep background
-                }
-            },
+            colors: themeColors,
+            opacity: { 8: '0.08', 12: '0.12' },
+            borderColor: { dark: lineColors },
+            divideColor: { dark: lineColors },
             fontFamily: {
                 sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                 display: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
@@ -114,5 +75,5 @@ export default {
             },
         },
     },
-    plugins: [],
+    plugins: [plugin(({ addBase }) => addBase(themeVariables))],
 }

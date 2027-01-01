@@ -140,9 +140,9 @@ function App() {
                 toastOptions={{
                     duration: 3000,
                     style: {
-                        background: '#27272a',
-                        color: '#fafafa',
-                        border: '1px solid #3f3f46',
+                        background: 'rgb(var(--dark-900))',
+                        color: 'rgb(var(--dark-50))',
+                        border: '1px solid rgb(var(--line-700))',
                         borderRadius: '12px',
                     },
                     success: {

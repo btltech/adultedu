@@ -9,7 +9,6 @@ export default function About() {
 
                 {/* Hero */}
                 <section className="marketing-shell mb-10 px-6 py-10 sm:px-10 sm:py-12">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-primary-400 mb-4">About AdultEdu</p>
                     <h1 className="text-3xl font-bold text-dark-50 sm:text-4xl mb-5 max-w-2xl">
                         Helping adults learn, and get ready for their exams.
                     </h1>
@@ -22,7 +21,7 @@ export default function About() {
 
                 {/* Mission */}
                 <section className="mb-10">
-                    <h2 className="text-xl font-semibold text-dark-50 mb-6">How we help you learn</h2>
+                    <h2 className="text-2xl font-semibold text-dark-50 mb-6">How we help you learn</h2>
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {[
                             {
@@ -45,7 +44,7 @@ export default function About() {
                                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-500/12 text-primary-300 mb-4">
                                     <Icon className="h-5 w-5" />
                                 </div>
-                                <h3 className="font-semibold text-dark-100 mb-2">{title}</h3>
+                                <h3 className="text-lg font-semibold text-dark-100 mb-2">{title}</h3>
                                 <p className="text-sm leading-6 text-dark-400">{body}</p>
                             </div>
                         ))}
@@ -54,7 +53,7 @@ export default function About() {
 
                 {/* Content */}
                 <section className="mb-10">
-                    <h2 className="text-xl font-semibold text-dark-50 mb-4">Our lessons and questions</h2>
+                    <h2 className="text-2xl font-semibold text-dark-50 mb-4">Our lessons and questions</h2>
                     <div className="progress-panel space-y-3 text-sm leading-7 text-dark-300">
                         <p>We write our own lessons and questions around the topics in the published UK courses and exams. They are not real exam questions, and no exam board has approved them.</p>
                         <p>Mistakes can still happen. Every question has a report button, so if something looks wrong, please tell us and we will look into it. For anything official, such as entry rules, dates or fees, always check with your exam centre or on GOV.UK.</p>
@@ -62,7 +61,7 @@ export default function About() {
                 </section>
 
                 <section className="mb-10">
-                    <h2 className="text-xl font-semibold text-dark-50 mb-4">How we check them</h2>
+                    <h2 className="text-2xl font-semibold text-dark-50 mb-4">How we check them</h2>
                     <div className="progress-panel space-y-3 text-sm leading-7 text-dark-300">
                         <p>We use automated tools to help write and check our lessons. We compare facts with official sources, such as exam board specifications, GOV.UK and the NHS. We work maths answers out a second time, build and run the example programs, and compare quotations with the full text when it is free to read.</p>
                         <p>These checks have limits. They can miss a mistake, and they cannot tell how well a lesson works for a real class. We are asking teachers to review our courses, but most lessons have not yet been checked by a qualified teacher. We do not claim that they have.</p>
@@ -72,7 +71,7 @@ export default function About() {
 
                 {/* Tracks */}
                 <section className="mb-10">
-                    <h2 className="text-xl font-semibold text-dark-50 mb-4">What we cover</h2>
+                    <h2 className="text-2xl font-semibold text-dark-50 mb-4">What we cover</h2>
                     <p className="text-sm leading-7 text-dark-300 mb-6 max-w-2xl">
                         Courses run from beginner to intermediate level.
                     </p>
@@ -100,7 +99,7 @@ export default function About() {
 
                 {/* Company */}
                 <section className="mb-10">
-                    <h2 className="text-xl font-semibold text-dark-50 mb-4">Who runs AdultEdu</h2>
+                    <h2 className="text-2xl font-semibold text-dark-50 mb-4">Who runs AdultEdu</h2>
                     <div className="progress-panel">
                         <CompanyDetails email="hello@adult-edu.org" />
                     </div>
@@ -108,7 +107,7 @@ export default function About() {
 
                 {/* Partner */}
                 <section className="mb-10">
-                    <h2 className="text-xl font-semibold text-dark-50 mb-4">Working with organisations</h2>
+                    <h2 className="text-2xl font-semibold text-dark-50 mb-4">Working with organisations</h2>
                     <div className="progress-panel text-sm leading-7 text-dark-300 space-y-3">
                         <p>
                             AdultEdu supports partner delivery for libraries, councils, colleges, charities, and employability

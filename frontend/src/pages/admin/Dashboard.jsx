@@ -133,7 +133,7 @@ export default function AdminDashboard() {
                 <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">Activity snapshot</p>
-                        <h2 className="mt-2 text-xl font-semibold text-white">Learner activity</h2>
+                        <h2 className="mt-2 text-xl font-semibold text-dark-50">Learner activity</h2>
                     </div>
                     <select className="bg-dark-800 border-dark-700 text-dark-300 text-sm rounded-lg px-3 py-1 outline-none">
                         <option>Last 7 Days</option>
@@ -196,7 +196,7 @@ function StatCard({ label, value, icon: Icon, trend, color, bg, idx, borderColor
             <div className="relative z-10 flex justify-between items-start">
                 <div>
                     <p className="text-dark-300 text-sm font-medium mb-1">{label}</p>
-                    <h3 className="text-3xl font-bold text-white tracking-tight">{value}</h3>
+                    <h3 className="text-3xl font-bold text-dark-50 tracking-tight">{value}</h3>
                 </div>
                 <div className={`p-3 rounded-xl ${bg} ${color}`}>
                     <Icon size={24} />

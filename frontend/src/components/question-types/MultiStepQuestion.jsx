@@ -114,7 +114,7 @@ export default function MultiStepQuestion({ question, onAnswer, showResult, resu
                             }`}
                     >
                         <div className="editorial-subpanel p-6">
-                            <h3 className="text-sm font-bold text-dark-400 mb-2 uppercase tracking-wide">
+                            <h3 className="text-sm font-bold text-dark-300 mb-2">
                                 Step {index + 1}
                             </h3>
                             <p className="text-md text-dark-200 mb-4">{step.prompt}</p>
@@ -185,7 +185,7 @@ export default function MultiStepQuestion({ question, onAnswer, showResult, resu
                                                 delete newRes[index];
                                                 return newRes;
                                             })}
-                                            className="mt-2 text-xs underline hover:text-white"
+                                            className="mt-2 text-xs underline hover:text-dark-50"
                                         >
                                             Retry Step
                                         </button>
