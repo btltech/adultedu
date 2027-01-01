@@ -105,7 +105,7 @@ function DropZone({ id, x, y, width, height, currentLabel, isCorrect, showResult
             `}
         >
             {currentLabel ? (
-                <span className={`text-xs font-bold text-center px-1 ${showResult && isCorrect ? 'text-accent-300' : 'text-white'}`}>
+                <span className={`text-xs font-bold text-center px-1 ${showResult && isCorrect ? 'text-accent-300' : 'text-dark-50'}`}>
                     {currentLabel}
                 </span>
             ) : (

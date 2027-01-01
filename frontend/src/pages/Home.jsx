@@ -47,7 +47,7 @@ function Hero() {
                     <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-12">
                         <div>
                             <p className="section-eyebrow">For adults learning in the UK</p>
-                            <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">
+                            <h1 className="mt-4 text-4xl font-bold tracking-tight text-dark-50 sm:text-5xl">
                                 Free GCSE, Functional Skills and Life in the UK practice
                             </h1>
                             <p className="mt-5 max-w-xl text-lg leading-8 text-dark-200">
@@ -72,23 +72,27 @@ function Hero() {
     )
 }
 
-// Pictures of this site's own pages. Take them again if those pages change.
+// Pictures of this site's own pages, taken again for phones so the words in them can be read.
+// Take them again if those pages change.
 const SCREENSHOTS = {
-    lesson: { src: '/screens/lesson.webp', alt: 'A GCSE Biology lesson with a labelled diagram of diffusion, osmosis and active transport.' },
-    practice: { src: '/screens/practice.webp', height: 1050, alt: 'A practice question that has been answered. The right answer is marked, with an explanation below it.' },
-    mock: { src: '/screens/mock.webp', alt: 'A question in a timed GCSE Maths mock exam, with the time left shown below it.' },
+    lesson: { name: 'lesson', size: [960, 720], phone: [750, 940], alt: 'A GCSE Biology lesson about diffusion, osmosis and active transport.' },
+    practice: { name: 'practice', size: [922, 713], phone: [686, 1435], alt: 'A practice question that has been answered. The right answer is marked, with an explanation below it.' },
+    mock: { name: 'mock', size: [960, 643], phone: [750, 1180], alt: 'A question in a timed GCSE Maths mock exam, with the time left shown below it.' },
 }
 
-function Screenshot({ src, alt, height = 720, eager = false }) {
+function Screenshot({ name, size, phone, alt, eager = false }) {
     return (
-        <img
-            src={src}
-            alt={alt}
-            width="960"
-            height={height}
-            loading={eager ? 'eager' : 'lazy'}
-            className="h-auto w-full rounded-2xl border border-dark-700 shadow-2xl"
-        />
+        <picture>
+            <source media="(max-width: 639px)" srcSet={`/screens/${name}-phone.webp`} width={phone[0]} height={phone[1]} />
+            <img
+                src={`/screens/${name}.webp`}
+                alt={alt}
+                width={size[0]}
+                height={size[1]}
+                loading={eager ? 'eager' : 'lazy'}
+                className="h-auto w-full rounded-2xl border border-dark-700"
+            />
+        </picture>
     )
 }
 

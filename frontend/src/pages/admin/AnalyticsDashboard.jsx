@@ -81,7 +81,7 @@ export default function AnalyticsDashboard() {
                         {eventStats?.eventCounts?.slice(0, 5).map(e => (
                             <div key={e.eventType} className="flex justify-between items-center">
                                 <span className="text-dark-300 text-sm">{e.eventType.replace(/_/g, ' ')}</span>
-                                <span className="text-white font-medium">{e.count.toLocaleString()}</span>
+                                <span className="text-dark-50 font-medium">{e.count.toLocaleString()}</span>
                             </div>
                         ))}
                         {(!eventStats?.eventCounts || eventStats.eventCounts.length === 0) && (
@@ -100,7 +100,7 @@ export default function AnalyticsDashboard() {
                             <div key={t.type} className="flex justify-between items-center">
                                 <span className="text-dark-300 text-sm capitalize">{t.type.replace(/_/g, ' ')}</span>
                                 <div className="text-right">
-                                    <span className="text-white font-medium">{t.avgSeconds}s</span>
+                                    <span className="text-dark-50 font-medium">{t.avgSeconds}s</span>
                                     <span className="text-dark-500 text-xs ml-2">({t.attempts} attempts)</span>
                                 </div>
                             </div>
@@ -126,7 +126,7 @@ export default function AnalyticsDashboard() {
                                 <div key={stage.stage}>
                                     <div className="flex justify-between text-xs mb-1">
                                         <span className="text-dark-300">{stage.stage}</span>
-                                        <span className="text-white">{stage.count}</span>
+                                        <span className="text-dark-50">{stage.count}</span>
                                     </div>
                                     <div className="h-6 bg-dark-700 rounded-lg overflow-hidden relative">
                                         <div

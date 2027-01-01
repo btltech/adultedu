@@ -364,7 +364,7 @@ export class LocalLearnerProgressStore {
             createdAt: pathway?.createdAt || timestamp,
             updatedAt: timestamp,
         })
-        await appendActivity('lesson_started', { lessonId: input.lessonId, trackId: input.trackId, route: `/lesson/${input.lessonId}` })
+        await appendActivity('lesson_started', { title: input.lessonTitle, lessonId: input.lessonId, trackId: input.trackId, route: `/lesson/${input.lessonId}` })
     }
 
     async completeLesson(input) {
@@ -387,7 +387,7 @@ export class LocalLearnerProgressStore {
             totalLessons: Math.max(Number(pathway?.totalLessons) || 0, Number(input.totalLessons) || 0),
             updatedAt: timestamp,
         })
-        await appendActivity('lesson_completed', { lessonId: input.lessonId, trackId: input.trackId, route: `/lesson/${input.lessonId}` })
+        await appendActivity('lesson_completed', { title: input.lessonTitle, lessonId: input.lessonId, trackId: input.trackId, route: `/lesson/${input.lessonId}` })
     }
 
     async saveQuizAttempt(input) {
@@ -420,7 +420,7 @@ export class LocalLearnerProgressStore {
                 updatedAt: timestamp,
             })
         }
-        await appendActivity('practice_answered', { questionId: input.questionId, topicId: input.topicId, trackId: input.trackId, isCorrect: !!input.isCorrect })
+        await appendActivity('practice_answered', { title: input.topicTitle, questionId: input.questionId, topicId: input.topicId, trackId: input.trackId, isCorrect: !!input.isCorrect })
         return attempt
     }
 
@@ -434,7 +434,7 @@ export class LocalLearnerProgressStore {
         const route = safeInternalRoute(input.route)
         if (!route) throw new Error('Bookmarks must point to an AdultEdu page.')
         await put('bookmarks', { ...input, route, itemId: input.itemId, createdAt: input.createdAt || timestamp, updatedAt: timestamp })
-        await appendActivity('bookmark_added', { itemId: input.itemId, route })
+        await appendActivity('bookmark_added', { title: input.title, itemId: input.itemId, route })
     }
 
     async removeBookmark(itemId) {
@@ -442,7 +442,7 @@ export class LocalLearnerProgressStore {
         if (!existing) return
         const timestamp = nowIso()
         await put('bookmarks', { ...existing, deletedAt: timestamp, updatedAt: timestamp })
-        await appendActivity('bookmark_removed', { itemId })
+        await appendActivity('bookmark_removed', { title: existing.title, itemId })
     }
 
     async getBookmarks() {

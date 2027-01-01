@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
+import { courseIcons } from '../lib/courseIcons'
 import { categoryConfig } from '../lib/trackCategories'
 import { formatLessonTime } from '../lib/studyTime'
 import { frameworkLabel, normalizeTrackCategory } from '../lib/curriculumTaxonomy'
@@ -7,7 +8,7 @@ import { frameworkLabel, normalizeTrackCategory } from '../lib/curriculumTaxonom
 /** A course in a list, on the home page and in the full catalogue. */
 export default function TrackCard({ track }) {
     const config = categoryConfig[normalizeTrackCategory(track.category)] || categoryConfig.workplace
-    const Icon = config.icon
+    const Icon = courseIcons[track.slug] || config.icon
     const topicCount = typeof track.topics === 'number' ? track.topics : (track.topics?.length || 0)
     const lessonTime = formatLessonTime(track.estimatedMinutes)
     const expectedStudyTime = formatLessonTime(track.expectedStudyMinutes)
@@ -40,7 +41,7 @@ export default function TrackCard({ track }) {
                 </div>
             </div>
 
-            <p className="hidden text-sm leading-relaxed text-dark-300 sm:line-clamp-2">
+            <p className="hidden text-sm leading-relaxed text-dark-300 sm:block">
                 {track.description}
             </p>
 

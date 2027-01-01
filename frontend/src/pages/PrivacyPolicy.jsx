@@ -19,7 +19,6 @@ export default function PrivacyPolicy() {
         <div className="py-12">
             <div className="container-app max-w-3xl">
                 <div className="mb-10">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-primary-400 mb-3">Legal</p>
                     <h1 className="text-3xl font-bold text-dark-50 mb-3">Privacy Policy</h1>
                     <p className="text-sm text-dark-500">Last updated: {LAST_UPDATED}</p>
                 </div>

@@ -13,6 +13,7 @@ import ScrollToRouteTarget from '../components/ScrollToRouteTarget'
 export default function MainLayout() {
     const location = useLocation()
     const mainRef = useRef(null)
+    const practising = location.pathname.startsWith('/practice/')
 
     useEffect(() => {
         // Focusing without this scrolls the header and menu out of view.
@@ -28,11 +29,7 @@ export default function MainLayout() {
                 offset and drops the learner into the middle of the new page. */}
             <ScrollRestoration />
             <ScrollToRouteTarget />
-            {/* Ambient Spatial Lighting Auras for Depth - purely aesthetic, no color overrides */}
-            <div className="pointer-events-none fixed -top-[20%] -left-[10%] w-[60vw] h-[60vw] rounded-full bg-primary-500/10 blur-[120px] -z-10 hidden md:block"></div>
-            <div className="pointer-events-none fixed top-[60%] -right-[15%] w-[70vw] h-[70vw] rounded-full bg-accent-500/10 blur-[150px] -z-10 hidden md:block"></div>
-
-            <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 bg-white text-dark-900 px-4 py-2 rounded shadow-lg font-bold">
+            <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 bg-primary-700 text-white px-4 py-2 rounded shadow-lg font-bold">
                 Skip to Content
             </a>
             
@@ -42,7 +39,7 @@ export default function MainLayout() {
             
             {/* At least a screen tall, so the footer is never on show while a page
                 loads and then pushed out of the way. */}
-            <main ref={mainRef} id="main-content" tabIndex="-1" className="min-h-[calc(100vh-4rem)] flex-grow pb-20 md:pb-0 relative z-0 outline-none">
+            <main ref={mainRef} id="main-content" tabIndex="-1" className={`min-h-[calc(100vh-4rem)] flex-grow ${practising ? 'pb-6' : 'pb-20'} md:pb-0 relative z-0 outline-none`}>
                 <ErrorBoundary key={location.pathname}>
                     <AnimatePresence mode="wait">
                         <motion.div
@@ -63,7 +60,8 @@ export default function MainLayout() {
             </main>
             
             <Footer className="relative z-10" />
-            <BottomNav />
+            {/* In practice the menu would cover the answers and the Check Answer button. */}
+            {!practising && <BottomNav />}
         </div>
         </SeoProvider>
     )

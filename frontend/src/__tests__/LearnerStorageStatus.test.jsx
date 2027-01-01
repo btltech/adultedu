@@ -32,8 +32,8 @@ describe('LearnerStorageStatus', () => {
         getStorageStatus.mockResolvedValue({ persistent: false, backend: 'memory' })
         render(<MemoryRouter initialEntries={['/practice/topic-1']}><LearnerStorageStatus /></MemoryRouter>)
 
-        expect(await screen.findByText('Progress is temporary in this browsing mode')).toBeInTheDocument()
-        expect(screen.getByText(/export a backup before closing/i)).toBeInTheDocument()
+        expect(await screen.findByText('Your progress will be lost when you close this browser')).toBeInTheDocument()
+        expect(screen.getByText(/save a copy from My Progress/i)).toBeInTheDocument()
     })
 
     it('stays out of the way on non-learning pages', () => {

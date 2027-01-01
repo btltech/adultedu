@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Award, BarChart3, BookOpenCheck, Bookmark, ChevronDown, ChevronUp, Download, LineChart, ShieldCheck, Sparkles, Upload } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { api, getProgressDetail } from '../lib/api'
+import { describeActivity, friendlyDay, groupActivity } from '../lib/activityWords'
 import { localLearnerProgressStore } from '../lib/learnerProgress'
 
 function GuestProgress({ snapshot, loading, onRefresh }) {
@@ -13,6 +14,9 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
     const bookmarks = snapshot?.data?.bookmarks || []
     const activity = snapshot?.data?.activity || []
     const completedLessons = lessons.filter((lesson) => lesson.completed).length
+    const recent = groupActivity([...activity]
+        .sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt)))
+        .map((entry) => ({ ...entry, text: describeActivity(entry, { lessons, attempts, bookmarks }), day: friendlyDay(entry.occurredAt) }))).slice(0, 6)
 
     const exportProgress = async () => {
         const payload = await localLearnerProgressStore.exportData()
@@ -31,13 +35,13 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
         const file = event.target.files?.[0]
         if (!file) return
         try {
-            if (file.size > 2 * 1024 * 1024) throw new Error('Learning-data files must be smaller than 2 MB.')
+            if (file.size > 2 * 1024 * 1024) throw new Error('That file is too big. Choose one you saved from this page.')
             const payload = JSON.parse(await file.text())
             await localLearnerProgressStore.importData(payload)
             await onRefresh()
-            setImportMessage('Learning data imported and merged successfully.')
+            setImportMessage('Your saved progress has been added.')
         } catch (error) {
-            setImportMessage(error.message || 'That learning-data file could not be imported.')
+            setImportMessage(error.message || 'We could not read that file. Choose one you saved from this page.')
         } finally {
             event.target.value = ''
         }
@@ -49,14 +53,13 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                 <section className="marketing-shell mb-8 px-6 py-8 sm:px-8 sm:py-10 lg:px-10">
                     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)] lg:items-end">
                         <div>
-                            <span className="section-eyebrow"><LineChart className="h-3.5 w-3.5" />Your learning</span>
-                            <h1 className="mt-4 text-4xl font-bold text-dark-50 sm:text-5xl">Continue from where you stopped.</h1>
-                            <p className="mt-4 max-w-2xl text-base leading-8 text-dark-300">This progress belongs to this browser. You can learn, practise, bookmark and return without creating an account.</p>
+                            <h1 className="text-4xl font-bold text-dark-50 sm:text-5xl">My progress</h1>
+                            <p className="mt-4 max-w-2xl text-base leading-8 text-dark-300">{pathways.length ? 'Your courses, lessons and answers on this device.' : 'You have not started a course yet. When you do, it will show here.'} You do not need an account.</p>
                         </div>
-                        <div className="editorial-panel grid gap-3 p-5 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-                            <div><p className="learning-stat-label">Courses</p><p className="mt-2 text-xl font-semibold text-dark-50">{pathways.length}</p></div>
-                            <div><p className="learning-stat-label">Lessons completed</p><p className="mt-2 text-xl font-semibold text-dark-50">{completedLessons}</p></div>
-                            <div><p className="learning-stat-label">Questions answered</p><p className="mt-2 text-xl font-semibold text-dark-50">{attempts.length}</p></div>
+                        <div className="editorial-panel grid grid-cols-3 gap-3 p-4 sm:p-5 lg:grid-cols-1 xl:grid-cols-3">
+                            <div className="flex flex-col justify-between"><p className="learning-stat-label">Courses</p><p className="mt-2 text-xl font-semibold text-dark-50">{pathways.length}</p></div>
+                            <div className="flex flex-col justify-between"><p className="learning-stat-label">Lessons completed</p><p className="mt-2 text-xl font-semibold text-dark-50">{completedLessons}</p></div>
+                            <div className="flex flex-col justify-between"><p className="learning-stat-label">Questions answered</p><p className="mt-2 text-xl font-semibold text-dark-50">{attempts.length}</p></div>
                         </div>
                     </div>
                 </section>
@@ -65,11 +68,11 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                     <div className="flex items-start gap-3">
                         <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent-300" />
                         <div>
-                            <p className="font-semibold text-dark-50">Protect this browser’s progress.</p>
-                            <p className="mt-1 text-sm leading-6 text-dark-300">Create a free account to protect it from browser-data loss and continue on other devices.</p>
+                            <p className="font-semibold text-dark-50">Keep your progress safe</p>
+                            <p className="mt-1 text-sm leading-6 text-dark-300">It is only saved on this device. With a free account you will not lose it, and you can carry on from any phone or computer.</p>
                         </div>
                     </div>
-                    <Link to="/signup" state={{ from: { pathname: '/progress' } }} className="btn-primary shrink-0">Save across devices</Link>
+                    <Link to="/signup" state={{ from: { pathname: '/progress' } }} className="btn-primary shrink-0">Make a free account</Link>
                 </section>
 
                 {loading ? (
@@ -78,7 +81,7 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                     <div className="editorial-panel p-12 text-center">
                         <Sparkles className="mx-auto h-8 w-8 text-primary-300" />
                         <h2 className="mt-5 text-2xl font-semibold text-dark-100">Start with a course</h2>
-                        <p className="mx-auto mt-3 max-w-md text-dark-400">Choose any public course and start a lesson or practice set. Your place will appear here automatically.</p>
+                        <p className="mx-auto mt-3 max-w-md text-dark-400">Open any lesson or practice and your place will be saved here.</p>
                         <Link to="/tracks#pathway-finder" className="btn-primary mt-6">Explore courses</Link>
                     </div>
                 ) : (
@@ -91,7 +94,7 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                                 <article key={pathway.trackId} className="progress-panel">
                                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                                         <div>
-                                            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Course progress</p>
+                                            <p className="text-sm font-medium text-dark-500">Course progress</p>
                                             <h2 className="mt-2 text-xl font-semibold text-dark-50">{pathway.trackTitle || 'Learning course'}</h2>
                                             <p className="mt-1 text-sm text-dark-400">{pathway.currentLessonTitle ? `Continue: ${pathway.currentLessonTitle}` : pathway.topicTitle}</p>
                                         </div>
@@ -121,10 +124,10 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                     <section className="mt-8">
                         <h2 className="text-xl font-semibold text-dark-50">Recent activity</h2>
                         <ul className="mt-4 divide-y divide-dark-800 overflow-hidden rounded-2xl border border-dark-800 bg-dark-900/50">
-                            {[...activity].sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt))).slice(0, 5).map((entry) => (
-                                <li key={entry.id} className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                                    <span className="text-sm text-dark-200">{{ lesson_started: 'Opened a lesson', lesson_completed: 'Completed a lesson', practice_answered: 'Answered a practice question', bookmark_added: 'Bookmarked a lesson', bookmark_removed: 'Removed a bookmark' }[entry.type] || 'Learning activity'}</span>
-                                    <time className="text-xs text-dark-500" dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString()}</time>
+                            {recent.map((entry) => (
+                                <li key={entry.id} className="flex flex-col gap-1 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                                    <span className="text-base text-dark-200">{entry.text}{entry.count > 1 && entry.type === 'practice_answered' ? ` (${entry.count} questions)` : ''}</span>
+                                    <time className="shrink-0 text-sm text-dark-400" dateTime={entry.occurredAt}>{entry.day}</time>
                                 </li>
                             ))}
                         </ul>
@@ -132,11 +135,11 @@ function GuestProgress({ snapshot, loading, onRefresh }) {
                 )}
 
                 <section className="mt-8 border-t border-dark-800 pt-6">
-                    <h2 className="text-lg font-semibold text-dark-50">Back up this device</h2>
-                    <p className="mt-2 text-sm text-dark-400">Export a versioned JSON backup or import one you previously created. Imported data is validated and merged.</p>
+                    <h2 className="text-lg font-semibold text-dark-50">Save a copy</h2>
+                    <p className="mt-2 text-sm text-dark-400">Save a copy of your progress as a file, or add one you saved before. Adding a file does not remove anything you have here.</p>
                     <div className="mt-4 flex flex-wrap gap-3">
-                        <button type="button" onClick={exportProgress} className="btn-secondary"><Download className="h-4 w-4" />Export my learning data</button>
-                        <label className="btn-ghost cursor-pointer"><Upload className="h-4 w-4" />Import learning data<input type="file" accept="application/json,.json" onChange={importProgress} className="sr-only" /></label>
+                        <button type="button" onClick={exportProgress} className="btn-secondary"><Download className="h-4 w-4" />Save a copy</button>
+                        <label className="btn-ghost cursor-pointer"><Upload className="h-4 w-4" />Add a saved copy<input type="file" accept="application/json,.json" onChange={importProgress} className="sr-only" /></label>
                     </div>
                     {importMessage && <p className="mt-4 text-sm text-dark-200" role="status" aria-live="polite">{importMessage}</p>}
                 </section>
@@ -332,7 +335,7 @@ export default function Progress() {
                             <div key={enrollment.id} className="progress-panel">
                                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between mb-4">
                                     <div>
-                                        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-dark-500">Course progress</p>
+                                        <p className="text-sm font-medium text-dark-500">Course progress</p>
                                         <h3 className="text-xl font-semibold text-dark-50">{enrollment.trackTitle}</h3>
                                         <p className="text-dark-400 text-sm">Suggested level: {enrollment.currentLevel}</p>
                                     </div>

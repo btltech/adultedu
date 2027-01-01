@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useEffect, useRef } from 'react'
 import { Activity, BarChart3, BookOpenCheck, Building2, ClipboardCheck, Flag, Home, LayoutDashboard, LogOut, Settings, Users } from 'lucide-react'
 import toast from 'react-hot-toast'
+import Logo from '../components/Logo'
 
 export default function AdminLayout() {
     const { user, logout, loading } = useAuth()
@@ -52,17 +53,15 @@ export default function AdminLayout() {
     return (
         <div className="min-h-screen bg-dark-950 text-dark-200 lg:flex">
             <ScrollRestoration />
-            <a href="#admin-main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 bg-white text-dark-900 px-4 py-2 rounded shadow-lg font-bold">
+            <a href="#admin-main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-50 bg-primary-700 text-white px-4 py-2 rounded shadow-lg font-bold">
                 Skip to Content
             </a>
             <aside className="border-b border-dark-800/80 bg-dark-950/95 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:flex-col lg:border-b-0 lg:border-r">
                 <div className="border-b border-dark-800/80 p-5">
                     <Link to="/admin" className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-500/15 text-primary-300">
-                            AE
-                        </div>
                         <div>
-                            <h1 className="text-base font-semibold text-dark-50">AdultEdu Admin</h1>
+                            <Logo />
+                            <h1 className="mt-2 text-base font-semibold text-dark-50">Admin</h1>
                             <p className="text-xs text-dark-500">Platform operations</p>
                         </div>
                     </Link>

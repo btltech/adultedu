@@ -17,7 +17,6 @@ export default function Accessibility() {
         <div className="py-12">
             <div className="container-app max-w-3xl">
                 <div className="mb-10">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-primary-400 mb-3">Accessibility</p>
                     <h1 className="text-3xl font-bold text-dark-50 mb-3">Accessibility Statement</h1>
                     <p className="text-sm text-dark-500">Last updated: {LAST_UPDATED}</p>
                 </div>
@@ -51,7 +50,7 @@ export default function Accessibility() {
                         </li>
                         <li className="flex gap-3">
                             <span className="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-300" />
-                            <span>High-contrast display mode and larger text controls are available from the header.</span>
+                            <span>Light or dark colours, high contrast and larger text can be chosen from the header.</span>
                         </li>
                         <li className="flex gap-3">
                             <span className="mt-2.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent-300" />
@@ -101,7 +100,7 @@ export default function Accessibility() {
                 <Section title="Text size and display">
                     <p>
                         You can adjust text size using your browser, operating system settings, or the display controls in
-                        the header. AdultEdu also provides a high-contrast mode. Forced-colour rendering and formal
+                        the header. AdultEdu also has a light look, a dark look and a high-contrast mode. Forced-colour rendering and formal
                         screen-reader compatibility testing are still being evaluated.
                     </p>
                 </Section>

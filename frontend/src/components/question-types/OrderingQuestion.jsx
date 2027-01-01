@@ -154,7 +154,7 @@ export default function OrderingQuestion({ question, onAnswer, showResult, resul
                     {/* Show correct order if wrong */}
                     {!result?.isCorrect && result?.correctAnswer && (
                         <div className="mt-3 pt-3 border-t border-white/10">
-                            <p className="text-xs text-dark-400 mb-2 uppercase tracking-wider font-bold">Correct Sequence:</p>
+                            <p className="mb-2 text-sm font-semibold text-dark-300">Correct Sequence:</p>
                             <ol className="list-decimal list-inside text-dark-300 text-sm space-y-1">
                                 {(() => {
                                     const correct = result.correctAnswer

@@ -51,7 +51,7 @@ export default function Users() {
         <div className="animate-fade-in space-y-6">
             <div className="flex justify-between items-center">
                 <div>
-                    <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-dark-400">
+                    <h1 className="text-3xl font-bold text-dark-50">
                         User Management
                     </h1>
                     <p className="text-dark-400 mt-1">View registered accounts, and choose which teachers can check questions and lessons. A teacher needs to sign up first.</p>

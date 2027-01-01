@@ -20,7 +20,7 @@ export default function OfflineIndicator() {
     if (!isOffline) return null
 
     return (
-        <div className="fixed bottom-4 left-4 z-50 bg-amber-500 text-dark-900 px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in">
+        <div className="fixed bottom-4 left-4 z-50 bg-amber-500 text-black px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in">
             <WifiOff size={18} />
             <span className="text-sm font-medium">You're offline - some features may be limited</span>
         </div>

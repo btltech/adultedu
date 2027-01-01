@@ -108,7 +108,7 @@ export default function PartnerDelivery() {
         <div className="animate-fade-in space-y-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-dark-400">
+                    <h1 className="text-3xl font-bold text-dark-50">
                         Partner Delivery
                     </h1>
                     <p className="mt-2 max-w-3xl text-dark-400">

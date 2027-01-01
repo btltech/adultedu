@@ -4,6 +4,7 @@ import { ArrowRight, BookOpenCheck, Compass, ShieldCheck } from 'lucide-react'
 import { completeOnboarding } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 import { normaliseReturnLocation, returnLocationPath } from '../lib/navigation'
+import Logo from '../components/Logo'
 
 export default function Signup() {
     const [displayName, setDisplayName] = useState('')
@@ -98,27 +99,23 @@ export default function Signup() {
                 <section className="marketing-shell hidden px-8 py-10 lg:block">
                     <span className="section-eyebrow">
                         <Compass className="h-3.5 w-3.5" />
-                        Start with direction
+                        A free account
                     </span>
-                    <h1 className="mt-4 text-4xl font-bold text-dark-50">Protect the progress you have already made.</h1>
+                    <h2 className="mt-4 text-4xl font-bold text-dark-50">Keep the progress you have made</h2>
                     <p className="mt-4 max-w-xl text-base leading-8 text-dark-300">
-                        Learning is open without an account. Sign up when you want your device progress protected and available on your other devices.
+                        You can learn here without an account. Make one if you want your progress saved and ready on your other devices.
                     </p>
                     <div className="mt-6 space-y-3">
-                        <div className="editorial-subpanel p-4"><div className="flex gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 text-primary-300" /><p className="text-sm text-dark-300">Progress, review, and recommendations are saved to your account.</p></div></div>
-                        <div className="editorial-subpanel p-4"><div className="flex gap-3"><BookOpenCheck className="mt-0.5 h-5 w-5 text-accent-300" /><p className="text-sm text-dark-300">You can change course later without losing your learning record.</p></div></div>
+                        <div className="editorial-subpanel p-4"><div className="flex gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 text-primary-300" /><p className="text-sm text-dark-300">Your lessons, answers and suggested courses are saved to your account.</p></div></div>
+                        <div className="editorial-subpanel p-4"><div className="flex gap-3"><BookOpenCheck className="mt-0.5 h-5 w-5 text-accent-300" /><p className="text-sm text-dark-300">You can change course later without losing your progress.</p></div></div>
                     </div>
                 </section>
 
                 <div className="w-full max-w-md justify-self-center">
                 <div className="mb-8 text-center">
-                    <Link to="/" className="inline-flex items-center gap-2 mb-6">
-                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center text-white font-bold">
-                            AE
-                        </div>
-                    </Link>
+                    <Link to="/" className="mb-6 inline-flex"><Logo className="h-11 w-auto" /></Link>
                     <h1 className="text-3xl font-bold text-dark-50 mb-2">Create your account</h1>
-                    <p className="text-dark-400">Create a free account to protect and sync your learning.</p>
+                    <p className="text-dark-400">It is free, and it keeps your progress safe.</p>
                 </div>
 
                 {/* Form */}
