@@ -48,7 +48,7 @@ export default function CookiePolicy() {
                                 7 days of inactivity. It is HttpOnly (not accessible to JavaScript) and sent only over HTTPS.
                                 Without this cookie the platform cannot work.
                             </p>
-                            <p className="text-xs text-dark-500 mt-2">Duration: 7 days &nbsp;·&nbsp; Scope: adut-edu.org</p>
+                            <p className="text-xs text-dark-500 mt-2">Duration: 7 days &nbsp;·&nbsp; Scope: adult-edu.org</p>
                         </div>
 
                         <div className="feature-panel">
@@ -61,7 +61,7 @@ export default function CookiePolicy() {
                                 attacks. It is read by the browser and included in requests that change data (POST, PUT, DELETE).
                                 It is not tracked and contains no personal information.
                             </p>
-                            <p className="text-xs text-dark-500 mt-2">Duration: Session &nbsp;·&nbsp; Scope: adut-edu.org</p>
+                            <p className="text-xs text-dark-500 mt-2">Duration: Session &nbsp;·&nbsp; Scope: adult-edu.org</p>
                         </div>
                     </div>
                 </Section>
