@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { onRequestGet, onRequestHead } from '../../functions/audio/[[path]].js'
 import { pronounce } from '../../scripts/voice/pronounce.mjs'
 import { recordingPath } from '../lib/speech/recordingKey'
+import { REMADE } from '../lib/speech/remade'
 
 const lesson = { id: 'lesson-1', title: 'Using email', summary: 'Send one', contentBlocks: [{ type: 'paragraph', content: 'Open your inbox.' }, { type: 'code', content: 'x = 1' }] }
 
@@ -11,6 +12,16 @@ describe('recording names', () => {
         expect(path).toMatch(/^\d+\/lesson-1\/[0-9a-f]{24}\.mp3$/)
         expect(await recordingPath({ ...lesson, durationMinutes: 9, contentBlocks: [lesson.contentBlocks[0], { type: 'code', content: 'x = 2' }] })).toBe(path)
         expect(await recordingPath({ ...lesson, contentBlocks: [{ type: 'paragraph', content: 'Open your outbox.' }] })).not.toBe(path)
+    })
+
+    it('change when a lesson is recorded again with the same words', async () => {
+        const [, id, file] = (await recordingPath(lesson)).split('/')
+        const key = file.replace('.mp3', '')
+        REMADE.add(key)
+        expect(await recordingPath(lesson)).toBe(`2/${id}/${file}`)
+        REMADE.delete(key)
+        expect(await recordingPath(lesson)).toBe(`1/${id}/${file}`)
+        expect([...REMADE].every((name) => /^[0-9a-f]{24}$/.test(name))).toBe(true)
     })
 })
 
